@@ -246,6 +246,9 @@ const getFolderUnreadCount = useMapGetter(
 const queueConversationsCount = useMapGetter(
   'conversationQueueCount/getQueueCount'
 );
+const getTeamQueueCount = useMapGetter(
+  'conversationQueueCount/getTeamQueueCount'
+);
 const teams = useMapGetter('teams/getMyTeams');
 const contactCustomViews = useMapGetter('customViews/getContactCustomViews');
 const conversationCustomViews = useMapGetter(
@@ -449,7 +452,8 @@ const menuItems = computed(() => {
           children: sortedTeams.value.map(team => ({
             name: `${team.name}-${team.id}`,
             label: team.name,
-            badgeCount: getTeamUnreadCount.value(team.id),
+            // Quantas estao na fila do time, como a aba "Na fila" da lista.
+            badgeCount: getTeamQueueCount.value(team.id),
             to: accountScopedRoute('team_conversations', { teamId: team.id }),
           })),
         },

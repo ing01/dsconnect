@@ -16,12 +16,17 @@ describe('conversationQueueCount', () => {
 
   describe('#mutations', () => {
     it('sets the count, coercing non-numeric values to 0', () => {
-      const state = { queueCount: 0 };
-      mutations[types.SET_CONVERSATION_QUEUE_COUNT](state, 7);
+      const state = { queueCount: 0, queueCountByTeam: {} };
+      mutations[types.SET_CONVERSATION_QUEUE_COUNT](state, {
+        total: 7,
+        byTeam: { 4: 3 },
+      });
       expect(state.queueCount).toBe(7);
+      expect(getters.getTeamQueueCount(state)(4)).toBe(3);
 
-      mutations[types.SET_CONVERSATION_QUEUE_COUNT](state, undefined);
+      mutations[types.SET_CONVERSATION_QUEUE_COUNT](state, {});
       expect(state.queueCount).toBe(0);
+      expect(getters.getTeamQueueCount(state)(4)).toBe(0);
     });
   });
 
@@ -34,14 +39,20 @@ describe('conversationQueueCount', () => {
     });
 
     it('commits the queue count when the API succeeds', async () => {
-      axios.get.mockResolvedValue({ data: { meta: { queue_count: 3 } } });
+      axios.get.mockResolvedValue({
+        data: { meta: { queue_count: 3, queue_count_by_team: { 4: 2 } } },
+      });
 
       await actions.get({ commit });
 
-      expect(commit).toHaveBeenCalledWith(
-        types.SET_CONVERSATION_QUEUE_COUNT,
-        3
-      );
+      expect(axios.get.mock.calls[0][1].params).toMatchObject({
+        status: 'open',
+        by_team: true,
+      });
+      expect(commit).toHaveBeenCalledWith(types.SET_CONVERSATION_QUEUE_COUNT, {
+        total: 3,
+        byTeam: { 4: 2 },
+      });
     });
 
     it('does not commit when the API fails', async () => {

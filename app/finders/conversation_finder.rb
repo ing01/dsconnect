@@ -70,7 +70,8 @@ class ConversationFinder
         assigned_count: assigned_count,
         unassigned_count: unassigned_count,
         all_count: all_count,
-        queue_count: queue_count
+        queue_count: queue_count,
+        **team_queue_counts
       }
     }
   end
@@ -90,6 +91,14 @@ class ConversationFinder
     filter_by_labels
     filter_by_query
     filter_by_source_id
+  end
+
+  # Quantas estao na fila em cada time, para os numeros do menu lateral. So' quando
+  # pedido (`by_team`), numa consulta com o mesmo criterio e permissao da contagem geral.
+  def team_queue_counts
+    return {} unless params[:by_team]
+
+    { queue_count_by_team: @conversations.unscope(:order).queued.where.not(team_id: nil).group(:team_id).count }
   end
 
   def set_inboxes

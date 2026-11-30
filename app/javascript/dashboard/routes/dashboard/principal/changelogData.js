@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'sidebar-team-queue-count-2026-11-30',
+    date: '30 de novembro de 2026',
+    isoDate: '2026-11-30',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Times mostram quantas conversas estão na fila',
+    description:
+      'No menu lateral, o número ao lado de cada time agora é a quantidade de conversas na fila dele, o mesmo da aba "Na fila", e não mais as não lidas.',
+  },
+  {
     id: 'ticket-mentions-2026-11-30',
     date: '30 de novembro de 2026',
     isoDate: '2026-11-30',
