@@ -43,7 +43,10 @@ const fetchCompanies = async query => {
 };
 
 const handleOpen = () => fetchCompanies('');
-const handleSearch = useDebounceFn(query => fetchCompanies(query?.trim() || ''), 300);
+const handleSearch = useDebounceFn(
+  query => fetchCompanies(query?.trim() || ''),
+  300
+);
 
 const addCompany = company => {
   if (selectedIds.value.has(Number(company.id))) return;
@@ -75,9 +78,11 @@ const handleSelect = value => {
         {{ company.name }}
         <button
           type="button"
-          class="flex items-center justify-center rounded-full size-4 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-ruby-11 i-lucide-x"
+          class="flex items-center justify-center rounded-full size-4 p-0 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-ruby-11 i-lucide-x"
           :disabled="disabled"
-          :aria-label="t('CONTRACTS.FORM.COMPANIES.REMOVE', { name: company.name })"
+          :aria-label="
+            t('CONTRACTS.FORM.COMPANIES.REMOVE', { name: company.name })
+          "
           @click="removeCompany(company.id)"
         />
       </span>

@@ -172,7 +172,7 @@ onMounted(async () => {
                   />
                   <button
                     type="button"
-                    class="flex size-6 flex-shrink-0 items-center justify-center rounded-md text-n-slate-11 hover:bg-n-alpha-2 focus-visible:bg-n-alpha-2 focus-visible:outline-none"
+                    class="flex size-6 p-0 flex-shrink-0 items-center justify-center rounded-md text-n-slate-11 hover:bg-n-alpha-2 focus-visible:bg-n-alpha-2 focus-visible:outline-none"
                     @click.stop="toggleSubGroup(child.name)"
                   >
                     <span

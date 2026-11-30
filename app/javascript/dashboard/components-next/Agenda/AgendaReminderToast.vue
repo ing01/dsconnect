@@ -39,11 +39,11 @@ const check = () => {
   const now = new Date();
   const activeKeys = new Set(active.value.map(e => reminderKey(e)));
 
-  for (const event of props.events) {
-    if (!event.reminder_minutes_before || event.all_day) continue;
+  props.events.forEach(event => {
+    if (!event.reminder_minutes_before || event.all_day) return;
 
     const key = reminderKey(event);
-    if (isDismissed(key) || activeKeys.has(key)) continue;
+    if (isDismissed(key) || activeKeys.has(key)) return;
 
     const start = parseISO(event.start_at);
     const minutesUntil = differenceInMinutes(start, now);
@@ -53,12 +53,14 @@ const check = () => {
     if (minutesUntil <= event.reminder_minutes_before && minutesUntil >= -1) {
       active.value = [...active.value, event];
     }
-  }
+  });
 };
 
 const dismiss = event => {
   markDismissed(reminderKey(event));
-  active.value = active.value.filter(e => reminderKey(e) !== reminderKey(event));
+  active.value = active.value.filter(
+    e => reminderKey(e) !== reminderKey(event)
+  );
 };
 
 const openEvent = event => {
@@ -95,13 +97,15 @@ onUnmounted(() => clearInterval(interval));
           class="flex flex-col gap-2 p-3 rounded-xl bg-n-solid-2 border border-n-weak shadow-xl"
         >
           <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-xs font-semibold text-n-brand">
+            <div
+              class="flex items-center gap-1.5 text-xs font-semibold text-n-brand"
+            >
               <Icon icon="i-lucide-bell" class="size-3.5 shrink-0" />
               {{ t('AGENDA.REMINDER_TOAST.LABEL') }}
             </div>
             <button
               type="button"
-              class="shrink-0 flex items-center justify-center rounded-full size-5 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-n-brand"
+              class="shrink-0 flex items-center justify-center rounded-full size-5 p-0 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-n-brand"
               :aria-label="t('AGENDA.REMINDER_TOAST.DISMISS')"
               @click="dismiss(event)"
             >
@@ -132,8 +136,15 @@ onUnmounted(() => clearInterval(interval));
 </template>
 
 <style scoped>
-.reminder-enter-active { transition: all 0.25s ease-out; }
-.reminder-leave-active { transition: all 0.2s ease-in; }
+.reminder-enter-active {
+  transition: all 0.25s ease-out;
+}
+.reminder-leave-active {
+  transition: all 0.2s ease-in;
+}
 .reminder-enter-from,
-.reminder-leave-to { opacity: 0; transform: translateX(1.5rem); }
+.reminder-leave-to {
+  opacity: 0;
+  transform: translateX(1.5rem);
+}
 </style>

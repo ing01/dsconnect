@@ -90,7 +90,7 @@ const count = computed(() =>
     <button
       v-if="favoritable"
       type="button"
-      class="flex-shrink-0 grid place-items-center size-5 rounded text-n-slate-10 hover:text-n-amber-11 focus-visible:opacity-100 max-md:opacity-100"
+      class="flex-shrink-0 grid place-items-center size-5 p-0 rounded text-n-slate-10 hover:text-n-amber-11 focus-visible:opacity-100 max-md:opacity-100"
       :class="
         isFavorite
           ? 'opacity-100 text-n-amber-11'

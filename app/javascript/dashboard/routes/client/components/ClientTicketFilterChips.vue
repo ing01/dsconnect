@@ -33,7 +33,10 @@ const chips = computed(() =>
 </script>
 
 <template>
-  <div v-if="chips.length" class="flex flex-wrap items-center w-full gap-2 min-w-0">
+  <div
+    v-if="chips.length"
+    class="flex flex-wrap items-center w-full gap-2 min-w-0"
+  >
     <span
       v-for="chip in chips"
       :key="chip.key"
@@ -42,8 +45,10 @@ const chips = computed(() =>
       <span class="truncate max-w-56">{{ chip.label }}</span>
       <button
         type="button"
-        class="flex items-center justify-center rounded-full size-5 text-n-slate-10 hover:bg-n-alpha-3 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
-        :aria-label="t('CLIENT_AREA.BOARD.FILTERS.REMOVE', { filter: chip.label })"
+        class="flex items-center justify-center rounded-full size-5 p-0 text-n-slate-10 hover:bg-n-alpha-3 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
+        :aria-label="
+          t('CLIENT_AREA.BOARD.FILTERS.REMOVE', { filter: chip.label })
+        "
         @click="$emit('remove', chip.key)"
       >
         <Icon icon="i-lucide-x" class="size-3" />

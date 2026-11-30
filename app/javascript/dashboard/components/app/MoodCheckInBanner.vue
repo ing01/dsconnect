@@ -60,7 +60,7 @@ onMounted(() => {
       </button>
       <button
         type="button"
-        class="grid rounded-lg size-7 place-content-center hover:bg-n-blue-4"
+        class="grid rounded-lg size-7 p-0 place-content-center hover:bg-n-blue-4"
         :aria-label="t('MOOD_CHECKIN.SKIP')"
         @click="dismissBanner"
       >

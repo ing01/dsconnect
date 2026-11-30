@@ -109,7 +109,7 @@ onUnmounted(() => {
       </button>
       <button
         type="button"
-        class="grid rounded-lg size-7 place-content-center"
+        class="grid rounded-lg size-7 p-0 place-content-center"
         :class="severityClasses.dismiss"
         :aria-label="$t('GENERAL_SETTINGS.DISMISS')"
         @click="dismissBanner"

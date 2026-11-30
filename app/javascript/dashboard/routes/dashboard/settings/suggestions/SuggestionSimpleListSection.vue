@@ -20,6 +20,11 @@ import {
   BaseTableCell,
 } from 'dashboard/components-next/table';
 
+const props = defineProps({
+  storeModule: { type: String, required: true },
+  i18nPrefix: { type: String, required: true },
+});
+
 // Tom cheio (9), diferente do tom fraco que `Label.vue` usa no badge - aqui
 // e' um seletor de cor, precisa parecer uma cor de verdade, nao um badge.
 const SWATCH_CLASSES = {
@@ -30,11 +35,6 @@ const SWATCH_CLASSES = {
   blue: 'bg-n-blue-9',
   iris: 'bg-n-iris-9',
 };
-
-const props = defineProps({
-  storeModule: { type: String, required: true },
-  i18nPrefix: { type: String, required: true },
-});
 
 const { t } = useI18n();
 const store = useStore();
@@ -129,12 +129,17 @@ onBeforeMount(() => store.dispatch(`${props.storeModule}/get`));
         <h3 class="mb-0 text-sm font-semibold text-n-slate-12">
           {{ tt('HEADER') }}
         </h3>
-        <p class="mt-0.5 mb-0 text-xs text-n-slate-11">{{ tt('DESCRIPTION') }}</p>
+        <p class="mt-0.5 mb-0 text-xs text-n-slate-11">
+          {{ tt('DESCRIPTION') }}
+        </p>
       </div>
       <Button :label="tt('ADD')" size="sm" @click="openAddPopup" />
     </div>
 
-    <p v-if="!items.length && !uiFlags.isFetching" class="mb-0 text-sm text-n-slate-10">
+    <p
+      v-if="!items.length && !uiFlags.isFetching"
+      class="mb-0 text-sm text-n-slate-10"
+    >
       {{ tt('EMPTY') }}
     </p>
 
@@ -148,7 +153,11 @@ onBeforeMount(() => store.dispatch(`${props.storeModule}/get`));
         <BaseTableRow v-for="item in rows" :key="item.id" :item="item">
           <template #default>
             <BaseTableCell>
-              <Label :label="item.name" :color="item.color || 'slate'" compact />
+              <Label
+                :label="item.name"
+                :color="item.color || 'slate'"
+                compact
+              />
             </BaseTableCell>
             <BaseTableCell align="end">
               <div class="flex justify-end flex-shrink-0 gap-3">
@@ -179,7 +188,10 @@ onBeforeMount(() => store.dispatch(`${props.storeModule}/get`));
         <woot-modal-header
           :header-title="editing ? tt('EDIT_TITLE') : tt('ADD_TITLE')"
         />
-        <form class="flex flex-col w-full gap-4 p-8" @submit.prevent="submitForm">
+        <form
+          class="flex flex-col w-full gap-4 p-8"
+          @submit.prevent="submitForm"
+        >
           <NextInput
             v-model="name"
             :label="tt('FORM.NAME.LABEL')"
@@ -194,10 +206,12 @@ onBeforeMount(() => store.dispatch(`${props.storeModule}/get`));
                 v-for="option in LABEL_COLORS"
                 :key="option"
                 type="button"
-                class="flex items-center justify-center rounded-full size-7 outline outline-2 outline-offset-2"
+                class="flex items-center justify-center rounded-full size-7 p-0 outline outline-2 outline-offset-2"
                 :class="[
                   SWATCH_CLASSES[option],
-                  color === option ? 'outline-n-slate-9' : 'outline-transparent',
+                  color === option
+                    ? 'outline-n-slate-9'
+                    : 'outline-transparent',
                 ]"
                 :aria-label="option"
                 @click="color = option"

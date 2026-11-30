@@ -57,7 +57,7 @@ const alertLabel = computed(() =>
     <button
       v-if="closable"
       type="button"
-      class="flex items-center justify-center flex-shrink-0 ml-auto rounded size-7 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
+      class="flex items-center justify-center flex-shrink-0 ml-auto rounded size-7 p-0 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
       :aria-label="t('TICKET.WORKSPACE.CLOSE_TAB')"
       @click.stop="$emit('close', tab)"
     >

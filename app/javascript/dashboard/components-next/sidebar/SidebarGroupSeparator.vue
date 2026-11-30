@@ -83,9 +83,7 @@ const TREE_ELBOW =
         />
         <span
           class="flex-grow truncate text-start"
-          :class="
-            asMenuItem ? 'text-base' : 'text-sm font-medium leading-5'
-          "
+          :class="asMenuItem ? 'text-base' : 'text-sm font-medium leading-5'"
         >
           {{ label }}
         </span>
@@ -104,7 +102,7 @@ const TREE_ELBOW =
       <button
         v-if="collapsible"
         type="button"
-        class="flex size-6 flex-shrink-0 items-center justify-center rounded-md text-n-slate-10 hover:bg-n-alpha-2 focus-visible:bg-n-alpha-2 focus-visible:outline-none"
+        class="flex size-6 p-0 flex-shrink-0 items-center justify-center rounded-md text-n-slate-10 hover:bg-n-alpha-2 focus-visible:bg-n-alpha-2 focus-visible:outline-none"
         :aria-expanded="isExpanded"
         :aria-label="label"
         @click.stop="emit('toggle')"

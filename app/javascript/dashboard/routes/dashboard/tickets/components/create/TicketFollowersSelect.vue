@@ -81,7 +81,7 @@ const placeholder = computed(() =>
                o seguidor e' justamente o que esta etiqueta existe para fazer. -->
           <button
             type="button"
-            class="flex items-center justify-center flex-shrink-0 rounded size-5 bg-n-alpha-2 text-n-slate-12 hover:bg-n-alpha-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
+            class="flex items-center justify-center flex-shrink-0 rounded size-5 p-0 bg-n-alpha-2 text-n-slate-12 hover:bg-n-alpha-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
             :disabled="disabled"
             :aria-label="text('REMOVE', { name: member.name })"
             :data-testid="`follower-remove-${member.id}`"
@@ -128,7 +128,7 @@ const placeholder = computed(() =>
       <button
         type="button"
         :disabled="disabled || !members.length"
-        class="flex items-center justify-center flex-shrink-0 size-7 text-n-slate-10"
+        class="flex items-center justify-center flex-shrink-0 size-7 p-0 text-n-slate-10"
         :aria-label="text('ADD_MORE')"
         @click="isOpen = !isOpen"
       >

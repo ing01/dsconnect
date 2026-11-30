@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-notification-destination-2026-11-30',
+    date: '30 de novembro de 2026',
+    isoDate: '2026-11-30',
+    platform: 'web',
+    type: 'fix',
+    title: 'Notificações de ticket abrem o lugar certo',
+    description:
+      'O aviso de ticket mostra quem escreveu e o número do ticket, e ao clicar abre o ticket na aba Comunicação, mesmo que ele já esteja aberto. Avisos de ticket e de conversa com o mesmo número deixaram de substituir um ao outro.',
+  },
+  {
+    id: 'small-icon-buttons-2026-11-30',
+    date: '30 de novembro de 2026',
+    isoDate: '2026-11-30',
+    platform: 'web',
+    type: 'fix',
+    title: 'Ícones voltaram a aparecer em botões pequenos',
+    description:
+      'O "x" para remover uma pessoa marcada ou um seguidor, e outros ícones de botões pequenos (fechar avisos, remover filtro ou empresa), voltaram a aparecer no tamanho certo.',
+  },
+  {
     id: 'sidebar-team-queue-count-2026-11-30',
     date: '30 de novembro de 2026',
     isoDate: '2026-11-30',

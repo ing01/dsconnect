@@ -174,7 +174,7 @@ const onDrop = event => {
       <button
         v-if="hasChildren"
         type="button"
-        class="grid flex-shrink-0 rounded size-5 place-items-center text-n-slate-11 hover:bg-n-alpha-2"
+        class="grid flex-shrink-0 rounded size-5 p-0 place-items-center text-n-slate-11 hover:bg-n-alpha-2"
         :aria-label="
           isExpanded
             ? t('HELP_CENTER.KB_TREE.MENU.COLLAPSE')
@@ -216,7 +216,7 @@ const onDrop = event => {
         <OnClickOutside @trigger="menuOpen = false">
           <button
             type="button"
-            class="grid rounded size-6 place-items-center text-n-slate-11 hover:bg-n-alpha-3 opacity-0 group-hover:opacity-100 focus:opacity-100"
+            class="grid rounded size-6 p-0 place-items-center text-n-slate-11 hover:bg-n-alpha-3 opacity-0 group-hover:opacity-100 focus:opacity-100"
             :class="menuOpen ? '!opacity-100' : ''"
             :aria-label="t('HELP_CENTER.KB_TREE.MENU.MORE')"
             @click="menuOpen = !menuOpen"

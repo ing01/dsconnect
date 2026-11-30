@@ -84,7 +84,7 @@ const strokeClass = computed(() => {
       </span>
       <button
         type="button"
-        class="flex items-center justify-center rounded-full size-4 shrink-0 bg-n-slate-4 text-n-slate-11 hover:bg-n-ruby-4 hover:text-n-ruby-11"
+        class="flex items-center justify-center rounded-full size-4 p-0 shrink-0 bg-n-slate-4 text-n-slate-11 hover:bg-n-ruby-4 hover:text-n-ruby-11"
         :title="t('AUTOMATION.FLOW.CANVAS.DISCONNECT')"
         @click="emit('remove', id)"
       >

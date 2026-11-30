@@ -142,7 +142,7 @@ const handleSelect = value => {
         {{ company.name }}
         <button
           type="button"
-          class="flex items-center justify-center rounded-full size-4 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-ruby-11 i-lucide-x"
+          class="flex items-center justify-center rounded-full size-4 p-0 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-ruby-11 i-lucide-x"
           :disabled="disabled"
           :aria-label="t('COMPANIES.SELECTOR.REMOVE', { name: company.name })"
           @click="removeCompany(company.id)"

@@ -90,7 +90,7 @@ const goToSuggestions = () => {
       </button>
       <button
         type="button"
-        class="grid rounded-lg size-7 place-content-center hover:bg-n-amber-4"
+        class="grid rounded-lg size-7 p-0 place-content-center hover:bg-n-amber-4"
         :aria-label="$t('CAPTAIN.OVERVIEW.COVERAGE_BANNER.DISMISS')"
         @click="dismiss"
       >

@@ -41,7 +41,9 @@ const handleFilesSelected = async event => {
   if (!files.length) return;
 
   if (pendingImages.value.length + files.length > MAX_PLAYGROUND_IMAGES) {
-    useAlert(t('CAPTAIN.PLAYGROUND.TOO_MANY_IMAGES', { max: MAX_PLAYGROUND_IMAGES }));
+    useAlert(
+      t('CAPTAIN.PLAYGROUND.TOO_MANY_IMAGES', { max: MAX_PLAYGROUND_IMAGES })
+    );
     return;
   }
 
@@ -171,10 +173,7 @@ const handleEnterKey = event => {
 
     <MessageList :messages="messages" :is-loading="isLoading" />
 
-    <div
-      v-if="pendingImages.length"
-      class="flex flex-wrap gap-2 mx-6 mb-2"
-    >
+    <div v-if="pendingImages.length" class="flex flex-wrap gap-2 mx-6 mb-2">
       <div
         v-for="(image, index) in pendingImages"
         :key="image.dataUrl"
@@ -187,7 +186,7 @@ const handleEnterKey = event => {
         />
         <button
           type="button"
-          class="absolute -top-1.5 -right-1.5 flex items-center justify-center size-4 rounded-full bg-n-slate-12 text-n-slate-1"
+          class="absolute -top-1.5 -right-1.5 flex items-center justify-center size-4 p-0 rounded-full bg-n-slate-12 text-n-slate-1"
           :title="t('CAPTAIN.PLAYGROUND.REMOVE_IMAGE')"
           @click="removePendingImage(index)"
         >
