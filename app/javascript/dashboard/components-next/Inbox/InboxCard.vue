@@ -52,9 +52,17 @@ const meta = computed(() => primaryActor.value?.meta);
 //
 // Sem este desvio, `assigneeMeta` vinha `undefined` e o `assigneeMeta.name` do
 // template estourava durante a renderizacao, derrubando a lista inteira.
-const assigneeMeta = computed(
-  () => meta.value?.sender ?? props.inboxItem?.secondaryActor
-);
+//
+// Nos avisos de ticket o `secondaryActor` e' o texto escrito: quem escreveu vem
+// em `user` (comentario) ou `authorName` (mensagem ao cliente).
+const assigneeMeta = computed(() => {
+  if (meta.value?.sender) return meta.value.sender;
+
+  const actor = props.inboxItem?.secondaryActor;
+  if (actor?.name) return actor;
+  if (actor?.user) return actor.user;
+  return actor?.authorName ? { name: actor.authorName } : undefined;
+});
 const isUnread = computed(() => !props.inboxItem?.readAt);
 const inbox = computed(() => props.stateInbox);
 
@@ -120,7 +128,16 @@ const notificationDetails = computed(() => {
   const type = props.inboxItem?.notificationType?.toUpperCase() || '';
   const [icon = '', color = 'text-n-blue-11'] =
     NOTIFICATION_TYPES_MAPPING[type] || [];
-  return { text: type ? t(`INBOX.TYPES_NEXT.${type}`) : '', icon, color };
+  const label = type ? t(`INBOX.TYPES_NEXT.${type}`) : '';
+  // Diz de qual ticket e' o aviso, sem precisar abrir.
+  const number =
+    props.inboxItem?.primaryActorType === 'Ticket' &&
+    primaryActor.value?.displayId;
+  return {
+    text: number ? `${label} · #${number}` : label,
+    icon,
+    color,
+  };
 });
 
 const snoozedUntilTime = computed(() => {

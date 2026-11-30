@@ -369,9 +369,13 @@ describe('Aviso de marcacao', () => {
     const wrapper = aba();
     expect(wrapper.find('.lado-interno').exists()).toBe(true);
 
-    rota.value.query = { channel: 'customer' };
+    rota.value.query = { tab: 'communication', channel: 'customer' };
     await flushPromises();
-
     expect(wrapper.find('.lado-cliente').exists()).toBe(true);
+
+    // Em seguida, um aviso de comentario interno.
+    rota.value.query = { tab: 'communication' };
+    await flushPromises();
+    expect(wrapper.find('.lado-interno').exists()).toBe(true);
   });
 });

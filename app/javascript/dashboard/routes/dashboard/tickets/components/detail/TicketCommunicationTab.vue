@@ -72,10 +72,13 @@ const onCreated = () => {
 const channel = ref(
   route.query?.channel === 'customer' ? 'customer' : 'internal'
 );
+// Outro aviso com a aba ja aberta leva ao lado dele.
 watch(
-  () => route.query?.channel,
-  value => {
-    if (value === 'customer') channel.value = 'customer';
+  () => [route.query?.tab, route.query?.channel],
+  ([tab, side]) => {
+    if (tab === 'communication') {
+      channel.value = side === 'customer' ? 'customer' : 'internal';
+    }
   }
 );
 const router = useRouter();

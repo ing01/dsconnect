@@ -183,7 +183,7 @@ const openConversation = async notificationItem => {
 
   // So vale para conversa: ali o `route.params.id` e o id da conversa aberta.
   if (
-    primaryActorType !== 'ChatMessage' &&
+    primaryActorType === 'Conversation' &&
     route.params.id === String(primaryActor?.id)
   ) {
     return;

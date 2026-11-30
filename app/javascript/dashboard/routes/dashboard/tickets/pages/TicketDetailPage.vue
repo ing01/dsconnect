@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
@@ -176,8 +176,35 @@ const activeTabIndex = computed(() =>
   tabs.value.findIndex(tab => tab.value === activeTab.value)
 );
 
+// A tela fica guardada entre abas e e' reaproveitada de um ticket para outro: sem
+// isto, o aviso clicado abria o ticket na aba em que ele estava.
+let isTabChosenHere = false;
+watch(
+  () => (route.name === 'ticket_detail' ? route.fullPath : null),
+  path => {
+    const chosenHere = isTabChosenHere;
+    isTabChosenHere = false;
+    if (!path || !VALID_TAB_VALUES.includes(route.query.tab)) return;
+
+    activeTab.value = route.query.tab;
+    // Chegando por um link: o texto novo pode ainda nao estar na tela.
+    if (!chosenHere && route.query.tab === 'communication') {
+      store.dispatch('tickets/fetchComments', ticketId.value);
+      reload();
+    }
+  }
+);
+
+// O endereco acompanha a aba escolhida: assim, clicar de novo no mesmo aviso
+// volta para a aba dele.
 const onTabChange = tab => {
   activeTab.value = tab.value;
+  if (route.query.tab) {
+    isTabChosenHere = true;
+    router.replace({
+      query: { ...route.query, tab: tab.value, channel: undefined },
+    });
+  }
 };
 
 // Volta para a lista de onde o ticket foi aberto (Kanban, Backlog/Sprint ativo

@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue';
+import camelcaseKeys from 'camelcase-keys';
+import { notificationDestinationFor } from './helpers/notificationDestination';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
@@ -62,7 +64,9 @@ const showEmptyState = computed(() => {
 
 const activeNotificationIndex = computed(() => {
   return notifications.value?.findIndex(
-    n => n.primary_actor?.id === conversationId.value
+    n =>
+      n.primary_actor_type === 'Conversation' &&
+      n.primary_actor?.id === conversationId.value
   );
 });
 
@@ -79,16 +83,11 @@ const findConversation = () => {
 };
 
 const openNotification = async notificationItem => {
-  const {
-    id,
-    primary_actor_id: primaryActorId,
-    primary_actor_type: primaryActorType,
-    primary_actor: {
-      meta: { unreadCount } = {},
-      id: conversationIdFromNotification,
-    },
-    notification_type: notificationType,
-  } = notificationItem;
+  const item = camelcaseKeys(notificationItem, { deep: true });
+  const { id, primaryActorId, primaryActorType, primaryActor } = item;
+  const { notificationType } = item;
+  // Cada tipo de aviso tem o seu destino (ticket, chat interno, conversa...).
+  const destination = notificationDestinationFor(item, route.params.accountId);
 
   useTrack(INBOX_EVENTS.OPEN_CONVERSATION_VIA_INBOX, {
     notificationType,
@@ -99,13 +98,10 @@ const openNotification = async notificationItem => {
       id,
       primaryActorId,
       primaryActorType,
-      unreadCount,
+      unreadCount: primaryActor?.meta?.unreadCount,
     });
 
-    router.push({
-      name: 'inbox_view_conversation',
-      params: { type: 'conversation', id: conversationIdFromNotification },
-    });
+    if (destination) router.push(destination);
   } catch {
     // error
   }

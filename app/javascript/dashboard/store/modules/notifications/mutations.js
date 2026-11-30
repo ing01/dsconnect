@@ -25,12 +25,15 @@ export const mutations = {
   },
   [types.SET_NOTIFICATIONS]: ($state, data) => {
     data.forEach(notification => {
-      // Find existing notification with same primary_actor_id (primary_actor_id is unique)
+      // Find an existing notification about the same subject. The id alone is
+      // not unique: ticket 5 and conversation 5 are different subjects.
       const existingNotification = Object.values($state.records).find(
-        record => record.primary_actor_id === notification.primary_actor_id
+        record =>
+          record.primary_actor_id === notification.primary_actor_id &&
+          record.primary_actor_type === notification.primary_actor_type
       );
       // This is to handle the case where the same notification is received multiple times
-      // On reconnect, if there is existing notification with same primary_actor_id,
+      // On reconnect, if there is existing notification with same subject,
       // it will be deleted and the new one will be added. So it will solve with duplicate notification
       if (existingNotification) {
         delete $state.records[existingNotification.id];
