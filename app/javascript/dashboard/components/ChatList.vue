@@ -29,6 +29,10 @@ import { useFilter } from 'shared/composables/useFilter';
 import { useTrack } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import {
+  statusErrorMessage,
+  watchTeamChange,
+} from 'dashboard/helper/conversationList';
+import {
   useCamelCase,
   useSnakeCase,
 } from 'dashboard/composables/useTransformKeys';
@@ -868,7 +872,9 @@ async function distributeConversations() {
     }
 
     if (data.unassigned.length === 0) {
-      useAlert(t('CHAT_LIST.DISTRIBUTE.SUCCESS', { count: data.assigned_count }));
+      useAlert(
+        t('CHAT_LIST.DISTRIBUTE.SUCCESS', { count: data.assigned_count })
+      );
       if (!currentPage.value) fetchConversations();
       return;
     }
@@ -980,9 +986,14 @@ function toggleConversationStatus(
     payload.customAttributes = customAttributes;
   }
 
-  store.dispatch('toggleStatus', payload).then(() => {
-    useAlert(t('CONVERSATION.CHANGE_STATUS'));
-  });
+  store
+    .dispatch('toggleStatus', payload)
+    .then(() => {
+      useAlert(t('CONVERSATION.CHANGE_STATUS'));
+    })
+    .catch(error => {
+      useAlert(statusErrorMessage(error, t));
+    });
 }
 
 function handleResolveConversation(conversationId, status, snoozedUntil) {
@@ -1069,7 +1080,11 @@ provide('markAsRead', markAsRead);
 provide('assignPriority', assignPriority);
 provide('isConversationSelected', isConversationSelected);
 
-watch(activeTeam, () => resetAndFetchData());
+watchTeamChange(
+  () => props.teamId,
+  activeTeam,
+  () => resetAndFetchData()
+);
 
 watch(
   computed(() => props.conversationInbox),

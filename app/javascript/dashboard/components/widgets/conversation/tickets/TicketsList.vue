@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { statusErrorMessage } from 'dashboard/helper/conversationList';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { frontendURL } from 'dashboard/helper/URLHelper';
@@ -231,10 +232,15 @@ const onTicketLinked = async ({ ticket, keepOpen } = {}) => {
   closeModals();
 
   if (shouldResolve) {
-    await store.dispatch('toggleStatus', {
-      conversationId: props.conversationId,
-      status: wootConstants.STATUS_TYPE.RESOLVED,
-    });
+    try {
+      await store.dispatch('toggleStatus', {
+        conversationId: props.conversationId,
+        status: wootConstants.STATUS_TYPE.RESOLVED,
+      });
+    } catch (error) {
+      // O ticket ja foi criado ou vinculado: so' a resolucao falhou.
+      useAlert(statusErrorMessage(error, t));
+    }
   }
 
   if (ticket && !keepOpen) {

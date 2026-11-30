@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
+import { statusErrorMessage } from 'dashboard/helper/conversationList';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { getUnixTime } from 'date-fns';
 import { findSnoozeTime } from 'dashboard/helper/snoozeHelpers';
@@ -19,13 +20,18 @@ const selectedChat = computed(() => getters.getSelectedChat.value);
 const contextMenuChatId = computed(() => getters.getContextMenuChatId.value);
 
 const toggleStatus = async (status, snoozedUntil) => {
-  await store.dispatch('toggleStatus', {
-    conversationId: selectedChat.value?.id || contextMenuChatId.value,
-    status,
-    snoozedUntil,
-  });
-  store.dispatch('setContextMenuChatId', null);
-  useAlert(t('CONVERSATION.CHANGE_STATUS'));
+  try {
+    await store.dispatch('toggleStatus', {
+      conversationId: selectedChat.value?.id || contextMenuChatId.value,
+      status,
+      snoozedUntil,
+    });
+    useAlert(t('CONVERSATION.CHANGE_STATUS'));
+  } catch (error) {
+    useAlert(statusErrorMessage(error, t));
+  } finally {
+    store.dispatch('setContextMenuChatId', null);
+  }
 };
 
 const onCmdSnoozeConversation = snoozeType => {

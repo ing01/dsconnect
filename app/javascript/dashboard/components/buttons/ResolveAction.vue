@@ -3,6 +3,7 @@ import { ref, computed, nextTick } from 'vue';
 import { useAlert } from 'dashboard/composables';
 import { useToggle } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
+import { statusErrorMessage } from 'dashboard/helper/conversationList';
 import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
@@ -151,12 +152,19 @@ const openSnoozeModal = () => {
   ninja.open({ parent: 'snooze_conversation' });
 };
 
-const toggleStatus = (status, snoozedUntil, customAttributes = null) => {
+// `conversationId` e' a conversa em que a pessoa clicou: quem passa por uma
+// consulta ou uma janela antes nao pode agir na que estiver aberta depois.
+const toggleStatus = (
+  status,
+  snoozedUntil,
+  customAttributes = null,
+  conversationId = currentChat.value.id
+) => {
   closeDropdown();
   isLoading.value = true;
 
   const payload = {
-    conversationId: currentChat.value.id,
+    conversationId,
     status,
     snoozedUntil,
   };
@@ -165,10 +173,17 @@ const toggleStatus = (status, snoozedUntil, customAttributes = null) => {
     payload.customAttributes = customAttributes;
   }
 
-  store.dispatch('toggleStatus', payload).then(() => {
-    useAlert(t('CONVERSATION.CHANGE_STATUS'));
-    isLoading.value = false;
-  });
+  return store
+    .dispatch('toggleStatus', payload)
+    .then(() => {
+      useAlert(t('CONVERSATION.CHANGE_STATUS'));
+    })
+    .catch(error => {
+      useAlert(statusErrorMessage(error, t));
+    })
+    .finally(() => {
+      isLoading.value = false;
+    });
 };
 
 // "Cancelar conversa": resolve em silencio - sem mensagem de encerramento nem
@@ -178,6 +193,7 @@ const toggleStatus = (status, snoozedUntil, customAttributes = null) => {
 // com o mesmo motivo) - por isso a lista deles aparece antes de confirmar.
 const cancelDialogRef = ref(null);
 const ticketsToCancel = ref([]);
+let conversationToCancel = null;
 
 const findLinkedTicketsToCancel = async conversationId => {
   try {
@@ -192,7 +208,8 @@ const findLinkedTicketsToCancel = async conversationId => {
 
 const cancelConversation = async () => {
   closeDropdown();
-  ticketsToCancel.value = await findLinkedTicketsToCancel(currentChat.value.id);
+  conversationToCancel = currentChat.value.id;
+  ticketsToCancel.value = await findLinkedTicketsToCancel(conversationToCancel);
   await nextTick();
   cancelDialogRef.value?.open();
 };
@@ -201,7 +218,7 @@ const confirmCancelConversation = ({ reason, cancelTicketIds }) => {
   isLoading.value = true;
   store
     .dispatch('toggleStatus', {
-      conversationId: currentChat.value.id,
+      conversationId: conversationToCancel,
       status: wootConstants.STATUS_TYPE.RESOLVED,
       cancelled: true,
       cancelReason: reason,
@@ -224,12 +241,12 @@ const confirmCancelConversation = ({ reason, cancelTicketIds }) => {
 
 const handleResolveWithAttributes = ({ attributes, context }) => {
   if (context) {
-    const currentCustomAttributes = currentChat.value.custom_attributes || {};
-    const mergedAttributes = { ...currentCustomAttributes, ...attributes };
+    const mergedAttributes = { ...context.customAttributes, ...attributes };
     toggleStatus(
       wootConstants.STATUS_TYPE.RESOLVED,
       context.snoozedUntil,
-      mergedAttributes
+      mergedAttributes,
+      context.id
     );
   }
 };
@@ -238,44 +255,51 @@ const onCmdOpenConversation = () => {
   toggleStatus(wootConstants.STATUS_TYPE.OPEN);
 };
 
-const resolveCurrentConversation = () => {
-  const currentCustomAttributes = currentChat.value.custom_attributes || {};
-  const { hasMissing, missing } = checkMissingAttributes(
-    currentCustomAttributes
-  );
+const resolveConversation = chat => {
+  const customAttributes = chat.custom_attributes || {};
+  const { hasMissing, missing } = checkMissingAttributes(customAttributes);
 
   if (hasMissing) {
-    const conversationContext = {
-      id: currentChat.value.id,
+    resolveAttributesModalRef.value?.open(missing, customAttributes, {
+      id: chat.id,
       snoozedUntil: null,
-    };
-    resolveAttributesModalRef.value?.open(
-      missing,
-      currentCustomAttributes,
-      conversationContext
-    );
+      customAttributes,
+    });
   } else {
-    toggleStatus(wootConstants.STATUS_TYPE.RESOLVED);
+    toggleStatus(wootConstants.STATUS_TYPE.RESOLVED, undefined, null, chat.id);
   }
 };
 
 const onCmdResolveConversation = async () => {
-  isLoading.value = true;
-  const openTicketId = await findOpenLinkedTicketId(currentChat.value.id);
+  if (isLoading.value) return;
 
-  if (openTicketId) {
-    const outcome = await gateOnOpenTicket(openTicketId);
+  // A conversa do clique: no atalho que pula para a proxima, a aberta muda antes
+  // de a consulta do ticket voltar.
+  const chat = currentChat.value;
+  isLoading.value = true;
+  try {
+    const openTicketId = await findOpenLinkedTicketId(chat.id);
+    if (openTicketId) {
+      const outcome = await gateOnOpenTicket(openTicketId);
+      // Cancelado: o Ticket - e a conversa - continuam exatamente como estavam.
+      // Fechado ou deixado em aberto: a conversa resolve do mesmo jeito, o que
+      // muda e' so' o estado em que o Ticket fica.
+      if (outcome === 'cancel') return;
+    }
+  } catch (error) {
+    // Sem o ticket vinculado a janela de fechamento nao abre: avisa e deixa a
+    // conversa como esta.
+    useAlert(
+      error?.response?.data?.error ||
+        t('CONVERSATION.RESOLVE_TICKET_LOAD_ERROR')
+    );
+    return;
+  } finally {
     pendingTicket.value = null;
-    isLoading.value = false;
-    // Cancelado: o Ticket - e a conversa - continuam exatamente como estavam.
-    // Fechado ou deixado em aberto: a conversa resolve do mesmo jeito, o que
-    // muda e' so' o estado em que o Ticket fica.
-    if (outcome === 'cancel') return;
-  } else {
     isLoading.value = false;
   }
 
-  resolveCurrentConversation();
+  resolveConversation(chat);
 };
 
 const keyboardEvents = {

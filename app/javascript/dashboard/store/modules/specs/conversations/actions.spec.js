@@ -426,6 +426,24 @@ describe('#actions', () => {
     });
   });
 
+  describe('#toggleStatus refused', () => {
+    it.each([false, true])(
+      'rejects and changes nothing (cancelled: %s)',
+      async cancelled => {
+        const refusal = { response: { data: { error: 'nope' } } };
+        axios.post.mockRejectedValue(refusal);
+
+        await expect(
+          actions.toggleStatus(
+            { commit },
+            { conversationId: 1, status: 'resolved', cancelled }
+          )
+        ).rejects.toBe(refusal);
+        expect(commit).not.toHaveBeenCalled();
+      }
+    );
+  });
+
   describe('#assignTeam', () => {
     // O servidor pode ter movido um ticket vinculado a esta conversa para a
     // mesma Mesa (ver AssignmentsController) - a resposta deste endpoint so'

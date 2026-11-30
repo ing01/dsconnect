@@ -393,6 +393,7 @@
     "VISIBLE_TO_AGENTS": "Mensagem Privada: Apenas visível para você e seu time",
     "CHANGE_STATUS": "Estado da conversa mudou",
     "CHANGE_STATUS_FAILED": "Mudança de status da conversa falhou",
+    "RESOLVE_TICKET_LOAD_ERROR": "Não foi possível abrir o ticket vinculado. A conversa não foi resolvida: tente de novo.",
     "CHANGE_AGENT": "Novo agente atribuído",
     "QUEUE_ORDER_LOCKED": "Esta conversa é da fila. Você só pode atender a PRIMEIRA conversa da fila - use o botão \"Pegar próximo da fila\".",
     "CHANGE_AGENT_FAILED": "Falha ao atribuir outro agente",

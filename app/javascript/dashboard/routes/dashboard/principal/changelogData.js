@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'conversation-resolve-team-view-2026-11-30',
+    date: '30 de novembro de 2026',
+    isoDate: '2026-11-30',
+    platform: 'web',
+    type: 'fix',
+    title: 'Resolver conversa pela tela do time',
+    description:
+      'Na tela de um time, a janela de fechar o ticket não fecha mais sozinha ao clicar em Resolver. Se a conversa não puder ser resolvida, aparece o motivo, e a ação vale sempre para a conversa em que você clicou.',
+  },
+  {
     id: 'ticket-notification-destination-2026-11-30',
     date: '30 de novembro de 2026',
     isoDate: '2026-11-30',

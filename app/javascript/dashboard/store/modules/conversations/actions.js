@@ -283,45 +283,40 @@ const actions = {
       cancelTicketIds = [],
     }
   ) => {
-    try {
-      // Update custom attributes first if provided
-      if (customAttributes) {
-        await ConversationApi.updateCustomAttributes({
-          conversationId,
-          customAttributes,
-        });
-        commit(types.UPDATE_CONVERSATION_CUSTOM_ATTRIBUTES, {
-          conversationId,
-          customAttributes,
-        });
-      }
-
-      const {
-        data: {
-          payload: {
-            current_status: updatedStatus,
-            snoozed_until: updatedSnoozedUntil,
-          } = {},
-        } = {},
-      } = await ConversationApi.toggleStatus({
+    // Sem try/catch de proposito: uma recusa do servidor chega a quem chamou.
+    // Engolida aqui, a tela dizia que o status mudou sem ter mudado.
+    // Update custom attributes first if provided
+    if (customAttributes) {
+      await ConversationApi.updateCustomAttributes({
         conversationId,
-        status,
-        snoozedUntil,
-        cancelled,
-        cancelReason,
-        cancelTicketIds,
+        customAttributes,
       });
-      commit(types.CHANGE_CONVERSATION_STATUS, {
+      commit(types.UPDATE_CONVERSATION_CUSTOM_ATTRIBUTES, {
         conversationId,
-        status: updatedStatus,
-        snoozedUntil: updatedSnoozedUntil,
+        customAttributes,
       });
-    } catch (error) {
-      // Cancelar tem motivo obrigatorio e cancela os tickets vinculados: se o
-      // servidor recusar, quem chamou precisa saber (senao mostraria "Conversa
-      // cancelada" sem ter cancelado nada).
-      if (cancelled) throw error;
     }
+
+    const {
+      data: {
+        payload: {
+          current_status: updatedStatus,
+          snoozed_until: updatedSnoozedUntil,
+        } = {},
+      } = {},
+    } = await ConversationApi.toggleStatus({
+      conversationId,
+      status,
+      snoozedUntil,
+      cancelled,
+      cancelReason,
+      cancelTicketIds,
+    });
+    commit(types.CHANGE_CONVERSATION_STATUS, {
+      conversationId,
+      status: updatedStatus,
+      snoozedUntil: updatedSnoozedUntil,
+    });
   },
 
   createPendingMessageAndSend: async ({ dispatch }, data) => {
