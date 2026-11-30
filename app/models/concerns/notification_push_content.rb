@@ -31,6 +31,7 @@ module NotificationPushContent
       'ticket_proposal_answered' => 'notifications.notification_title.ticket_proposal_answered',
       'ticket_child_completed' => 'notifications.notification_title.ticket_child_completed',
       'ticket_impediment_released' => 'notifications.notification_title.ticket_impediment_released',
+      'ticket_mention' => 'notifications.notification_title.ticket_mention',
       'article_published' => 'notifications.notification_title.article_published',
       'portal_created' => 'notifications.notification_title.portal_created'
     }
@@ -83,6 +84,8 @@ module NotificationPushContent
       { display_id: primary_actor.display_id, child_display_id: secondary_actor.display_id }
     when 'ticket_impediment_released'
       { display_id: primary_actor.display_id, released_display_id: secondary_actor.display_id }
+    when 'ticket_mention'
+      { display_id: primary_actor.display_id }
     when 'suggestion_created'
       { user_name: primary_actor.user&.name.to_s }
     when 'suggestion_blocked'
@@ -134,6 +137,7 @@ module NotificationPushContent
     return primary_actor.blocked_reason if notification_type == 'suggestion_blocked'
     return primary_actor.name if notification_type == 'portal_created'
     return ticket_customer_communication_preview if notification_type == 'ticket_customer_communication_received'
+    return ticket_mention_preview if notification_type == 'ticket_mention'
     return primary_actor.title if notification_type == 'ticket_proposal_answered'
     return secondary_actor.title if notification_type == 'ticket_child_completed'
     return "Ticket filho ##{primary_actor.display_id}: #{primary_actor.title}" if notification_type == 'ticket_impediment_released'
@@ -159,6 +163,15 @@ module NotificationPushContent
              sender_name: sender_name,
              content: content.truncate(INTERNAL_CHAT_PREVIEW_LIMIT))
     end
+  end
+
+  # Quem marcou e o comeco do texto. O registro pode ter sido apagado.
+  def ticket_mention_preview
+    record = secondary_actor
+    return primary_actor.title if record.blank?
+
+    text = record.try(:content) || record.body
+    "#{record.user&.name}: #{ActionController::Base.helpers.strip_tags(text.to_s).squish.truncate_words(10)}"
   end
 
   # `secondary_actor` e' a TicketCustomerCommunication - formato diferente do

@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useTextDraft } from 'dashboard/composables/useTextDraft';
+import { useMentionDraft } from 'dashboard/composables/useMentionDraft';
+import TeamMentionSelect from './mentions/TeamMentionSelect.vue';
+import MentionedPeople from './mentions/MentionedPeople.vue';
 import DraftNotice from 'dashboard/components-next/draft/DraftNotice.vue';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -25,6 +28,16 @@ const currentUserId = useMapGetter('getCurrentUserID');
 const draft = useTextDraft('ticket-comment', () => props.ticketId);
 const { text: newComment, isRestored } = draft;
 const newAttachments = ref([]);
+const mentions = useMentionDraft(
+  'ticket-comment-mentions',
+  () => props.ticketId
+);
+const { ids: mentionedUserIds } = mentions;
+
+const discardDraft = () => {
+  draft.discard();
+  mentions.discard();
+};
 
 // Anexo escolhido para um ticket nao pode seguir para outro.
 watch(
@@ -45,13 +58,16 @@ const submitComment = async () => {
   if (!newComment.value.trim()) return;
   const sent = draft.snapshot();
   const { ticketId } = props;
+  const marked = mentions.snapshot();
   try {
     await store.dispatch('tickets/createComment', {
       ticketId,
       content: sent.text.trim(),
       attachments: newAttachments.value,
+      mentionedUserIds: mentionedUserIds.value,
     });
     draft.clear(sent);
+    mentions.clear(marked);
     if (ticketId === props.ticketId) newAttachments.value = [];
   } catch (error) {
     useAlert(parseAPIErrorResponse(error) || t('TICKET.COMMENTS.ERROR'));
@@ -114,6 +130,7 @@ onMounted(() => store.dispatch('tickets/fetchComments', props.ticketId));
         <p class="text-sm text-n-slate-12 whitespace-pre-wrap">
           {{ comment.content }}
         </p>
+        <MentionedPeople :user-ids="comment.mentioned_user_ids" />
         <ul v-if="comment.attachments?.length" class="flex flex-wrap gap-2 m-0">
           <li v-for="anexo in comment.attachments" :key="anexo.id">
             <a
@@ -131,7 +148,7 @@ onMounted(() => store.dispatch('tickets/fetchComments', props.ticketId));
     </ul>
 
     <div class="flex flex-col gap-2">
-      <DraftNotice v-if="isRestored" @discard="draft.discard" />
+      <DraftNotice v-if="isRestored" @discard="discardDraft" />
       <textarea
         v-model="newComment"
         rows="2"
@@ -139,6 +156,7 @@ onMounted(() => store.dispatch('tickets/fetchComments', props.ticketId));
         :placeholder="t('TICKET.COMMENTS.PLACEHOLDER')"
       />
       <TicketFileInput v-model="newAttachments" />
+      <TeamMentionSelect v-model="mentionedUserIds" />
       <div class="flex justify-end">
         <NextButton
           size="sm"

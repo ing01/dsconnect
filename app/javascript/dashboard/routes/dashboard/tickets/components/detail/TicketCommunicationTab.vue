@@ -67,7 +67,17 @@ const onCreated = () => {
 
 // Two clearly separate audiences: the team's own thread, and what is sent to
 // the customer. They are never mixed.
-const channel = ref('internal');
+// O aviso de quem foi marcado numa mensagem ao cliente abre direto esse lado
+// (`?channel=customer`).
+const channel = ref(
+  route.query?.channel === 'customer' ? 'customer' : 'internal'
+);
+watch(
+  () => route.query?.channel,
+  value => {
+    if (value === 'customer') channel.value = 'customer';
+  }
+);
 const router = useRouter();
 
 // Os status que a conversa pode ter; qualquer outro aparece como veio.
@@ -192,7 +202,9 @@ const openConversation = conversation => {
             type="button"
             data-testid="open-attendance"
             class="self-start text-sm font-medium text-n-brand hover:underline"
-            @click="openConversation({ display_id: attendance.conversation_id })"
+            @click="
+              openConversation({ display_id: attendance.conversation_id })
+            "
           >
             {{
               t('TICKET.DETAIL.IN_ATTENDANCE_OPEN', {

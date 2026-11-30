@@ -5,6 +5,9 @@ import { OnClickOutside } from '@vueuse/components';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useTextDraft } from 'dashboard/composables/useTextDraft';
+import { useMentionDraft } from 'dashboard/composables/useMentionDraft';
+import TeamMentionSelect from '../mentions/TeamMentionSelect.vue';
+import MentionedPeople from '../mentions/MentionedPeople.vue';
 import DraftNotice from 'dashboard/components-next/draft/DraftNotice.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
@@ -30,6 +33,16 @@ const isSending = ref(false);
 // WhatsApp e quer deixar isso no chamado.
 const notificarCliente = ref(true);
 const attachments = ref([]);
+const mentions = useMentionDraft(
+  'ticket-message-mentions',
+  () => props.ticket.id
+);
+const { ids: mentionedUserIds } = mentions;
+
+const discardDraft = () => {
+  draft.discard();
+  mentions.discard();
+};
 
 // Anexo escolhido para um ticket nao pode seguir para outro.
 watch(
@@ -113,6 +126,7 @@ const send = async () => {
   isSending.value = true;
   const sent = draft.snapshot();
   const ticketId = props.ticket.id;
+  const marked = mentions.snapshot();
   try {
     // Not a closing message: this is ordinary correspondence. Only the closing
     // flow marks one as such, and only that kind unlocks the close.
@@ -122,8 +136,10 @@ const send = async () => {
       closing: false,
       notifyCustomer: notificarCliente.value,
       attachments: attachments.value,
+      mentionedUserIds: mentionedUserIds.value,
     });
     draft.clear(sent);
+    mentions.clear(marked);
     if (ticketId === props.ticket.id) attachments.value = [];
   } catch (error) {
     useAlert(error?.response?.data?.error || t('TICKET.API.ERROR_MESSAGE'));
@@ -187,7 +203,7 @@ const send = async () => {
           </DropdownMenu>
         </OnClickOutside>
 
-        <DraftNotice v-if="isRestored" @discard="draft.discard" />
+        <DraftNotice v-if="isRestored" @discard="discardDraft" />
 
         <FullEditor
           v-model="body"
@@ -196,6 +212,8 @@ const send = async () => {
         />
 
         <TicketFileInput v-model="attachments" />
+
+        <TeamMentionSelect v-model="mentionedUserIds" customer-side />
 
         <!-- A escolha fica JUNTO do botao, e nao no topo do bloco: e a ultima
              coisa decidida antes de enviar, e o rotulo do botao muda com ela. -->
@@ -292,6 +310,8 @@ const send = async () => {
           >
             {{ bodyToText(communication.body) }}
           </p>
+
+          <MentionedPeople :user-ids="communication.mentioned_user_ids" />
 
           <p v-if="communication.error_message" class="text-xs text-n-ruby-11">
             {{ communication.error_message }}

@@ -39,6 +39,8 @@ module NotificationTarget
       elsif notification_type == 'ticket_impediment_released'
         # Por ticket filho: cada filho liberado e' um aviso, e um nao apaga o outro.
         "ticket_impediment_#{primary_actor_id}"
+      elsif notification_type == 'ticket_mention'
+        "ticket_mention_#{primary_actor_id}"
       else
         # Agrupado pela TELA, e nao pelo ticket: a triagem se lê de uma vez, e
         # um aviso por chamado empilharia a bandeja num dia movimentado.
@@ -83,6 +85,8 @@ module NotificationTarget
       elsif notification_type == 'ticket_impediment_released'
         # O ator principal e o ticket FILHO: e' ele que o responsavel abre para voltar a trabalhar.
         "/app/accounts/#{account_id}/tickets/#{primary_actor_id}"
+      elsif notification_type == 'ticket_mention'
+        ticket_mention_target_path
       else
         # Leva a fila, e nao ao chamado: o que se faz com ele e aceitar e
         # encaminhar, e isso acontece na Triagem.
@@ -100,6 +104,12 @@ module NotificationTarget
     else
       app_account_conversation_path(account_id: account_id, id: conversation.display_id)
     end
+  end
+
+  # A aba Comunicacao, no lado (interno ou cliente) em que a pessoa foi marcada.
+  def ticket_mention_target_path
+    side = secondary_actor_type == 'TicketCustomerCommunication' ? '&channel=customer' : ''
+    "/app/accounts/#{account_id}/tickets/#{primary_actor_id}?tab=communication#{side}"
   end
 
   # Com Categoria, a tela de edicao vive debaixo dela; sem Categoria, debaixo

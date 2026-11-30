@@ -1,4 +1,5 @@
 json.id resource.id
+json.mentioned_user_ids resource.mentioned_user_ids
 json.to_email resource.to_email
 json.subject resource.subject
 json.body resource.body

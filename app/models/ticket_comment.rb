@@ -1,4 +1,6 @@
 class TicketComment < ApplicationRecord
+  include TicketMentions
+
   belongs_to :account
   belongs_to :ticket
   belongs_to :user
@@ -16,7 +18,7 @@ class TicketComment < ApplicationRecord
 
   before_validation :ensure_account_id
 
-  after_create_commit :log_comment_activity
+  after_create_commit :log_comment_activity, :notify_mentions
 
   def push_event_data
     {

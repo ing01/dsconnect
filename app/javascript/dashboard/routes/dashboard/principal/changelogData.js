@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-mentions-2026-11-30',
+    date: '30 de novembro de 2026',
+    isoDate: '2026-11-30',
+    platform: 'web',
+    type: 'feature',
+    title: 'Marque pessoas nos comentários e mensagens do ticket',
+    description:
+      'No comentário interno e na mensagem ao cliente, use "Marcar pessoas" para avisar quem precisa acompanhar, mesmo que não seja responsável nem seguidor. A pessoa recebe a notificação e abre direto no texto. O cliente não vê quem foi marcado.',
+  },
+  {
     id: 'kb-tree-full-title-2026-11-27',
     date: '27 de novembro de 2026',
     isoDate: '2026-11-27',

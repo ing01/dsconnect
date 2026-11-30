@@ -2405,6 +2405,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_13_162016) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_ticket_comments_on_account_id"
     t.index ["ticket_id", "created_at"], name: "index_ticket_comments_on_ticket_id_and_created_at"
     t.index ["ticket_id"], name: "index_ticket_comments_on_ticket_id"
@@ -2462,6 +2463,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_13_162016) do
     t.datetime "updated_at", null: false
     t.string "direction", default: "outbound", null: false
     t.boolean "notify_customer", default: true, null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_ticket_customer_communications_on_account_id"
     t.index ["contact_id"], name: "index_ticket_customer_communications_on_contact_id"
     t.index ["ticket_id", "closing", "status"], name: "index_ticket_customer_comms_on_ticket_closing_status"

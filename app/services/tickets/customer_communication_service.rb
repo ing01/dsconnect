@@ -17,7 +17,7 @@ class Tickets::CustomerCommunicationService
   # positive the closing rule must not have.
   class NotDelivered < StandardError; end
 
-  pattr_initialize [:ticket!, :user!, :body!, :closing!, :notify_customer, :attachments]
+  pattr_initialize [:ticket!, :user!, :body!, :closing!, :notify_customer, :attachments, :mentioned_user_ids]
 
   # Janela em que o MESMO encerramento, ja enviado, nao sai de novo.
   RESEND_GUARD_WINDOW = 30.minutes
@@ -33,6 +33,9 @@ class Tickets::CustomerCommunicationService
     communication = build_communication
     attach_files!(communication)
     notify_customer? ? deliver(communication) : register_only(communication)
+    # So' depois de a mensagem existir para o cliente: um envio que falhou nao
+    # avisa ninguem.
+    communication.notify_mentions
     communication
   end
 
@@ -66,7 +69,8 @@ class Tickets::CustomerCommunicationService
       # recognises the thread from the subject alone, and no agent has to type
       # it.
       to_email: ticket.customer_email, subject: ticket.display_subject, body: body,
-      closing: closing, status: 'pending', notify_customer: notify_customer?
+      closing: closing, status: 'pending', notify_customer: notify_customer?,
+      mentioned_user_ids: Array(mentioned_user_ids)
     )
   end
 

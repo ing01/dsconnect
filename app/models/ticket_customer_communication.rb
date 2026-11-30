@@ -4,6 +4,8 @@
 # `status` reflects what the delivery actually did, not what the agent clicked:
 # the record is created as `pending`, and only the send path marks it `sent`.
 class TicketCustomerCommunication < ApplicationRecord
+  include TicketMentions
+
   belongs_to :account
   # Nullable so removing an agent never erases what was sent to a customer.
   belongs_to :user, optional: true

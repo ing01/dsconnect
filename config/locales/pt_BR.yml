@@ -593,6 +593,7 @@ pt_BR:
       ticket_child_completed: 'O ticket filho #%{child_display_id} foi concluído (pai #%{display_id})'
       ticket_impediment_released: 'O impedimento do ticket #%{released_display_id} foi removido'
       suggestion_blocked: 'Sua sugestão "%{title}" foi impedida e precisa de mais detalhes'
+      ticket_mention: 'Marcaram você no ticket #%{display_id}'
       article_published: 'Novo artigo publicado: %{article_title}'
       portal_created: 'Novo Portal criado: %{portal_name}'
     proposal_decision:

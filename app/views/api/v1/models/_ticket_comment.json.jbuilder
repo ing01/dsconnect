@@ -1,4 +1,5 @@
 json.id resource.id
+json.mentioned_user_ids resource.mentioned_user_ids
 json.ticket_id resource.ticket_id
 json.content resource.content
 json.created_at resource.created_at.to_i

@@ -44,6 +44,7 @@
       "TICKET_CHILD_COMPLETED": "Child ticket completed",
       "SNOOZED_UNTIL": "Snoozed for {time}",
       "SNOOZED_ENDS": "Snooze ended",
+      "TICKET_MENTION": "You were mentioned",
       "TICKET_IMPEDIMENT_RELEASED": "Impediment removed",
       "SUGGESTION_BLOCKED": "Suggestion blocked"
     },

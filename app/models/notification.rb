@@ -75,7 +75,10 @@ class Notification < ApplicationRecord
     ticket_impediment_released: 19,
     # Uma sugestao foi impedida por quem gerencia o quadro - avisa so' quem a abriu,
     # para dar mais detalhes (ver Suggestions::BlockedNotificationBuilder).
-    suggestion_blocked: 20
+    suggestion_blocked: 20,
+    # Alguem marcou a pessoa num comentario ou numa mensagem ao cliente de um
+    # ticket (ver Tickets::MentionNotificationBuilder).
+    ticket_mention: 21
   }.freeze
 
   enum notification_type: NOTIFICATION_TYPES

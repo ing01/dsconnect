@@ -11,6 +11,8 @@ const props = defineProps({
   // members - the same list the Responsavel comes from.
   members: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
+  // De onde saem os textos: o mesmo seletor serve para marcar pessoas.
+  i18nKey: { type: String, default: 'TICKET.CREATE.FOLLOWERS' },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -50,10 +52,10 @@ const remove = id =>
 
 const clearAll = () => emit('update:modelValue', []);
 
+const text = (name, ...values) => t(`${props.i18nKey}.${name}`, ...values);
+
 const placeholder = computed(() =>
-  selected.value.length
-    ? t('TICKET.CREATE.FOLLOWERS.ADD_MORE')
-    : t('TICKET.CREATE.FOLLOWERS.PLACEHOLDER')
+  selected.value.length ? text('ADD_MORE') : text('PLACEHOLDER')
 );
 </script>
 
@@ -81,9 +83,7 @@ const placeholder = computed(() =>
             type="button"
             class="flex items-center justify-center flex-shrink-0 rounded size-5 bg-n-alpha-2 text-n-slate-12 hover:bg-n-alpha-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
             :disabled="disabled"
-            :aria-label="
-              t('TICKET.CREATE.FOLLOWERS.REMOVE', { name: member.name })
-            "
+            :aria-label="text('REMOVE', { name: member.name })"
             :data-testid="`follower-remove-${member.id}`"
             @click="remove(member.id)"
           >
@@ -123,13 +123,13 @@ const placeholder = computed(() =>
         data-testid="followers-clear"
         @click="clearAll"
       >
-        {{ t('TICKET.CREATE.FOLLOWERS.CLEAR') }}
+        {{ text('CLEAR') }}
       </button>
       <button
         type="button"
         :disabled="disabled || !members.length"
         class="flex items-center justify-center flex-shrink-0 size-7 text-n-slate-10"
-        :aria-label="t('TICKET.CREATE.FOLLOWERS.ADD_MORE')"
+        :aria-label="text('ADD_MORE')"
         @click="isOpen = !isOpen"
       >
         <Icon icon="i-lucide-chevron-down" class="size-4" />
@@ -140,8 +140,8 @@ const placeholder = computed(() =>
       v-if="isOpen"
       show-search
       :menu-items="options"
-      :search-placeholder="t('TICKET.CREATE.FOLLOWERS.SEARCH')"
-      empty-state-message="TICKET.CREATE.FOLLOWERS.EMPTY"
+      :search-placeholder="text('SEARCH')"
+      :empty-state-message="`${i18nKey}.EMPTY`"
       class="mt-1 top-full w-full max-h-64"
       @action="toggle"
     />

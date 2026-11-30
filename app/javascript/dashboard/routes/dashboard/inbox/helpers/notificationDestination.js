@@ -61,6 +61,23 @@ export const notificationDestinationFor = (notificationItem, accountId) => {
       };
     }
 
+    // Marcado num comentario ou numa mensagem ao cliente: a aba Comunicacao,
+    // no lado em que o texto esta.
+    if (notificationType === 'ticket_mention') {
+      if (!primaryActor?.id) return null;
+
+      return {
+        name: 'ticket_detail',
+        params: { accountId, ticketId: primaryActor.id },
+        query: {
+          tab: 'communication',
+          ...(notificationItem.meta?.channel === 'customer' && {
+            channel: 'customer',
+          }),
+        },
+      };
+    }
+
     if (notificationType === 'ticket_proposal_answered') {
       if (!primaryActor?.id) return null;
 

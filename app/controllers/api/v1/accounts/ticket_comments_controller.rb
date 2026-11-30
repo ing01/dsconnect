@@ -37,7 +37,7 @@ class Api::V1::Accounts::TicketCommentsController < Api::V1::Accounts::BaseContr
   end
 
   def ticket_comment_params
-    params.require(:ticket_comment).permit(:content, attachments: [])
+    params.require(:ticket_comment).permit(:content, attachments: [], mentioned_user_ids: [])
   end
 
   def attach_uploaded_files!

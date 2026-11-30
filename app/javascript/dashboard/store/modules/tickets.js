@@ -278,13 +278,17 @@ export const actions = {
       commit(types.SET_TICKETS_UI_FLAG, { isFetchingComments: false });
     }
   },
-  createComment: async ({ commit }, { ticketId, content, attachments }) => {
+  createComment: async (
+    { commit },
+    { ticketId, content, attachments, mentionedUserIds }
+  ) => {
     commit(types.SET_TICKETS_UI_FLAG, { isCreatingComment: true });
     try {
       const response = await TicketsAPI.createComment(
         ticketId,
         content,
-        attachments
+        attachments,
+        mentionedUserIds
       );
       commit(types.ADD_TICKET_COMMENT, { ticketId, comment: response.data });
       return response.data;

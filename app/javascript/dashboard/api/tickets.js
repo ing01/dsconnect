@@ -79,10 +79,15 @@ class TicketsAPI extends ApiClient {
     return axios.get(`${this.url}/${ticketId}/comments`);
   }
 
-  createComment(ticketId, content, attachments = []) {
+  createComment(ticketId, content, attachments = [], mentionedUserIds = []) {
     if (!attachments.length) {
       return axios.post(`${this.url}/${ticketId}/comments`, {
-        ticket_comment: { content },
+        ticket_comment: {
+          content,
+          ...(mentionedUserIds.length && {
+            mentioned_user_ids: mentionedUserIds,
+          }),
+        },
       });
     }
 
@@ -90,6 +95,9 @@ class TicketsAPI extends ApiClient {
     formData.append('ticket_comment[content]', content);
     attachments.forEach(file =>
       formData.append('ticket_comment[attachments][]', file)
+    );
+    mentionedUserIds.forEach(id =>
+      formData.append('ticket_comment[mentioned_user_ids][]', id)
     );
     return axios.post(`${this.url}/${ticketId}/comments`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -172,13 +180,22 @@ class TicketsAPI extends ApiClient {
   // servidor entende do mesmo jeito.
   sendCustomerCommunication(
     ticketId,
-    { body, closing, notifyCustomer = true, attachments = [] }
+    {
+      body,
+      closing,
+      notifyCustomer = true,
+      attachments = [],
+      mentionedUserIds = [],
+    }
   ) {
     if (!attachments.length) {
       return axios.post(`${this.url}/${ticketId}/customer_communications`, {
         body,
         closing,
         notify_customer: notifyCustomer,
+        ...(mentionedUserIds.length && {
+          mentioned_user_ids: mentionedUserIds,
+        }),
       });
     }
 
@@ -187,6 +204,7 @@ class TicketsAPI extends ApiClient {
     formData.append('closing', closing);
     formData.append('notify_customer', notifyCustomer);
     attachments.forEach(file => formData.append('attachments[]', file));
+    mentionedUserIds.forEach(id => formData.append('mentioned_user_ids[]', id));
     return axios.post(
       `${this.url}/${ticketId}/customer_communications`,
       formData,

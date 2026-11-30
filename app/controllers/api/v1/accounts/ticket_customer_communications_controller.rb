@@ -18,7 +18,7 @@ class Api::V1::Accounts::TicketCustomerCommunicationsController < Api::V1::Accou
     @communication = Tickets::CustomerCommunicationService.new(
       ticket: @ticket, user: Current.user, body: params[:body],
       closing: closing_param, notify_customer: notify_customer_param,
-      attachments: params[:attachments]
+      attachments: params[:attachments], mentioned_user_ids: params[:mentioned_user_ids]
     ).perform
     render 'show', status: :created
   rescue StandardError => e

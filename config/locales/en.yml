@@ -576,6 +576,7 @@ en:
       ticket_child_completed: 'Child ticket #%{child_display_id} was completed (parent #%{display_id})'
       ticket_impediment_released: 'The impediment on ticket #%{released_display_id} was removed'
       suggestion_blocked: 'Your suggestion "%{title}" was blocked and needs more details'
+      ticket_mention: 'You were mentioned on ticket #%{display_id}'
     proposal_decision:
       approved: 'approved'
       refused: 'refused'

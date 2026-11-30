@@ -336,6 +336,20 @@
       "SYSTEM_ACTOR": "System",
       "ACTOR_WITH_EMAIL": "{name} <{email}>"
     },
+    "MENTIONS": {
+      "LABEL": "Mention people",
+      "HINT": "Mentioned people are notified about this comment.",
+      "HINT_CUSTOMER": "Mentioned people are notified. The customer does not see who was mentioned.",
+      "MENTIONED": "Mentioned: {names}",
+      "SELECT": {
+        "PLACEHOLDER": "Choose teammates",
+        "SEARCH": "Search people",
+        "EMPTY": "Nobody found.",
+        "ADD_MORE": "Mention someone else",
+        "REMOVE": "Remove {name}",
+        "CLEAR": "Clear"
+      }
+    },
     "COMMENTS": {
       "INTERNAL_NOTICE": "Internal comments are only visible to your team, never to the customer.",
       "EMPTY": "No comments yet",

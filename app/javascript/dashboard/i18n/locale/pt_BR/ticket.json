@@ -363,6 +363,20 @@
       "SYSTEM_ACTOR": "Sistema",
       "ACTOR_WITH_EMAIL": "{name} <{email}>"
     },
+    "MENTIONS": {
+      "LABEL": "Marcar pessoas",
+      "HINT": "Quem for marcado recebe um aviso deste comentário.",
+      "HINT_CUSTOMER": "Quem for marcado recebe um aviso. O cliente não vê quem foi marcado.",
+      "MENTIONED": "Marcados: {names}",
+      "SELECT": {
+        "PLACEHOLDER": "Escolher pessoas da equipe",
+        "SEARCH": "Buscar pessoa",
+        "EMPTY": "Nenhuma pessoa encontrada.",
+        "ADD_MORE": "Marcar mais alguém",
+        "REMOVE": "Remover {name}",
+        "CLEAR": "Limpar"
+      }
+    },
     "COMMENTS": {
       "INTERNAL_NOTICE": "Comentários internos são visíveis apenas para sua equipe, nunca para o cliente.",
       "EMPTY": "Nenhum comentário ainda",
