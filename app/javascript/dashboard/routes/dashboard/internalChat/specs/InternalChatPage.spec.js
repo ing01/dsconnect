@@ -206,7 +206,9 @@ describe('InternalChatPage', () => {
 
       await mountPage({ query: { user: '13' } });
 
-      expect(holder.replace).not.toHaveBeenCalled();
+      // A URL passa a dizer a conversa que ficou a vista, e nao a pessoa que
+      // nao abriu.
+      expect(holder.replace).toHaveBeenCalledWith({ query: { room: 5 } });
       expect(InternalChatAPI.getMessages).toHaveBeenCalledWith(5);
     });
 

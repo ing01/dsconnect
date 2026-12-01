@@ -46,7 +46,9 @@ const submit = () => {
   dialogRef.value?.close();
 };
 
-defineExpose({ open });
+const close = () => dialogRef.value?.close();
+
+defineExpose({ open, close });
 </script>
 
 <template>

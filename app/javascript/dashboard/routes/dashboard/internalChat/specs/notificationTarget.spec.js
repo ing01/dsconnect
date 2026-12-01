@@ -20,7 +20,7 @@ const { rota } = vi.hoisted(() => ({
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useRoute: () => rota,
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));

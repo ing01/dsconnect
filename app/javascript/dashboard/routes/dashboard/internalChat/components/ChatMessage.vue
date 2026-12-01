@@ -1,5 +1,11 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, ref } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onDeactivated,
+  ref,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onClickOutside } from '@vueuse/core';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
@@ -165,6 +171,8 @@ const togglePicker = () => {
 };
 
 onClickOutside(pickerPanel, closePicker, { ignore: [pickerButton] });
+// Trocou de aba sem clicar fora (voltar do navegador): o seletor fica no `body`.
+onDeactivated(closePicker);
 
 const reactWith = emoji => {
   closePicker();

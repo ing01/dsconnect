@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'internal-chat-keeps-position-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Chat interno volta onde você estava',
+    description:
+      'Ao trocar de aba e voltar para o Chat interno, a tela continua na mesma conversa, na mesma posição de leitura e com o que você estava escrevendo.',
+  },
+  {
     id: 'inbox-greeting-attachment-2026-12-01',
     date: '1 de dezembro de 2026',
     isoDate: '2026-12-01',

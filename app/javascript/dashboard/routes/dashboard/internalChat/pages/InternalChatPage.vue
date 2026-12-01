@@ -2,7 +2,9 @@
 import {
   computed,
   nextTick,
+  onActivated,
   onBeforeUnmount,
+  onDeactivated,
   onMounted,
   ref,
   watch,
@@ -35,6 +37,7 @@ import {
 import { preloadImages } from '../helpers/preloadImages';
 import { useStickToBottom } from '../composables/useStickToBottom';
 import PageLoader from 'dashboard/components-next/spinner/PageLoader.vue';
+import { useKeepAliveScroll } from '../../tickets/composables/useKeepAliveScroll';
 
 const { t, locale } = useI18n();
 const store = useStore();
@@ -70,7 +73,14 @@ const scrollerRef = ref(null);
 const contentRef = ref(null);
 // A conversa fica colada na ultima mensagem: abre nela, acompanha o que chega e so' deixa de
 // acompanhar quando a pessoa rola para ler o historico.
-const { follow } = useStickToBottom(scrollerRef, contentRef);
+const { follow, isFollowing } = useStickToBottom(scrollerRef, contentRef);
+
+// A tela fica guardada ao trocar de aba (ver keepAlivePages): volta com a mesma
+// conversa, rolagem e texto. Enquanto esta' guardada ela nao pode agir como se
+// estivesse a vista - nem marcar mensagem como lida, nem mexer na rota.
+const pageRef = ref(null);
+let isOnScreen = true;
+useKeepAliveScroll(pageRef);
 
 const newConversationDialog = ref(null);
 const editChannelDialog = ref(null);
@@ -137,7 +147,7 @@ const openRoom = async entrada => {
   activeRoomId.value = roomId;
   // O store precisa saber qual sala está aberta para não contar como não lida
   // uma mensagem que chega enquanto ela está à vista.
-  store.dispatch('internalChat/setActiveRoom', roomId);
+  if (isOnScreen) store.dispatch('internalChat/setActiveRoom', roomId);
   showConversationOnMobile.value = true;
   messageQuery.value = '';
   replyTo.value = null;
@@ -151,7 +161,8 @@ const openRoom = async entrada => {
   // deixou, e nao deve marcar lida nem rolar a que esta a vista.
   if (activeRoomId.value !== roomId) return;
 
-  store.dispatch('internalChat/markRead', roomId);
+  // Saiu da tela enquanto vinha: quem marca como lida e' a volta.
+  if (isOnScreen) store.dispatch('internalChat/markRead', roomId);
   showPinnedMessages.value = false;
   scrollToBottom();
 };
@@ -162,17 +173,31 @@ const startConversation = async userId => {
   return direct;
 };
 
-// Abre (ou cria) a conversa direta com a pessoa da query `?user=`. Troca a query
-// por `?room=` para o F5 reabrir a mesma conversa em vez de refazer o pedido.
-// Devolve se abriu: ninguem conversa consigo mesmo, e uma pessoa inexistente nao
+// A URL acompanha a conversa aberta: e' o caminho que a aba guarda, e o que o F5
+// reabre.
+// Os observadores ainda rodam uma vez quando a rota ja' e' a de outra tela e a
+// saida nao foi avisada.
+const isShowing = () =>
+  isOnScreen && (!route.name || route.name === 'internal_chat');
+
+const syncRoomInUrl = () => {
+  if (!isShowing()) return;
+
+  const room = activeRoomId.value || undefined;
+  if (room === undefined && !route.query.room) return;
+  if (Number(route.query.room) === room && !route.query.user) return;
+
+  router.replace({ query: room ? { room } : {} });
+};
+
+// Abre (ou cria) a conversa direta com a pessoa da query `?user=`. Devolve se abriu: ninguem conversa consigo mesmo, e uma pessoa inexistente nao
 // pode deixar a tela sem conversa nenhuma.
 const openDirectOfUser = async entrada => {
   const userId = Number(entrada);
   if (!Number.isFinite(userId) || userId === currentUserId.value) return false;
 
   try {
-    const direct = await startConversation(userId);
-    router.replace({ query: { room: direct.id } });
+    await startConversation(userId);
     return true;
   } catch (error) {
     useAlert(t('INTERNAL_CHAT.NEW_CONVERSATION.OPEN_ERROR'));
@@ -223,7 +248,12 @@ onMounted(async () => {
 watch(
   () => route.query.room,
   room => {
-    if (!room) return;
+    if (!isShowing()) return;
+    // O menu abre o Chat sem sala na URL: devolve a que esta' a vista.
+    if (!room) {
+      if (!route.query.user) syncRoomInUrl();
+      return;
+    }
     if (Number(room) === activeRoomId.value) return;
 
     openRoom(room);
@@ -234,11 +264,12 @@ watch(
 watch(
   () => route.query.user,
   user => {
-    if (user) openDirectOfUser(user);
+    if (isShowing() && user) openDirectOfUser(user);
   }
 );
 
 watch(activeRoomId, () => {
+  syncRoomInUrl();
   scrollToBottom();
   // O painel e de um canal: manter aberto ao trocar de sala mostraria os membros
   // de uma sala olhando para outra.
@@ -247,7 +278,58 @@ watch(activeRoomId, () => {
 
 // Sair da tela não deixa uma sala marcada como aberta: dali em diante toda
 // mensagem que chegar deve contar como não lida.
-onBeforeUnmount(() => store.dispatch('internalChat/setActiveRoom', null));
+const leaveScreen = () => {
+  isOnScreen = false;
+  store.dispatch('internalChat/setActiveRoom', null);
+};
+onBeforeUnmount(leaveScreen);
+
+let wasFollowing = true;
+// O KeepAlive tambem chama `activated` na montagem; so' as voltas interessam.
+let hasLeft = false;
+onDeactivated(() => {
+  hasLeft = true;
+  wasFollowing = isFollowing();
+  leaveScreen();
+  // As janelas ficam fora da tela, no `body`: guardar a tela nao as esconde.
+  lightboxAttachment.value = null;
+  [
+    newConversationDialog,
+    createChannelDialog,
+    manageMembersDialog,
+    editChannelDialog,
+    deleteDialog,
+    deleteChannelDialog,
+  ].forEach(dialog => dialog.value?.close());
+});
+
+onActivated(() => {
+  if (!hasLeft) return;
+  isOnScreen = true;
+
+  // O link que trouxe a pessoa de volta (um aviso, por exemplo) manda.
+  const { room, user } = route.query;
+  if (user) {
+    openDirectOfUser(user);
+    return;
+  }
+  if (room && Number(room) !== activeRoomId.value) {
+    openRoom(room);
+    return;
+  }
+
+  syncRoomInUrl();
+  const roomId = activeRoomId.value;
+  if (!roomId || !activeRoom.value) return;
+
+  store.dispatch('internalChat/setActiveRoom', roomId);
+  // O que chegou enquanto a pessoa estava fora ganha a regua de nao lidas.
+  unreadFrom.value = activeRoom.value.unread || 0;
+  if (unreadFrom.value) store.dispatch('internalChat/markRead', roomId);
+  // Quem estava no fim continua no fim; quem lia o historico fica onde estava.
+  // Depois da rolagem ser devolvida (mesmo quadro, registrado antes).
+  if (wasFollowing) nextTick(() => requestAnimationFrame(follow));
+});
 
 // Arrastar um arquivo do computador para qualquer ponto da conversa anexa na hora,
 // como no Discord. Fica de fora a sala somente leitura (nao ha composer).
@@ -499,7 +581,7 @@ const unreadDividerIndex = computed(() => {
 </script>
 
 <template>
-  <div class="relative flex w-full h-full min-h-0 bg-n-solid-2">
+  <div ref="pageRef" class="relative flex w-full h-full min-h-0 bg-n-solid-2">
     <!-- Cobre a tela até as salas, a primeira conversa e as fotos chegarem. Fica
          por cima (e não no lugar) para a tela montar por baixo e já ir baixando. -->
     <div
