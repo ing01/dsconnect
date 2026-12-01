@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-contact-card-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'fix',
+    title: 'Contato enviado pelo cliente no WhatsApp',
+    description:
+      'Quando o cliente envia um contato pelo WhatsApp, a conversa agora mostra o nome e o telefone da pessoa, em vez do aviso amarelo de mensagem não suportada. Vale para as caixas que usam a UAZAPI.',
+  },
+  {
     id: 'internal-chat-keeps-position-2026-12-01',
     date: '1 de dezembro de 2026',
     isoDate: '2026-12-01',

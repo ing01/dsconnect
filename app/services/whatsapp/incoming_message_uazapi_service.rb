@@ -19,7 +19,7 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
 
   # `messageType` vem no formato do WhatsApp ("Conversation",
   # "ExtendedTextMessage", "ImageMessage"...). O que nao estiver aqui
-  # (localizacao, enquete, contato, reacao...) vira "unsupported": fica um
+  # (localizacao, enquete, reacao...) vira "unsupported": fica um
   # aviso na conversa, sem travar o webhook nem criar mensagem vazia.
   MESSAGE_TYPE_MAP = {
     'conversation' => 'text',
@@ -30,7 +30,10 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
     'ptt' => 'audio',
     'document' => 'document',
     'documentwithcaption' => 'document',
-    'sticker' => 'sticker'
+    'sticker' => 'sticker',
+    # Cartao de contato: "ContactMessage" (um) e "ContactsArrayMessage" (varios).
+    'contact' => 'contacts',
+    'contactsarray' => 'contacts'
   }.freeze
 
   # Mesma ambiguidade do "9" que o AstereZap ja contorna: o WhatsApp Web pode
@@ -103,11 +106,13 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
 
   def message_from(message)
     type = message_content_type(message)
-    {
+    built = {
       id: message[:messageid],
       from: resolve_phone_for_inbox(sender_phone(message)),
       type: type
     }.merge(content_field(type, message))
+    # O servico base le o contato por chave de texto (`message['contacts']`).
+    built.with_indifferent_access
   end
 
   def sender_phone(message)
@@ -118,13 +123,21 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
   def message_content_type(message)
     raw = message[:messageType].to_s.downcase.delete_suffix('message')
     raw = message[:mediaType].to_s.downcase if MESSAGE_TYPE_MAP.exclude?(raw) && message[:mediaType].present?
-    MESSAGE_TYPE_MAP.fetch(raw, 'unsupported')
+    type = MESSAGE_TYPE_MAP.fetch(raw, 'unsupported')
+    # Contato que nao deu para ler (formato novo) segue como aviso, e nao como
+    # cartao vazio.
+    type == 'contacts' && contacts_from(message).empty? ? 'unsupported' : type
   end
 
   def content_field(type, message)
     return { text: { body: text_of(message) } } if type == 'text'
     return {} if type == 'unsupported'
+    return { contacts: contacts_from(message) } if type == 'contacts'
 
+    media_field(type, message)
+  end
+
+  def media_field(type, message)
     content = message[:content].is_a?(Hash) ? message[:content] : {}
     {
       type.to_sym => {
@@ -133,6 +146,10 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
         filename: content[:fileName].presence || content[:title].presence
       }.compact
     }
+  end
+
+  def contacts_from(message)
+    Whatsapp::VcardContacts.parse(message[:content])
   end
 
   def text_of(message)
