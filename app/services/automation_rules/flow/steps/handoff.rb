@@ -20,9 +20,10 @@ class AutomationRules::Flow::Steps::Handoff < AutomationRules::Flow::Steps::Base
   #
   # Sem fila na etapa, a Fila padrao da CAIXA vem antes da fila da conta, e leva
   # o Time dela junto - senao a conversa nascia na fila da caixa e o handoff a
-  # mandava para a geral (relato da Ingrid, 2026-11-26).
+  # mandava para a geral (relato da Ingrid, 2026-11-26). Cliente com Fila padrao
+  # no cadastro da Empresa vai para ela antes da Fila da caixa (2026-12-01).
   def route_to_queue!
-    inbox_queue = conversation.inbox_default_queue if params[:queue_id].blank?
+    inbox_queue = conversation.routing_default_queue if params[:queue_id].blank?
     return route_to_inbox_queue!(inbox_queue) if inbox_queue
 
     queue_id = params[:queue_id].presence || account.helpdesk_default_queue_id

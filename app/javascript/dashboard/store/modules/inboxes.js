@@ -310,6 +310,23 @@ export const actions = {
       throw new Error(error);
     }
   },
+  // Anexo da saudacao: a resposta ja e' a caixa atualizada.
+  uploadGreetingAttachment: async ({ commit }, { inboxId, file }) => {
+    try {
+      const response = await InboxesAPI.uploadGreetingAttachment(inboxId, file);
+      commit(types.default.EDIT_INBOXES, response.data);
+    } catch (error) {
+      throwErrorMessage(error);
+    }
+  },
+  deleteGreetingAttachment: async ({ commit }, inboxId) => {
+    try {
+      const response = await InboxesAPI.deleteGreetingAttachment(inboxId);
+      commit(types.default.EDIT_INBOXES, response.data);
+    } catch (error) {
+      throwErrorMessage(error);
+    }
+  },
   syncTemplates: async (_, inboxId) => {
     try {
       await InboxesAPI.syncTemplates(inboxId);

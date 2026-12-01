@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'inbox-greeting-attachment-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'feature',
+    title: 'Vídeo na mensagem de saudação',
+    description:
+      'A mensagem de saudação da caixa de entrada agora aceita um anexo: vídeo, imagem, áudio ou PDF, de até 16 MB. O texto da saudação vai como legenda do arquivo, numa mensagem só. Para configurar, abra Caixas de entrada, escolha a caixa, ative a mensagem de saudação e use "Anexar arquivo". No WhatsApp, use vídeo MP4.',
+  },
+  {
+    id: 'company-default-queue-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'feature',
+    title: 'Fila padrão no cadastro da empresa',
+    description:
+      'O cadastro da empresa ganhou o campo "Fila padrão". Quando o cliente chama, a conversa cai direto nessa fila, qualquer que seja a caixa de entrada. Todas as empresas começam na fila Suporte. Para mudar várias de uma vez, use "Alterar em massa" na Gestão de clientes. Quando a automação tem uma fila escolhida na própria etapa, vale a fila da etapa.',
+  },
+  {
     id: 'conversation-resolve-team-view-2026-11-30',
     date: '30 de novembro de 2026',
     isoDate: '2026-11-30',

@@ -70,6 +70,11 @@ class Company < ApplicationRecord
   # quem pode ver/editar a Empresa nem os tickets dela.
   belongs_to :specialist, class_name: 'User', optional: true
   belongs_to :contract, optional: true
+  # Fila padrao (pedido da Ingrid, 2026-12-01): o cliente desta Empresa cai
+  # direto nesta Fila, qualquer que seja a caixa de entrada - ver
+  # Conversation#routing_default_queue. Toda Empresa nova comeca na Fila
+  # "Suporte" da conta (`assign_support_queue`).
+  belongs_to :default_queue, class_name: 'ServiceQueue', optional: true
   # `contacts` (via the FK) is the Empresa's primary/first contacts - kept for
   # counter_cache/ticket compatibility. `company_contacts` is the full
   # membership list, since a Contact can now work at more than one Empresa.
@@ -94,6 +99,8 @@ class Company < ApplicationRecord
   before_validation :prepare_jsonb_attributes
   before_validation :normalize_cnpj
   before_validation :normalize_codigo
+  before_validation :assign_support_queue, on: :create
+  validate :default_queue_belongs_to_account
   after_create_commit :fetch_favicon, if: -> { domain.present? }
   after_update_commit :enqueue_contact_company_name_sync, if: :saved_change_to_name?
 
@@ -124,6 +131,23 @@ class Company < ApplicationRecord
   end
 
   private
+
+  DEFAULT_QUEUE_NAME = 'suporte'.freeze
+
+  # So' na criacao, e so' quando ninguem escolheu: limpar o campo depois e' uma
+  # escolha e fica valendo.
+  def assign_support_queue
+    return if default_queue_id.present? || account.blank?
+
+    self.default_queue = account.queues.where('LOWER(TRIM(name)) = ?', DEFAULT_QUEUE_NAME)
+                                .order(active: :desc, id: :asc).first
+  end
+
+  def default_queue_belongs_to_account
+    return if default_queue.blank? || default_queue.account_id == account_id
+
+    errors.add(:default_queue, 'must belong to the same account')
+  end
 
   CNPJ_FIRST_DIGIT_WEIGHTS = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2].freeze
   CNPJ_SECOND_DIGIT_WEIGHTS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2].freeze

@@ -31,6 +31,10 @@ const DEBOUNCE_DELAY = 300;
 const { t } = useI18n();
 const store = useStore();
 const agents = useMapGetter('agents/getAgents');
+const queues = useMapGetter('queues/getQueues');
+const activeQueues = computed(() =>
+  (queues.value || []).filter(queue => queue.active)
+);
 const nichesStore = useCompanyNichesStore();
 const subNichesStore = useCompanySubNichesStore();
 const modulesStore = useSystemModulesStore();
@@ -168,6 +172,7 @@ const emptyBulk = () => ({
   companyNicheId: '',
   companySubNicheId: '',
   specialistId: '',
+  defaultQueueId: '',
   billingType: '',
   modules: [],
   modulesMode: 'add',
@@ -240,6 +245,7 @@ onMounted(() => {
   if (!subNiches.value.length) subNichesStore.get();
   if (!systemModules.value.length) modulesStore.get();
   if (!agents.value.length) store.dispatch('agents/get');
+  if (!queues.value?.length) store.dispatch('queues/get');
   fetchCompanies();
 });
 </script>
@@ -440,6 +446,24 @@ onMounted(() => {
             </option>
             <option v-for="agent in agents" :key="agent.id" :value="agent.id">
               {{ agent.name }}
+            </option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs text-n-slate-11">
+            {{ t('COMPANIES.MANAGEMENT.COLUMNS.DEFAULT_QUEUE') }}
+          </span>
+          <select v-model="bulk.defaultQueueId" :class="selectClass">
+            <option value="">{{ t('COMPANIES.MANAGEMENT.BULK.KEEP') }}</option>
+            <option :value="CLEAR_VALUE">
+              {{ t('COMPANIES.MANAGEMENT.BULK.CLEAR') }}
+            </option>
+            <option
+              v-for="queue in activeQueues"
+              :key="queue.id"
+              :value="queue.id"
+            >
+              {{ queue.name }}
             </option>
           </select>
         </label>

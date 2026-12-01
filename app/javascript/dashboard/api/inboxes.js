@@ -19,6 +19,16 @@ class Inboxes extends CacheEnabledApiClient {
     return axios.delete(`${this.url}/${inboxId}/avatar`);
   }
 
+  uploadGreetingAttachment(inboxId, file) {
+    const formData = new FormData();
+    formData.append('greeting_attachment', file);
+    return axios.post(`${this.url}/${inboxId}/greeting_attachment`, formData);
+  }
+
+  deleteGreetingAttachment(inboxId) {
+    return axios.delete(`${this.url}/${inboxId}/greeting_attachment`);
+  }
+
   getAgentBot(inboxId) {
     return axios.get(`${this.url}/${inboxId}/agent_bot`);
   }

@@ -186,6 +186,19 @@
           "LABEL": "Channel greeting message",
           "PLACEHOLDER": "Acme Inc typically replies in a few hours."
         },
+        "CHANNEL_GREETING_ATTACHMENT": {
+          "LABEL": "Greeting attachment",
+          "HELP": "Video, image, audio or PDF sent with the greeting. The text goes as the file caption (for audio, it is sent first as a separate message). Up to 16 MB; on WhatsApp, use MP4 video.",
+          "ADD": "Attach file",
+          "REPLACE": "Replace",
+          "REMOVE": "Remove",
+          "UPLOADING": "Uploading...",
+          "TOO_LARGE": "The file is larger than 16 MB.",
+          "UPLOAD_SUCCESS": "Greeting attachment saved.",
+          "UPLOAD_ERROR": "Could not save the attachment.",
+          "REMOVE_SUCCESS": "Greeting attachment removed.",
+          "REMOVE_ERROR": "Could not remove the attachment."
+        },
         "CHANNEL_GREETING_TOGGLE": {
           "LABEL": "Enable channel greeting",
           "HELP_TEXT": "Auto-send greeting messages when customers start a conversation and send their first message.",

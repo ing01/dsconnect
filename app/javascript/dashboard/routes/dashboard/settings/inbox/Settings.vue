@@ -22,6 +22,7 @@ import InboxHealthAPI from 'dashboard/api/inboxHealth';
 import PreChatFormSettings from './PreChatForm/Settings.vue';
 import WeeklyAvailability from './components/WeeklyAvailability.vue';
 import GreetingsEditor from 'shared/components/GreetingsEditor.vue';
+import GreetingAttachmentField from './components/GreetingAttachmentField.vue';
 import ConfigurationPage from './settingsPage/ConfigurationPage.vue';
 import VoiceConfigurationPage from './settingsPage/VoiceConfigurationPage.vue';
 import WhatsappCallingPage from './settingsPage/WhatsappCallingPage.vue';
@@ -61,6 +62,7 @@ export default {
     InactivityPage,
     FacebookReauthorize,
     GreetingsEditor,
+    GreetingAttachmentField,
     PreChatFormSettings,
     SettingIntroBanner,
     SettingsToggleSection,
@@ -1351,6 +1353,10 @@ export default {
                       )
                     "
                     :richtext="!textAreaChannels"
+                  />
+                  <GreetingAttachmentField
+                    :inbox-id="inbox.id"
+                    :attachment="inbox.greeting_attachment"
                   />
                 </template>
               </SettingsToggleSection>

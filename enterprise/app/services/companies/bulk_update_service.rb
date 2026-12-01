@@ -1,5 +1,6 @@
 # Gestao de clientes: aplica as mesmas mudancas a varias Empresas de uma vez
-# (nicho, subnicho, nivel, especialista, modulos, tipo de cobranca e status).
+# (nicho, subnicho, nivel, especialista, fila padrao, modulos, tipo de cobranca e
+# status).
 #
 # So os campos presentes em `changes` sao mexidos - um campo que veio vazio
 # LIMPA o valor (ex.: `specialist_id: ''` tira o especialista), um campo ausente
@@ -8,12 +9,13 @@
 # linguagem simples (`friendly_error`), e nao impede as demais.
 class Companies::BulkUpdateService
   MODULE_MODES = %w[replace add remove].freeze
-  NULLABLE_REFERENCES = %w[company_niche_id company_sub_niche_id specialist_id classification_level billing_type].freeze
+  NULLABLE_REFERENCES = %w[company_niche_id company_sub_niche_id specialist_id default_queue_id classification_level billing_type].freeze
   PROGRESS_EVERY = 25
 
   # Como cada campo aparece para quem le o log.
   FIELD_LABELS = {
     'company_niche_id' => 'Nicho', 'company_sub_niche_id' => 'Subnicho', 'specialist_id' => 'Especialista',
+    'default_queue_id' => 'Fila padrão',
     'classification_level' => 'Nível', 'billing_type' => 'Tipo de cobrança', 'status' => 'Situação',
     'system_module_ids' => 'Módulos', 'modules_mode' => 'Forma de alterar os módulos'
   }.freeze
@@ -115,7 +117,8 @@ class Companies::BulkUpdateService
     checks = {
       'company_niche_id' => account.company_niches,
       'company_sub_niche_id' => account.company_sub_niches,
-      'specialist_id' => account.users
+      'specialist_id' => account.users,
+      'default_queue_id' => account.queues
     }
     checks.each do |key, scope|
       value = attributes[key]

@@ -10,6 +10,7 @@ const emptyBulk = () => ({
   companyNicheId: '',
   companySubNicheId: '',
   specialistId: '',
+  defaultQueueId: '',
   billingType: '',
   modules: [],
   modulesMode: 'add',
@@ -17,6 +18,17 @@ const emptyBulk = () => ({
 
 describe('companiesManagementHelper', () => {
   describe('buildBulkChanges', () => {
+    // Fila padrao da Empresa (2026-12-01): escolher uma fila manda o id;
+    // 'Limpar campo' manda vazio.
+    it('manda a Fila padrao escolhida, ou vazio para limpar', () => {
+      expect(buildBulkChanges({ ...emptyBulk(), defaultQueueId: 4 })).toEqual({
+        default_queue_id: 4,
+      });
+      expect(
+        buildBulkChanges({ ...emptyBulk(), defaultQueueId: CLEAR_VALUE })
+      ).toEqual({ default_queue_id: '' });
+    });
+
     it('nao manda nada quando nenhum campo foi escolhido', () => {
       expect(buildBulkChanges(emptyBulk())).toEqual({});
     });

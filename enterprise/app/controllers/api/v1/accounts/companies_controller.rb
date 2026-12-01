@@ -102,7 +102,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
         filter_by_company_sub_niche(
           filter_by_company_niche(
             filter_by_classification_level(
-              Current.account.companies.includes(:system_modules, :company_category, :company_niche, :company_sub_niche, :specialist)
+              Current.account.companies.includes(:system_modules, :company_category, :company_niche, :company_sub_niche, :specialist, :default_queue)
             )
           )
         )
@@ -127,7 +127,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
 
   def set_bulk_changes
     @bulk_changes = params.fetch(:changes, {}).permit(
-      :company_niche_id, :company_sub_niche_id, :specialist_id, :classification_level, :status,
+      :company_niche_id, :company_sub_niche_id, :specialist_id, :default_queue_id, :classification_level, :status,
       :billing_type, :modules_mode, system_module_ids: []
     )
     return render_bulk_error('no_changes', :unprocessable_entity) if @bulk_changes.to_h.empty?
@@ -223,6 +223,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
       :company_niche_id,
       :company_sub_niche_id,
       :specialist_id,
+      :default_queue_id,
       :classification_level,
       :status,
       *allowed_billing_attrs,

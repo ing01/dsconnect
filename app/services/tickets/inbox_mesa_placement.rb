@@ -10,7 +10,7 @@ class Tickets::InboxMesaPlacement
   pattr_initialize [:conversation!]
 
   def team
-    @team ||= conversation.inbox_default_queue&.team
+    @team ||= conversation.routing_default_queue&.team
   end
 
   # A categoria pedida so' vale se for desta Mesa; senao, a primeira dela -

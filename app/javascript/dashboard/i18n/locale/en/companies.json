@@ -280,7 +280,8 @@
           "SPECIALIST": "Specialist",
           "CLASSIFICATION_LEVEL": "Classification level (1 to 5)",
           "CAMPAIGN_OPT_IN": "Receive automatic campaign messages",
-          "STATUS": "Status"
+          "STATUS": "Status",
+          "DEFAULT_QUEUE": "Default queue"
         },
         "NICHE": {
           "NONE": "None",
@@ -333,6 +334,10 @@
           "ADDRESS": "Address",
           "CLASSIFICATION": "Classification",
           "CONTRACT": "Contract & billing"
+        },
+        "DEFAULT_QUEUE": {
+          "NONE": "None (uses the inbox queue)",
+          "HELP": "Customers of this company go straight to this queue, whatever the inbox."
         }
       },
       "DELETE": {
@@ -378,7 +383,8 @@
         "SPECIALIST": "Specialist",
         "MODULES": "Modules in use",
         "BILLING": "Billing type",
-        "STATUS": "Status"
+        "STATUS": "Status",
+        "DEFAULT_QUEUE": "Default queue"
       },
       "BULK": {
         "TITLE": "Bulk edit",

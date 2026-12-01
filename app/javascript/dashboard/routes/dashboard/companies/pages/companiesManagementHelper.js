@@ -30,6 +30,9 @@ export const buildBulkChanges = bulk => {
   if (bulk.specialistId !== '') {
     changes.specialist_id = asId(bulk.specialistId);
   }
+  if (bulk.defaultQueueId !== '' && bulk.defaultQueueId !== undefined) {
+    changes.default_queue_id = asId(bulk.defaultQueueId);
+  }
   if (bulk.modules?.length) {
     changes.system_module_ids = bulk.modules;
     changes.modules_mode = bulk.modulesMode || 'add';
