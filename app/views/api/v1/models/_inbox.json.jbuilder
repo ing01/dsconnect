@@ -5,6 +5,16 @@ json.name resource.name
 json.channel_type resource.channel_type
 json.greeting_enabled resource.greeting_enabled
 json.greeting_message resource.greeting_message
+if resource.greeting_attachment.attached?
+  json.greeting_attachment do
+    json.filename resource.greeting_attachment.filename.to_s
+    json.content_type resource.greeting_attachment.content_type
+    json.byte_size resource.greeting_attachment.byte_size
+    json.url resource.greeting_attachment_url
+  end
+else
+  json.greeting_attachment nil
+end
 json.working_hours_enabled resource.working_hours_enabled
 json.enable_email_collect resource.enable_email_collect
 json.csat_survey_enabled resource.csat_survey_enabled

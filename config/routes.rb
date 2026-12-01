@@ -466,6 +466,8 @@ Rails.application.routes.draw do
             get :message_templates, on: :member
             post :set_agent_bot, on: :member
             delete :avatar, on: :member
+            post :greeting_attachment, on: :member
+            delete :greeting_attachment, on: :member, action: :destroy_greeting_attachment
             post :sync_templates, on: :member
             put :whatsapp_business_management_token, on: :member
             get :health, on: :member

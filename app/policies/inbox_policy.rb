@@ -67,6 +67,14 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def greeting_attachment?
+    @account_user.administrator?
+  end
+
+  def destroy_greeting_attachment?
+    @account_user.administrator?
+  end
+
   def sync_templates?
     @account_user.administrator?
   end

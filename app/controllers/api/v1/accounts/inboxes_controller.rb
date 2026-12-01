@@ -29,6 +29,21 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     head :ok
   end
 
+  # Anexo da Mensagem de Saudacao: sobe/remove na hora, sem esperar o "Atualizar"
+  # do resto da tela (o arquivo e' grande e nao deve ir em todo salvamento).
+  def greeting_attachment
+    previous_blob = @inbox.greeting_attachment.blob if @inbox.greeting_attachment.attached?
+    @inbox.greeting_attachment.attach(params.require(:greeting_attachment))
+    return render_greeting_attachment_error(previous_blob) unless @inbox.valid?
+
+    render 'api/v1/accounts/inboxes/show'
+  end
+
+  def destroy_greeting_attachment
+    @inbox.greeting_attachment.purge if @inbox.greeting_attachment.attached?
+    render 'api/v1/accounts/inboxes/show'
+  end
+
   def create
     ActiveRecord::Base.transaction do
       channel = create_channel
@@ -106,6 +121,14 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   def allowed_channel_types
     %w[web_widget api email line telegram whatsapp sms]
+  end
+
+  # Arquivo recusado (grande demais / tipo errado): tira ele e devolve o anterior.
+  def render_greeting_attachment_error(previous_blob)
+    message = @inbox.errors.full_messages_for(:greeting_attachment).join(', ')
+    @inbox.greeting_attachment.purge
+    @inbox.greeting_attachment.attach(previous_blob) if previous_blob
+    render json: { message: message }, status: :unprocessable_entity
   end
 
   def update_inbox_working_hours

@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'inbox-greeting-attachment-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'feature',
+    title: 'Vídeo na mensagem de saudação',
+    description:
+      'A mensagem de saudação da caixa de entrada agora aceita um anexo: vídeo, imagem, áudio ou PDF, de até 16 MB. O texto da saudação vai como legenda do arquivo, numa mensagem só. Para configurar, abra Caixas de entrada, escolha a caixa, ative a mensagem de saudação e use "Anexar arquivo". No WhatsApp, use vídeo MP4.',
+  },
+  {
     id: 'company-default-queue-2026-12-01',
     date: '1 de dezembro de 2026',
     isoDate: '2026-12-01',

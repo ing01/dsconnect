@@ -42,7 +42,12 @@ class MessageTemplates::HookExecutionService
     # should not send if its a tweet message
     return false if conversation.tweet?
 
-    first_message_from_contact? && inbox.greeting_enabled? && inbox.greeting_message.present?
+    first_message_from_contact? && inbox.greeting_enabled? && greeting_content?
+  end
+
+  # Saudacao so com o anexo (sem texto) tambem vale.
+  def greeting_content?
+    inbox.greeting_message.present? || inbox.greeting_attachment.attached?
   end
 
   def email_collect_was_sent?

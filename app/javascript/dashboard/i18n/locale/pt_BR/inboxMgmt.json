@@ -186,6 +186,19 @@
           "LABEL": "Mensagem de saudação do canal",
           "PLACEHOLDER": "Acme Inc normalmente responde em algumas horas."
         },
+        "CHANNEL_GREETING_ATTACHMENT": {
+          "LABEL": "Anexo da saudação",
+          "HELP": "Vídeo, imagem, áudio ou PDF enviado junto com a saudação. O texto vai como legenda do arquivo (no áudio, vai antes, em mensagem separada). Até 16 MB; no WhatsApp, use vídeo MP4.",
+          "ADD": "Anexar arquivo",
+          "REPLACE": "Trocar",
+          "REMOVE": "Remover",
+          "UPLOADING": "Enviando...",
+          "TOO_LARGE": "O arquivo passa de 16 MB.",
+          "UPLOAD_SUCCESS": "Anexo da saudação salvo.",
+          "UPLOAD_ERROR": "Não foi possível salvar o anexo.",
+          "REMOVE_SUCCESS": "Anexo da saudação removido.",
+          "REMOVE_ERROR": "Não foi possível remover o anexo."
+        },
         "CHANNEL_GREETING_TOGGLE": {
           "LABEL": "Ativar saudação do canal",
           "HELP_TEXT": "Enviar automaticamente uma mensagem de saudação quando uma nova conversa é criada.",

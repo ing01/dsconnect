@@ -56,6 +56,13 @@ class Inbox < ApplicationRecord
   validates :greeting_message, length: { maximum: Limits::GREETING_MESSAGE_MAX_LENGTH }
   validate :ensure_valid_max_assignment_limit
   validate :default_queue_belongs_to_account
+  validate :greeting_attachment_acceptable
+
+  # Video/imagem/audio/PDF que vai junto da Mensagem de Saudacao (pedido da
+  # Ingrid, 2026-12-01: caixa que so redireciona o cliente pra outro canal).
+  has_one_attached :greeting_attachment
+  GREETING_ATTACHMENT_MAX_SIZE = 16.megabytes # limite de video da Meta no WhatsApp
+  GREETING_ATTACHMENT_TYPES = %w[image/ video/ audio/ application/pdf].freeze
 
   belongs_to :account
   belongs_to :portal, optional: true
@@ -233,6 +240,10 @@ class Inbox < ApplicationRecord
     Rails.configuration.dispatcher.dispatch(INBOX_UPDATED, Time.zone.now, inbox: self, changed_attributes: changed_attributes)
   end
 
+  def greeting_attachment_url
+    url_for(greeting_attachment) if greeting_attachment.attached?
+  end
+
   private
 
   def default_name_for_blank_name
@@ -268,6 +279,17 @@ class Inbox < ApplicationRecord
     return if ENV['ENABLE_INBOX_EVENTS'].blank?
 
     Rails.configuration.dispatcher.dispatch(INBOX_UPDATED, Time.zone.now, inbox: self, changed_attributes: previous_changes)
+  end
+
+  def greeting_attachment_acceptable
+    return unless greeting_attachment.attached?
+
+    blob = greeting_attachment.blob
+    if blob.byte_size > GREETING_ATTACHMENT_MAX_SIZE
+      errors.add(:greeting_attachment, 'deve ter no maximo 16 MB')
+    elsif GREETING_ATTACHMENT_TYPES.none? { |type| blob.content_type.to_s.start_with?(type) }
+      errors.add(:greeting_attachment, 'deve ser video, imagem, audio ou PDF')
+    end
   end
 
   def default_queue_belongs_to_account
