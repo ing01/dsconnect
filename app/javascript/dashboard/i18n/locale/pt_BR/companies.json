@@ -280,7 +280,8 @@
           "SPECIALIST": "Especialista",
           "CLASSIFICATION_LEVEL": "Nível de classificação (1 a 5)",
           "CAMPAIGN_OPT_IN": "Receber mensagens automáticas de campanha",
-          "STATUS": "Situação"
+          "STATUS": "Situação",
+          "DEFAULT_QUEUE": "Fila padrão"
         },
         "NICHE": {
           "NONE": "Nenhum",
@@ -333,6 +334,10 @@
           "ADDRESS": "Endereço",
           "CLASSIFICATION": "Classificação",
           "CONTRACT": "Contrato e cobrança"
+        },
+        "DEFAULT_QUEUE": {
+          "NONE": "Nenhuma (usa a fila da caixa de entrada)",
+          "HELP": "O cliente desta empresa cai direto nesta fila, qualquer que seja a caixa de entrada."
         }
       },
       "DELETE": {
@@ -378,7 +383,8 @@
         "SPECIALIST": "Especialista",
         "MODULES": "Módulos utilizados",
         "BILLING": "Tipo de cobrança",
-        "STATUS": "Situação"
+        "STATUS": "Situação",
+        "DEFAULT_QUEUE": "Fila padrão"
       },
       "BULK": {
         "TITLE": "Alterar em massa",

@@ -9,7 +9,7 @@ class Companies::BulkUpdateSummary
   pattr_initialize [:account!, :changes!]
 
   def lines
-    [status_line, level_line, niche_line, sub_niche_line, specialist_line, billing_line, modules_line].compact
+    [status_line, level_line, niche_line, sub_niche_line, specialist_line, queue_line, billing_line, modules_line].compact
   end
 
   private
@@ -42,6 +42,10 @@ class Companies::BulkUpdateSummary
 
   def specialist_line
     named_line('Especialista', :specialist_id, account.users)
+  end
+
+  def queue_line
+    named_line('Fila padrão', :default_queue_id, account.queues)
   end
 
   def billing_line

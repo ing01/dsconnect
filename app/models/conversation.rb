@@ -310,6 +310,20 @@ class Conversation < ApplicationRecord
     default_queue if default_queue&.active?
   end
 
+  # A Fila padrao da EMPRESA do contato, se ativa (pedido da Ingrid,
+  # 2026-12-01): a configuracao do cliente vale mais que a da caixa.
+  def company_default_queue
+    default_queue = routing_company&.default_queue
+    default_queue if default_queue&.active?
+  end
+
+  # A Fila que vale quando ninguem escolheu outra: a da Empresa do cliente,
+  # senao a da caixa. Uma Fila escolhida na propria etapa do fluxo continua
+  # vencendo as duas - isso fica com quem chama.
+  def routing_default_queue
+    company_default_queue || inbox_default_queue
+  end
+
   def assignee_at_open_chats_limit?(user_id)
     limit = distribution_max_open_chats
     return false unless limit.positive?
@@ -479,10 +493,21 @@ class Conversation < ApplicationRecord
 
   # Caixa com Fila padrao: a conversa ja nasce nela e no Time da Fila, com ou sem
   # automacao (e uma escolha explicita da caixa, ao contrario da Fila geral da conta).
+  # A Empresa de quem chama: a que o fluxo desta conversa identificou (o
+  # contato pode trabalhar em mais de uma, e a triagem pergunta qual), senao a
+  # Empresa principal do contato.
+  def routing_company
+    identified_id = automation_flow_runs.order(id: :desc).limit(5)
+                                        .filter_map { |run| run.read_variable('empresa.id') }.first
+    identified = account.companies.find_by(id: identified_id) if identified_id.present?
+    identified || contact&.try(:company)
+  end
+
+  # A Fila padrao da Empresa do cliente vem antes da caixa.
   def route_to_inbox_default_queue
     return if queue_id.present? || assignee_id.present?
 
-    default_queue = inbox_default_queue
+    default_queue = routing_default_queue
     return if default_queue.blank?
 
     self.queue_id = default_queue.id

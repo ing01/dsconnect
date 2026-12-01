@@ -32,16 +32,25 @@ module AutomationRules::Flow::Steps::Concerns::HumanRouting
   # padrao da conta.
   HIGH_PRIORITY_TIER = %w[high urgent].freeze
 
+  #
+  # Cliente com Fila padrao na Empresa (pedido da Ingrid, 2026-12-01): a Fila
+  # escolhida pelo fluxo - a da etapa ou a da faixa de prioridade - continua
+  # vencendo; a da Empresa toma o lugar da Fila da caixa e da Fila da conta.
   def queue_id_for(priority)
-    params[:queue_id].presence || inbox_queue_in_effect&.id ||
-      queue_id_by_priority_tier(priority) || account.helpdesk_default_queue_id
+    return params[:queue_id] if params[:queue_id].present?
+
+    company_queue = conversation.company_default_queue
+    return queue_id_by_priority_tier(priority) || company_queue.id if company_queue
+
+    inbox_queue_in_effect&.id || queue_id_by_priority_tier(priority) || account.helpdesk_default_queue_id
   end
 
-  # A Fila padrao da caixa vale quando a etapa nao escolheu uma propria.
+  # A Fila padrao (da Empresa, senao da caixa) vale quando a etapa nao escolheu
+  # uma propria. Usada tambem para levar o Time dela junto.
   def inbox_queue_in_effect
     return if params[:queue_id].present?
 
-    conversation.inbox_default_queue
+    conversation.routing_default_queue
   end
 
   def queue_id_by_priority_tier(priority)

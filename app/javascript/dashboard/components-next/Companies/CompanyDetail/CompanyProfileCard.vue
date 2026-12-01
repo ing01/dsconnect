@@ -25,6 +25,7 @@ const { t } = useI18n();
 const companiesStore = useCompaniesStore();
 const store = useStore();
 const agents = useMapGetter('agents/getAgents');
+const queues = useMapGetter('queues/getQueues');
 
 const FISCAL_FIELDS = [
   'legalName',
@@ -56,6 +57,16 @@ const specialistOptions = computed(() => [
   ...agents.value.map(agent => ({ value: agent.id, label: agent.name })),
 ]);
 
+// Fila padrao (pedido da Ingrid, 2026-12-01): o cliente cai direto nela,
+// qualquer que seja a caixa. So' as ativas - a inativa o servidor ignora. A
+// atual entra mesmo inativa, para o campo nao aparecer vazio.
+const defaultQueueOptions = computed(() => [
+  { value: 0, label: t('COMPANIES.DETAIL.PROFILE.DEFAULT_QUEUE.NONE') },
+  ...(queues.value || [])
+    .filter(queue => queue.active || queue.id === props.company?.defaultQueueId)
+    .map(queue => ({ value: queue.id, label: queue.name })),
+]);
+
 const form = reactive({
   name: '',
   domain: '',
@@ -74,6 +85,7 @@ const form = reactive({
   companyNicheId: 0,
   companySubNicheId: 0,
   specialistId: 0,
+  defaultQueueId: 0,
   classificationLevel: 0,
   status: 'active',
   campaignOptIn: false,
@@ -120,6 +132,7 @@ const hasChanges = computed(
     (form.companyNicheId || 0) !== (props.company?.companyNicheId || 0) ||
     (form.companySubNicheId || 0) !== (props.company?.companySubNicheId || 0) ||
     (form.specialistId || 0) !== (props.company?.specialistId || 0) ||
+    (form.defaultQueueId || 0) !== (props.company?.defaultQueueId || 0) ||
     (form.classificationLevel || 0) !==
       (props.company?.classificationLevel || 0) ||
     form.status !== (props.company?.status || 'active') ||
@@ -154,6 +167,7 @@ const syncForm = company => {
   form.companyNicheId = company?.companyNicheId || 0;
   form.companySubNicheId = company?.companySubNicheId || 0;
   form.specialistId = company?.specialistId || 0;
+  form.defaultQueueId = company?.defaultQueueId || 0;
   form.classificationLevel = company?.classificationLevel || 0;
   form.status = company?.status || 'active';
   form.campaignOptIn = Boolean(company?.campaignOptIn);
@@ -175,6 +189,7 @@ watch(
     props.company?.companyNicheId,
     props.company?.companySubNicheId,
     props.company?.specialistId,
+    props.company?.defaultQueueId,
     props.company?.classificationLevel,
     props.company?.status,
     props.company?.campaignOptIn,
@@ -227,6 +242,7 @@ const handleUpdateCompany = async () => {
       companyNicheId: form.companyNicheId || null,
       companySubNicheId: form.companySubNicheId || null,
       specialistId: form.specialistId || null,
+      defaultQueueId: form.defaultQueueId || null,
       classificationLevel: form.classificationLevel || null,
       status: form.status,
       campaignOptIn: form.campaignOptIn,
@@ -280,6 +296,7 @@ watch(
 
 onMounted(() => {
   if (!agents.value.length) store.dispatch('agents/get');
+  if (!queues.value?.length) store.dispatch('queues/get');
 });
 </script>
 
@@ -428,6 +445,17 @@ onMounted(() => {
             <Select
               v-model="form.specialistId"
               :options="specialistOptions"
+              :disabled="isUpdating"
+            />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm text-n-slate-11">
+              {{ t('COMPANIES.DETAIL.PROFILE.FIELDS.DEFAULT_QUEUE') }}
+            </label>
+            <Select
+              v-model="form.defaultQueueId"
+              v-tooltip.top="t('COMPANIES.DETAIL.PROFILE.DEFAULT_QUEUE.HELP')"
+              :options="defaultQueueOptions"
               :disabled="isUpdating"
             />
           </div>

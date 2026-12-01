@@ -48,6 +48,8 @@ json.company_sub_niche_id resource.company_sub_niche_id
 json.company_sub_niche (resource.company_sub_niche ? { id: resource.company_sub_niche.id, name: resource.company_sub_niche.name } : nil)
 json.specialist_id resource.specialist_id
 json.specialist (resource.specialist ? { id: resource.specialist.id, name: resource.specialist.name } : nil)
+json.default_queue_id resource.default_queue_id
+json.default_queue (resource.default_queue ? { id: resource.default_queue.id, name: resource.default_queue.name } : nil)
 json.last_activity_at resource.last_activity_at.to_i if resource[:last_activity_at].present?
 json.created_at resource.created_at.to_i if resource[:created_at].present?
 json.updated_at resource.updated_at.to_i if resource[:updated_at].present?

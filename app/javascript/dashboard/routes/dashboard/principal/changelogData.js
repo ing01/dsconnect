@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'company-default-queue-2026-12-01',
+    date: '1 de dezembro de 2026',
+    isoDate: '2026-12-01',
+    platform: 'web',
+    type: 'feature',
+    title: 'Fila padrão no cadastro da empresa',
+    description:
+      'O cadastro da empresa ganhou o campo "Fila padrão". Quando o cliente chama, a conversa cai direto nessa fila, qualquer que seja a caixa de entrada. Todas as empresas começam na fila Suporte. Para mudar várias de uma vez, use "Alterar em massa" na Gestão de clientes. Quando a automação tem uma fila escolhida na própria etapa, vale a fila da etapa.',
+  },
+  {
     id: 'email-delete-menu-icon-2026-11-27',
     date: '27 de novembro de 2026',
     isoDate: '2026-11-27',
