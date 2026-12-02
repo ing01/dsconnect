@@ -18,7 +18,9 @@ import {
   applyColorScheme,
   setColorTheme,
   setUserColorScheme,
+  setUserPalette,
   storeColorScheme,
+  storePalette,
 } from './helper/themeHelper';
 import { isOnOnboardingView } from 'v3/helpers/RouteHelper';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -106,6 +108,17 @@ export default {
         // Guardado tambem neste navegador para a proxima tela de LOGIN daqui: ela
         // acontece antes de existir usuario de quem herdar a preferencia.
         storeColorScheme(scheme);
+        applyColorScheme();
+      },
+    },
+    // A paleta (Lunar Pink...) viaja com o usuario igual ao claro/escuro.
+    'uiSettings.color_palette': {
+      immediate: true,
+      handler(palette) {
+        if (!palette) return;
+
+        setUserPalette(palette);
+        storePalette(palette);
         applyColorScheme();
       },
     },

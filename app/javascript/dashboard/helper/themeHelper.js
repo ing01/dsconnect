@@ -3,6 +3,11 @@ import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 
 export const COLOR_SCHEMES = ['light', 'dark', 'auto'];
 
+// A PALETA e' a cor do tema (Lunar Pink...), separada do ESQUEMA (claro/escuro):
+// cada paleta tem as duas versoes. `default` e' o visual de sempre, sem classe.
+export const COLOR_PALETTES = ['default', 'lunar-pink'];
+const paletteClass = palette => `theme-${palette}`;
+
 /**
  * De onde sai o tema, em ordem de precedencia.
  *
@@ -22,6 +27,22 @@ let userColorScheme = null;
 
 export const setUserColorScheme = scheme => {
   userColorScheme = COLOR_SCHEMES.includes(scheme) ? scheme : null;
+};
+
+let userPalette = null;
+
+export const setUserPalette = palette => {
+  userPalette = COLOR_PALETTES.includes(palette) ? palette : null;
+};
+
+export const storePalette = palette => {
+  LocalStorage.set(LOCAL_STORAGE_KEYS.COLOR_PALETTE, palette);
+};
+
+export const preferredPalette = () => {
+  const stored =
+    userPalette || LocalStorage.get(LOCAL_STORAGE_KEYS.COLOR_PALETTE);
+  return COLOR_PALETTES.includes(stored) ? stored : 'default';
 };
 
 export const storeColorScheme = scheme => {
@@ -50,6 +71,14 @@ export const setColorTheme = isOSInDarkMode => {
     'color-scheme',
     isDark ? 'dark' : 'light'
   );
+
+  // A paleta vai nos mesmos dois elementos do `dark`, pelo mesmo motivo.
+  const palette = preferredPalette();
+  COLOR_PALETTES.filter(item => item !== 'default').forEach(item => {
+    const active = item === palette;
+    document.body.classList.toggle(paletteClass(item), active);
+    document.documentElement.classList.toggle(paletteClass(item), active);
+  });
 
   return isDark;
 };
