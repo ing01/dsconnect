@@ -2,6 +2,7 @@
 import { computed, onActivated, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
+import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -19,6 +20,13 @@ import { useBacklog } from '../composables/useBacklog';
 import { openInWorkspaceTab } from '../helpers/openInWorkspaceTab';
 import { useBoardDensity } from '../composables/useBoardDensity';
 import { useKeepAliveScroll } from '../composables/useKeepAliveScroll';
+import {
+  backlogViewSettings,
+  emptyBacklogView,
+  readBacklogView,
+  writeBacklogView,
+} from '../helpers/backlogViewState';
+import { keepCurrentMembers } from '../helpers/boardAgentFilter';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -131,14 +139,88 @@ const filters = ref({
   hideWithoutParent: false,
 });
 
-// Estagios e Categorias pertencem a uma Mesa: o escolhido na Mesa anterior nao
-// existe na nova e esconderia todos os tickets.
-watch(
-  () => state.selectedTeamId,
-  () => {
-    filters.value.columnId = null;
-    filters.value.categoryId = null;
+// "Backlog": a lista por Sprint, com arrastar-e-soltar entre eles.
+// "board": o mesmo Kanban da Mesa, so' mostrando o Sprint escolhido - onde
+// se trabalha dentro de um Sprint e se Concluir ele.
+const viewMode = ref('backlog');
+
+// A aba, os filtros e o Sprint do quadro ficam guardados por Mesa (ver backlogViewState): fechar e
+// abrir o app devolve a tela como estava. Estagios e Categorias pertencem a uma Mesa, entao o que
+// vale e' o guardado DESTA Mesa - o da anterior esconderia todos os tickets.
+const store = useStore();
+const uiSettings = useMapGetter('getUISettings');
+const currentAccountId = useMapGetter('getCurrentAccountId');
+
+const currentView = () => ({
+  viewMode: viewMode.value,
+  assigneeIds: filters.value.assigneeIds,
+  priority: filters.value.priority,
+  columnId: filters.value.columnId,
+  categoryId: filters.value.categoryId,
+  hideWithoutParent: filters.value.hideWithoutParent,
+  boardSprintId: state.boardSprintId,
+});
+
+const restoreView = teamId => {
+  const saved = teamId
+    ? readBacklogView(uiSettings.value, currentAccountId.value, teamId)
+    : emptyBacklogView();
+  // A busca por texto nao e' guardada.
+  filters.value = { ...filters.value, ...saved, query: '' };
+  viewMode.value = saved.viewMode;
+  // Ao carregar os Sprints, um que nao existe mais e' trocado pelo atual.
+  if (saved.boardSprintId) state.boardSprintId = saved.boardSprintId;
+};
+
+watch(() => state.selectedTeamId, restoreView, { immediate: true });
+
+const saveView = () => {
+  const teamId = state.selectedTeamId;
+  if (!teamId) return;
+
+  const view = currentView();
+  writeBacklogView(currentAccountId.value, teamId, view);
+  const patch = backlogViewSettings(
+    uiSettings.value,
+    currentAccountId.value,
+    teamId,
+    view
+  );
+  if (patch) store.dispatch('updateUISettings', patch);
+};
+
+watch([viewMode, filters, () => state.boardSprintId], () => saveView(), {
+  deep: true,
+});
+
+// Estagio, Categoria ou pessoa que saiu da Mesa deixam o filtro: preso a algo que nao aparece
+// mais, ele esconderia todos os tickets sem como desfazer. Roda quando a lista chega e tambem
+// quando o filtro e' restaurado com a lista ja carregada.
+const dropMissing = (list, current, key) => {
+  if (list.length && current && !list.some(item => item.id === current)) {
+    filters.value[key] = null;
   }
+};
+watch(
+  [columns, () => filters.value.columnId],
+  ([list, current]) => dropMissing(list, current, 'columnId'),
+  { immediate: true }
+);
+watch(
+  [categories, () => filters.value.categoryId],
+  ([list, current]) => dropMissing(list, current, 'categoryId'),
+  { immediate: true }
+);
+watch(
+  [mesaAgents, () => filters.value.assigneeIds],
+  ([members, assigneeIds]) => {
+    if (!members.length || !assigneeIds.length) return;
+
+    const current = keepCurrentMembers(assigneeIds, members);
+    if (current.length !== assigneeIds.length)
+      filters.value.assigneeIds = current;
+  },
+  { immediate: true }
 );
 
 const priorityOptions = computed(() =>
@@ -159,11 +241,6 @@ const categoryOptions = computed(() =>
   }))
 );
 
-// "Backlog": a lista por Sprint, com arrastar-e-soltar entre eles.
-// "board": o mesmo Kanban da Mesa, so' mostrando o Sprint escolhido - onde
-// se trabalha dentro de um Sprint e se Concluir ele.
-const viewMode = ref('backlog');
-
 // Cada aba busca os PROPRIOS dados de novo ao ser aberta - sem isso, um
 // ticket que entrou numa Sprint por outro caminho (ex.: pela tela de
 // detalhe, enquanto se estava no Sprint ativo) so' aparecia no Backlog depois
@@ -177,6 +254,10 @@ watch(viewMode, mode => {
     reload();
   }
 });
+
+// A tela abriu ja na aba "Sprint ativo" (era a que estava guardada): o quadro precisa ser buscado,
+// e a troca de aba que o faria so' acontece quando a pessoa clica.
+if (viewMode.value === 'board') ensureBoardLoaded();
 
 // Trocar de Mesa enquanto na aba "Sprint ativo" tambem precisa buscar o
 // quadro da Mesa nova - o Backlog ja se recarrega sozinho nesse caso (ver

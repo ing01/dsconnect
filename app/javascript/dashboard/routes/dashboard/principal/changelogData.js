@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'backlog-saved-view-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'fix',
+    title: 'Backlog e Sprint ativo lembram seus filtros',
+    description:
+      'Ao fechar e abrir o sistema, o Backlog volta na mesma aba (Backlog ou Sprint ativo), com os mesmos filtros de responsável, prioridade, estágio e categoria, a opção de esconder tickets sem pai e o Sprint escolhido. Cada mesa guarda o seu, na sua conta. A busca por texto não é guardada.',
+  },
+  {
     id: 'ticket-compile-modules-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',
