@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'kanban-agent-filter-saved-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'fix',
+    title: 'Filtro de responsáveis do Kanban fica salvo',
+    description:
+      'O filtro de responsáveis do Kanban agora é guardado na sua conta, e não só no navegador: continua ao fechar e abrir o app instalado e em outro computador. Na lista de responsáveis, você aparece sempre primeiro e os demais seguem em ordem alfabética.',
+  },
+  {
     id: 'whatsapp-contact-card-2026-12-01',
     date: '1 de dezembro de 2026',
     isoDate: '2026-12-01',

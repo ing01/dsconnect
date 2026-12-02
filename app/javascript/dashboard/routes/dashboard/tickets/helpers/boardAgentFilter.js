@@ -29,6 +29,67 @@ export const readAgentFilter = (accountId, teamId) => {
     .filter(id => Number.isInteger(id) && id >= 0);
 };
 
+// Alem do navegador, o filtro fica nas preferencias da pessoa (no servidor): o app instalado
+// pode abrir com o armazenamento do navegador vazio, e assim o filtro tambem acompanha a
+// pessoa em outro computador. Um mapa unico, `conta::mesa` -> ids, porque a mesclagem das
+// preferencias e' rasa.
+export const SERVER_FILTER_KEY = 'ticket_kanban_agent_filters';
+
+const serverFilterId = (accountId, teamId) => `${accountId}::${teamId}`;
+
+const validIds = value =>
+  Array.isArray(value)
+    ? value.filter(id => Number.isInteger(id) && id >= 0)
+    : null;
+
+/**
+ * O filtro desta Mesa: o das preferencias da pessoa e, na falta dele, o do navegador.
+ * @param {Object} uiSettings preferencias da pessoa
+ * @param {number} accountId conta
+ * @param {number} teamId Mesa
+ * @returns {number[]} ids dos agentes (vazio = todos)
+ */
+export const readSavedAgentFilter = (uiSettings, accountId, teamId) => {
+  const fromServer = validIds(
+    uiSettings?.[SERVER_FILTER_KEY]?.[serverFilterId(accountId, teamId)]
+  );
+  return fromServer?.length ? fromServer : readAgentFilter(accountId, teamId);
+};
+
+/**
+ * As preferencias a enviar ao servidor com o filtro desta Mesa trocado. Sempre o mapa inteiro.
+ * @param {Object} uiSettings preferencias atuais
+ * @returns {Object} `{ ticket_kanban_agent_filters: {...} }`
+ */
+export const agentFilterSettings = (
+  uiSettings,
+  accountId,
+  teamId,
+  agentIds
+) => {
+  const all = { ...(uiSettings?.[SERVER_FILTER_KEY] || {}) };
+  const id = serverFilterId(accountId, teamId);
+  if (agentIds?.length) all[id] = agentIds;
+  else delete all[id];
+
+  return { [SERVER_FILTER_KEY]: all };
+};
+
+/**
+ * Quem faz o filtro aparece em ordem: a pessoa logada primeiro e os demais por nome.
+ * @param {{id: number, name: string}[]} agents membros da Mesa
+ * @param {number} currentUserId pessoa logada
+ * @returns {{id: number, name: string}[]} lista nova, sem alterar a original
+ */
+export const sortAgentsMeFirst = (agents, currentUserId) =>
+  [...(agents || [])].sort((a, b) => {
+    if (a.id === currentUserId) return -1;
+    if (b.id === currentUserId) return 1;
+    return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR', {
+      sensitivity: 'base',
+    });
+  });
+
 /**
  * Guarda os agentes filtrados nesta Mesa; lista vazia apaga o registro.
  * @param {number} accountId conta

@@ -78,10 +78,16 @@ const maxVisibleAgents = computed(() => {
 
 const visibleAgents = computed(() => {
   const selected = props.agents.filter(agent => isSelected(agent.id));
-  const rest = props.agents.filter(agent => !isSelected(agent.id));
   const freeSlots = Math.max(maxVisibleAgents.value - selected.length, 0);
+  // Quem esta no filtro sempre fica a vista; os demais ocupam as vagas na ordem da lista.
+  const shown = new Set(selected);
+  props.agents
+    .filter(agent => !isSelected(agent.id))
+    .slice(0, freeSlots)
+    .forEach(agent => shown.add(agent));
 
-  return [...selected, ...rest.slice(0, freeSlots)];
+  // A ordem da lista (a pessoa logada primeiro), e nao "escolhidos primeiro".
+  return props.agents.filter(agent => shown.has(agent));
 });
 
 const overflowAgents = computed(() =>

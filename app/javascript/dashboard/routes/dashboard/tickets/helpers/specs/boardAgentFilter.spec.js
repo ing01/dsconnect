@@ -1,6 +1,9 @@
 import {
+  agentFilterSettings,
   keepCurrentMembers,
   readAgentFilter,
+  readSavedAgentFilter,
+  sortAgentsMeFirst,
   writeAgentFilter,
 } from '../boardAgentFilter';
 
@@ -57,5 +60,65 @@ describe('Sem responsavel no filtro guardado', () => {
 
   it('nao o tira do filtro quando a Mesa muda de membros', () => {
     expect(keepCurrentMembers([0, 5, 9], [{ id: 9 }])).toEqual([0, 9]);
+  });
+});
+
+describe('filtro guardado nas preferencias da pessoa', () => {
+  beforeEach(() => window.localStorage.clear());
+
+  it('devolve o filtro do servidor, mesmo com o navegador vazio', () => {
+    const settings = { ticket_kanban_agent_filters: { '1::10': [5, 0] } };
+
+    expect(readSavedAgentFilter(settings, 1, 10)).toEqual([5, 0]);
+    expect(readSavedAgentFilter(settings, 1, 11)).toEqual([]);
+  });
+
+  it('sem nada no servidor, usa o do navegador', () => {
+    writeAgentFilter(1, 10, [7]);
+
+    expect(readSavedAgentFilter({}, 1, 10)).toEqual([7]);
+    expect(readSavedAgentFilter(undefined, 1, 10)).toEqual([7]);
+  });
+
+  it('monta o mapa inteiro, sem perder as outras Mesas', () => {
+    const settings = { ticket_kanban_agent_filters: { '1::11': [3] } };
+
+    expect(agentFilterSettings(settings, 1, 10, [5])).toEqual({
+      ticket_kanban_agent_filters: { '1::11': [3], '1::10': [5] },
+    });
+  });
+
+  it('lista vazia tira so a Mesa, e nao mexe nas preferencias recebidas', () => {
+    const settings = {
+      ticket_kanban_agent_filters: { '1::10': [5], '1::11': [3] },
+    };
+
+    expect(agentFilterSettings(settings, 1, 10, [])).toEqual({
+      ticket_kanban_agent_filters: { '1::11': [3] },
+    });
+    expect(settings.ticket_kanban_agent_filters['1::10']).toEqual([5]);
+  });
+});
+
+describe('sortAgentsMeFirst', () => {
+  const agents = [
+    { id: 3, name: 'Paulo Anjos' },
+    { id: 1, name: 'Lucas Peratelli' },
+    { id: 2, name: 'álvaro Dias' },
+    { id: 9, name: 'Zélia' },
+  ];
+
+  it('poe a pessoa logada primeiro e os demais por nome', () => {
+    expect(sortAgentsMeFirst(agents, 9).map(agent => agent.id)).toEqual([
+      9, 2, 1, 3,
+    ]);
+  });
+
+  it('sem a pessoa na lista, so ordena por nome, sem alterar a original', () => {
+    expect(sortAgentsMeFirst(agents, 99).map(agent => agent.id)).toEqual([
+      2, 1, 3, 9,
+    ]);
+    expect(agents[0].id).toBe(3);
+    expect(sortAgentsMeFirst(undefined, 1)).toEqual([]);
   });
 });

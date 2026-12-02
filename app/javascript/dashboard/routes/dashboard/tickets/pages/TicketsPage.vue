@@ -17,8 +17,10 @@ import TicketSortMenu from '../components/TicketSortMenu.vue';
 import { readSortPreference, writeSortPreference } from '../helpers/ticketSort';
 import { openInWorkspaceTab } from '../helpers/openInWorkspaceTab';
 import {
+  agentFilterSettings,
   keepCurrentMembers,
-  readAgentFilter,
+  readSavedAgentFilter,
+  sortAgentsMeFirst,
   writeAgentFilter,
 } from '../helpers/boardAgentFilter';
 import { useBoardDensity } from '../composables/useBoardDensity';
@@ -86,13 +88,19 @@ export default {
       boardUIFlags: 'ticketColumns/getUIFlags',
       teamMembersByTeam: 'teamMembers/getTeamMembers',
       currentAccountId: 'getCurrentAccountId',
+      currentUserId: 'getCurrentUserID',
+      uiSettings: 'getUISettings',
     }),
     selectedBoard() {
       return this.selectedTeamId ? this.board(this.selectedTeamId) : null;
     },
+    // A pessoa logada primeiro, e os demais por nome.
     mesaAgents() {
       return this.selectedTeamId
-        ? this.teamMembersByTeam(this.selectedTeamId)
+        ? sortAgentsMeFirst(
+            this.teamMembersByTeam(this.selectedTeamId),
+            this.currentUserId
+          )
         : [];
     },
     isLoading() {
@@ -115,7 +123,11 @@ export default {
       window.localStorage.setItem(LAST_TEAM_STORAGE_KEY, teamId);
       // O filtro de agente volta como estava nesta Mesa (inclusive depois de passar por
       // outra aba, que desmonta o modulo); a busca rapida nao e' guardada.
-      this.selectedAgentIds = readAgentFilter(this.currentAccountId, teamId);
+      this.selectedAgentIds = readSavedAgentFilter(
+        this.uiSettings,
+        this.currentAccountId,
+        teamId
+      );
       this.quickSearch = '';
       // Sorting is remembered per Mesa, so it is reloaded rather than cleared.
       this.sort = readSortPreference(this.currentAccountId, teamId);
@@ -195,6 +207,15 @@ export default {
     selectAgentFilter(agentIds) {
       this.selectedAgentIds = agentIds;
       writeAgentFilter(this.currentAccountId, this.selectedTeamId, agentIds);
+      this.$store.dispatch(
+        'updateUISettings',
+        agentFilterSettings(
+          this.uiSettings,
+          this.currentAccountId,
+          this.selectedTeamId,
+          agentIds
+        )
+      );
     },
     updateSort(sort) {
       this.sort = sort;

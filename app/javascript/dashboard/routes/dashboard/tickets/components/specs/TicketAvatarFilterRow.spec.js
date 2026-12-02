@@ -173,8 +173,28 @@ describe('TicketAvatarFilterRow', () => {
         .findAll('[data-name]')
         .map(a => a.attributes('data-name'));
 
-      expect(names.slice(0, 2)).toEqual(['Agente 15', 'Agente 18']);
+      expect(names).toContain('Agente 15');
+      expect(names).toContain('Agente 18');
       expect(names).toHaveLength(6);
+    });
+
+    it('keeps the list order, so the first agent (the logged one) stays first', () => {
+      const wrapper = mountRow({
+        agents: many,
+        selectedAgentIds: [15, 18],
+      });
+      const names = wrapper
+        .findAll('[data-name]')
+        .map(a => a.attributes('data-name'));
+
+      expect(names[0]).toBe('Agente 1');
+      expect(names).toEqual(
+        [...names].sort(
+          (a, b) =>
+            many.findIndex(m => m.name === a) -
+            many.findIndex(m => m.name === b)
+        )
+      );
     });
 
     it('still shows all selected agents when there are more than the cap', () => {

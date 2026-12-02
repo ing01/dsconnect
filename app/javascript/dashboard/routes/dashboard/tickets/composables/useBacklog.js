@@ -4,6 +4,7 @@ import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import TicketsAPI from 'dashboard/api/tickets';
+import { sortAgentsMeFirst } from '../helpers/boardAgentFilter';
 
 const LAST_TEAM_STORAGE_KEY = 'ticket-backlog-last-team-id';
 const PAGE_SIZE = 100;
@@ -87,9 +88,11 @@ export function useBacklog() {
 
   // Membros da Mesa, nao todo agente da conta - a mesma fonte que o Kanban
   // usa para resolver nome/avatar nos cartoes.
-  const mesaAgents = computed(
-    () =>
-      store.getters['teamMembers/getTeamMembers'](state.selectedTeamId) || []
+  const mesaAgents = computed(() =>
+    sortAgentsMeFirst(
+      store.getters['teamMembers/getTeamMembers'](state.selectedTeamId),
+      store.getters.getCurrentUserID
+    )
   );
 
   // Estagios da Mesa - para o seletor de Estagio em cada linha (Backlog e
