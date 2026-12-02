@@ -119,6 +119,8 @@ export function useTicketDetail(ticketId) {
       applyUpdate(updated);
       return updated;
     } catch (error) {
+      // Desistiu da janela do modulo e versao: nada mudou, e nao ha erro a mostrar.
+      if (error?.cancelled) return null;
       // O 422 de validacao (ex.: "Title cant' be blank") chega em
       // `error.response.data.message` - sem isto a pessoa so via um erro
       // generico, sem pista nenhuma do que precisava corrigir.

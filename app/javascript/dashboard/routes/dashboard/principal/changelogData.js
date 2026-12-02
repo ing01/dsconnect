@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'dev-module-version-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'feature',
+    title: 'Módulo e versão ao finalizar o ticket de desenvolvimento',
+    description:
+      'Ao enviar um ticket filho da Mesa de Desenvolvimento para o Finalizado (arrastando, pelo Estágio ou pelo botão Finalizar), o sistema pede o módulo e a versão, por exemplo "DS Vendas: 2026.12.3". Ao concluir, o ticket pai recebe esse valor e a Documentação do filho como comentário interno, para constar o que foi feito.',
+  },
+  {
     id: 'theme-lunar-pink-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',

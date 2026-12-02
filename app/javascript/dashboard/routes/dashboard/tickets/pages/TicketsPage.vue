@@ -299,6 +299,8 @@ export default {
           position,
         });
       } catch (error) {
+        // Desistiu da janela do modulo e versao: o cartao ja voltou, sem aviso.
+        if (error?.cancelled) return;
         // A blocked move (e.g. a column requiring Vencimento/Agendamento/
         // Apontamento/Responsavel) carries a specific message worth showing
         // instead of the generic move-failed alert.

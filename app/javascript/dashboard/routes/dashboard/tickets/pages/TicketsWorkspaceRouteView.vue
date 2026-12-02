@@ -2,6 +2,7 @@
 import { watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { rememberTicketList } from '../helpers/lastTicketList';
+import TicketModuleVersionDialog from '../components/TicketModuleVersionDialog.vue';
 
 // Guarda a última lista aberta (Kanban, Backlog/Sprint ou Triagem) para o
 // "Voltar" do ticket saber para onde ir.
@@ -34,5 +35,8 @@ watch(
         </KeepAlive>
       </router-view>
     </div>
+    <!-- Pergunta o modulo e a versao ao finalizar um ticket filho de Desenvolvimento, de qualquer
+         tela do modulo (Kanban, Backlog, Sprint ativo, detalhe). -->
+    <TicketModuleVersionDialog />
   </div>
 </template>

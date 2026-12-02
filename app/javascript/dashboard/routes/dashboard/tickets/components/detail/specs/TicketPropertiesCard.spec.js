@@ -469,3 +469,23 @@ describe('Modulos para compilar (Desenvolvimento)', () => {
     expect(checkbox.attributes('disabled')).toBeDefined();
   });
 });
+
+describe('modulo e versao', () => {
+  it('mostra o valor quando o ticket tem (filho concluido e pai que recebeu)', () => {
+    const wrapper = mountCard({
+      ticket: ticket({ module_version: 'DS Vendas: 2026.12.3' }),
+    });
+
+    expect(wrapper.find('[data-testid="module-version-value"]').text()).toBe(
+      'DS Vendas: 2026.12.3'
+    );
+  });
+
+  it('nao ocupa espaco quando nao ha valor', () => {
+    const wrapper = mountCard();
+
+    expect(wrapper.find('[data-testid="module-version-value"]').exists()).toBe(
+      false
+    );
+  });
+});

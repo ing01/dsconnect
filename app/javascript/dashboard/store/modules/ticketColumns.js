@@ -5,6 +5,7 @@ import TicketCategoriesAPI from '../../api/ticketCategories';
 import TicketSlaPoliciesAPI from '../../api/ticketSlaPolicies';
 import TicketsAPI from '../../api/tickets';
 import SprintsAPI from '../../api/sprints';
+import { moduleVersionForMove } from '../utils/moduleVersionPrompt';
 
 // O Kanban mostra os tickets abertos e tambem os RESOLVIDOS e FECHADOS, no
 // Estagio em que estiverem (mesma regra de Ticket.on_board no backend). So' o
@@ -24,6 +25,21 @@ export const locateTicket = (boardState, ticketId) => {
     }
   }
   return null;
+};
+
+// O ticket e o Estagio (com o tipo dele) como estao no quadro, para saber se o movimento pede
+// o modulo e a versao.
+const findInBoards = (boardState, ticketId, columnId) => {
+  let ticket = null;
+  let column = null;
+  Object.values(boardState.records || {}).forEach(board => {
+    (board.ticket_columns || []).forEach(item => {
+      if (item.id === columnId) column = item;
+      const found = (item.tickets || []).find(entry => entry.id === ticketId);
+      if (found) ticket = found;
+    });
+  });
+  return { ticket, column };
 };
 
 // Holds the Kanban ("board") view of a single Mesa de Servico (Team): the
@@ -237,17 +253,25 @@ export const actions = {
   // resposta ainda o jogava no FIM da coluna em vez de onde foi solto. Se o servidor recusa (ex.:
   // Estagio que exige Responsavel), o cartao volta para onde estava.
   moveTicket: async (
-    { commit, state: boardState },
+    { commit, state: boardState, rootGetters },
     { id, ticketColumnId, position }
   ) => {
     const origin = locateTicket(boardState, id);
+    // Lido ANTES de mexer no quadro: depois, o cartao ja consta no Estagio de destino.
+    const { ticket, column } = findInBoards(boardState, id, ticketColumnId);
     commit(types.MOVE_TICKET_IN_KANBAN_BOARD, {
       ticketId: id,
       columnId: ticketColumnId,
       position,
     });
     try {
-      const response = await TicketsAPI.move(id, { ticketColumnId, position });
+      const team = rootGetters?.['teams/getTeam']?.(ticket?.team_id);
+      const moduleVersion = await moduleVersionForMove(ticket, column, team);
+      const response = await TicketsAPI.move(id, {
+        ticketColumnId,
+        position,
+        moduleVersion,
+      });
       commit(types.UPSERT_TICKET_IN_KANBAN_BOARD, response.data);
       return response.data;
     } catch (error) {

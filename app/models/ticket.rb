@@ -73,6 +73,11 @@ class Ticket < ApplicationRecord
   COMPILE_MODULE_NAME_MAX = 120
   before_validation :normalize_compile_modules
   validate :compile_modules_within_limits
+  # Modulo e versao em que o desenvolvimento terminou (texto livre). Pedido ao enviar o ticket
+  # filho para o Finalizado; o pai recebe o mesmo valor (Tickets::ChildCompletedNotificationBuilder).
+  MODULE_VERSION_MAX = 500
+  before_validation { self.module_version = module_version.to_s.strip.presence }
+  validates :module_version, length: { maximum: MODULE_VERSION_MAX }
   validate :ticket_column_belongs_to_account
   validate :team_matches_ticket_column
 
@@ -233,10 +238,11 @@ class Ticket < ApplicationRecord
   # `resolution` e' a Resolucao escrita por quem fecha. Entra ANTES da checagem,
   # para ela contar como cumprida, e so' e' gravada junto com o fechamento: se a
   # checagem recusar, o texto nao fica a meio caminho no ticket.
-  def close!(user = Current.user, skip_requirements: false, resolution: nil)
+  def close!(user = Current.user, skip_requirements: false, resolution: nil, module_version: nil)
     return if closed?
 
     self.resolution = resolution.to_s.strip if resolution.present?
+    self.module_version = module_version if module_version.present?
     ensure_checklist_completed! unless skip_requirements
     ensure_closeable!(skip_requirements: skip_requirements)
 
@@ -284,6 +290,10 @@ class Ticket < ApplicationRecord
     end
     if target_column.require_assignee? && assignee_id.blank?
       errors.add(:assignee, I18n.t('tickets.column_rules.require_assignee', default: 'Responsável é obrigatório para esta coluna'))
+    end
+    if target_column.kind == 'completed' && development_child? && module_version.blank?
+      errors.add(:module_version, I18n.t('tickets.column_rules.require_module_version',
+                                         default: 'Informe o módulo e a versão para finalizar este ticket'))
     end
 
     raise ActiveRecord::RecordInvalid.new(self) if errors.any?

@@ -76,6 +76,8 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   def move
     target_column = fetch_ticket_column(params[:ticket_column_id]) || @ticket.ticket_column
     position = params[:position].presence&.to_i || position_by_display_id(target_column)
+    # Enviar um ticket filho de Desenvolvimento para o Finalizado pede o modulo e a versao.
+    @ticket.module_version = params[:module_version] if params[:module_version].present?
     @ticket.move_to!(ticket_column: target_column, position: position)
   end
 
@@ -100,7 +102,7 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   # Refuses with the list of what is missing, so the UI can say which of the two
   # requirements the agent still owes rather than showing a generic error.
   def close
-    @ticket.close!(Current.user, resolution: params[:resolution])
+    @ticket.close!(Current.user, resolution: params[:resolution], module_version: params[:module_version])
     render 'show'
   rescue TicketClosing::NotAllowed => e
     render json: { error: I18n.t('tickets.close.blocked'), code: 'close_requirements_missing', missing: e.missing },

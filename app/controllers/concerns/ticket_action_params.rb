@@ -23,7 +23,7 @@ module TicketActionParams
 
   def transfer_params
     params.require(:ticket).permit(:team_id, :ticket_column_id, :ticket_category_id, :status, :priority, :resolution,
-                                   *ASSIGNEE_PARAMS).to_h.symbolize_keys
+                                   :module_version, *ASSIGNEE_PARAMS).to_h.symbolize_keys
   end
 
   # Which parts of the parent to copy server-side. The form is authoritative for
@@ -66,7 +66,7 @@ module TicketActionParams
                                    # comum simplesmente nunca envia esses campos pela UI.
                                    :sprint_id, :development_type,
                                    # Modulos a compilar + se a compilacao e' a da DLL (aba Desenvolvimento).
-                                   :compile_dll,
+                                   :compile_dll, :module_version,
                                    # Chave (DM-123) de um card que ja existe no Jira, informada na aba
                                    # Desenvolvimento no lugar de abrir um ticket na Mesa de Desenvolvimento.
                                    :jira_key,

@@ -498,4 +498,70 @@ describe('TicketCloseDialog', () => {
       expect(wrapper.text()).not.toContain('cliente@exemplo.com');
     });
   });
+
+  // Ticket filho de Desenvolvimento: o pai recebe o modulo e a versao em que ele terminou.
+  describe('o modulo e a versao', () => {
+    const doFilho = () =>
+      ticket({
+        missing_close_requirements: [
+          'module_version',
+          'customer_communication',
+        ],
+      });
+
+    const fecharCom = async (wrapper, texto) => {
+      await escrever(wrapper);
+      if (texto !== undefined) {
+        await wrapper
+          .find('[data-testid="close-module-version"]')
+          .setValue(texto);
+      }
+      await wrapper.find('button.confirmar').trigger('click');
+      await flushPromises();
+    };
+
+    const fechamento = () =>
+      dispatch.mock.calls.find(([acao]) => acao === 'tickets/closeTicket')?.[1];
+
+    it('so pede quando o servidor diz que falta', async () => {
+      const comPedido = await montar({ ticket: doFilho() });
+      const semPedido = await montar();
+
+      expect(
+        comPedido.find('[data-testid="close-module-version"]').exists()
+      ).toBe(true);
+      expect(
+        semPedido.find('[data-testid="close-module-version"]').exists()
+      ).toBe(false);
+    });
+
+    it('nao fecha com o campo vazio ou so com espacos', async () => {
+      const wrapper = await montar({ ticket: doFilho() });
+
+      await fecharCom(wrapper, '   ');
+
+      expect(fechamento()).toBeUndefined();
+    });
+
+    it('manda o texto, sem as pontas, junto do fechamento', async () => {
+      const wrapper = await montar({ ticket: doFilho() });
+
+      await fecharCom(wrapper, '  DS Vendas: 2026.12.3 ');
+
+      expect(fechamento()).toMatchObject({
+        id: 1,
+        moduleVersion: 'DS Vendas: 2026.12.3',
+      });
+    });
+
+    it('volta preenchido com a versao que o ticket ja tem', async () => {
+      const wrapper = await montar({
+        ticket: { ...doFilho(), module_version: 'Financas: 5.1' },
+      });
+
+      expect(
+        wrapper.find('[data-testid="close-module-version"]').element.value
+      ).toBe('Financas: 5.1');
+    });
+  });
 });

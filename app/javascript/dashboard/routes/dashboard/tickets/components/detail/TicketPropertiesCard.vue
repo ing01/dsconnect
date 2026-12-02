@@ -351,6 +351,20 @@ const onCustomListAttribute = (key, text) =>
       />
     </TicketPropertyRow>
 
+    <!-- O modulo e a versao em que o desenvolvimento terminou: preenchido ao enviar o filho para
+         o Finalizado, e copiado para o pai. -->
+    <TicketPropertyRow
+      v-if="ticket.module_version"
+      :label="t('TICKET.MODULE_VERSION.LABEL')"
+    >
+      <span
+        class="text-sm whitespace-pre-line break-words text-n-slate-12"
+        data-testid="module-version-value"
+      >
+        {{ ticket.module_version }}
+      </span>
+    </TicketPropertyRow>
+
     <!-- Only categories of this ticket's own Mesa. Distinct from the Catalogo
          de Servicos, which classifies the attendance. -->
     <TicketPropertyRow :label="t('TICKET.CREATE.CATEGORY')">

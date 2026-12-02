@@ -29,10 +29,11 @@ class TicketsAPI extends ApiClient {
     });
   }
 
-  move(id, { ticketColumnId, position }) {
+  move(id, { ticketColumnId, position, moduleVersion }) {
     return axios.patch(`${this.url}/${id}/move`, {
       ticket_column_id: ticketColumnId,
       position,
+      module_version: moduleVersion,
     });
   }
 

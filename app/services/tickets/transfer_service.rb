@@ -43,7 +43,7 @@ class Tickets::TransferService
 
     case target.to_s
     when 'resolved' then ticket.resolve!(user)
-    when 'closed' then ticket.close!(user, resolution: attributes[:resolution])
+    when 'closed' then ticket.close!(user, resolution: attributes[:resolution], module_version: attributes[:module_version])
     when 'cancelled' then ticket.cancel!(user)
     else ticket.reopen!(user)
     end
@@ -68,6 +68,7 @@ class Tickets::TransferService
   def assign_scalars
     ticket.assign_attributes(assignee_id: assignee_id) if attributes.key?(:assignee_id)
     ticket.assign_attributes(priority: attributes[:priority]) if attributes[:priority].present?
+    ticket.assign_attributes(module_version: attributes[:module_version]) if attributes[:module_version].present?
   end
 
   # Categoria escolhida/confirmada junto com Mesa e Estagio na tela de

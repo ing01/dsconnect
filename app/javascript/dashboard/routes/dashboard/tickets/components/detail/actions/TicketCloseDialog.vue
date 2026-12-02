@@ -169,6 +169,7 @@ const MISSING_KEYS = [
   'ticket_category',
   'service_catalog',
   'resolution',
+  'module_version',
   'customer_communication',
   'checklist',
   'permission',
@@ -191,6 +192,11 @@ const missing = computed(() => props.ticket.missing_close_requirements || []);
 const needsCategory = computed(() => missing.value.includes('ticket_category'));
 const needsCatalog = computed(() => missing.value.includes('service_catalog'));
 const needsResolution = computed(() => missing.value.includes('resolution'));
+// Ticket filho de Desenvolvimento: o pai recebe o modulo e a versao em que ele terminou.
+const needsModuleVersion = computed(() =>
+  missing.value.includes('module_version')
+);
+const moduleVersion = ref('');
 const needsCommunication = computed(() =>
   missing.value.includes('customer_communication')
 );
@@ -212,6 +218,9 @@ const categoryReady = computed(
 const catalogReady = computed(() => !needsCatalog.value || !!itemId.value);
 const resolutionReady = computed(
   () => !needsResolution.value || !!resolution.value.trim()
+);
+const moduleVersionReady = computed(
+  () => !needsModuleVersion.value || !!moduleVersion.value.trim()
 );
 // The subject is not the agent's to write: the server titles every customer
 // message with the ticket header, the closing notice included. Shown here so
@@ -237,6 +246,7 @@ const canSubmit = computed(
     categoryReady.value &&
     catalogReady.value &&
     resolutionReady.value &&
+    moduleVersionReady.value &&
     communicationReady.value &&
     !needsChecklist.value
 );
@@ -247,6 +257,7 @@ const open = () => {
   itemId.value = null;
   bodyDraft.refresh();
   resolutionDraft.refresh();
+  moduleVersion.value = props.ticket.module_version || '';
   notificarCliente.value = true;
   communicationSent.value = false;
   finalizarFilhos.value = false;
@@ -377,11 +388,17 @@ const submit = async () => {
         ticket_category_id: categoryId.value || null,
         status: 'closed',
         resolution: needsResolution.value ? resolution.value.trim() : undefined,
+        module_version: needsModuleVersion.value
+          ? moduleVersion.value.trim()
+          : undefined,
       });
     } else {
       await store.dispatch('tickets/closeTicket', {
         id: props.ticket.id,
         resolution: needsResolution.value ? resolution.value.trim() : undefined,
+        moduleVersion: needsModuleVersion.value
+          ? moduleVersion.value.trim()
+          : undefined,
       });
     }
     if (finalizarFilhos.value && openChildren.value.length) {
@@ -637,6 +654,29 @@ defineExpose({ open, close: () => dialogRef.value?.close() });
       </section>
 
       <div class="h-px bg-n-weak" />
+
+      <!-- Ticket filho de Desenvolvimento: o modulo e a versao em que terminou, que o pai recebe. -->
+      <section v-if="needsModuleVersion" class="flex flex-col gap-2 min-w-0">
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('TICKET.MODULE_VERSION.LABEL')
+            }}<span class="text-n-ruby-11">*</span>
+          </span>
+          <span class="text-xs text-n-slate-10">
+            {{ t('TICKET.MODULE_VERSION.HINT') }}
+          </span>
+          <textarea
+            v-model="moduleVersion"
+            rows="2"
+            maxlength="500"
+            class="w-full mb-0 text-sm"
+            :placeholder="t('TICKET.MODULE_VERSION.PLACEHOLDER')"
+            data-testid="close-module-version"
+          />
+        </label>
+      </section>
+
+      <div v-if="needsModuleVersion" class="h-px bg-n-weak" />
 
       <!-- Step 2: a Resolucao. Obrigatoria: e' o que a equipe realmente fez, e e'
            a partir dela que o DueRules e a documentacao aprendem. Ja registrada,

@@ -67,6 +67,8 @@ const montar = async () => {
   const wrapper = mount(TicketsWorkspaceRouteView, {
     global: {
       plugins: [router],
+      // A janela do modulo e versao nao e' o assunto deste teste (e precisa da loja).
+      stubs: { TicketModuleVersionDialog: true },
     },
   });
   return { wrapper, router };

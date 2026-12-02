@@ -267,7 +267,9 @@ export function useBacklog() {
         ticketColumnId,
       });
     } catch (error) {
-      useAlert(parseAPIErrorResponse(error) || t('TICKET.API.MOVE_ERROR'));
+      if (!error?.cancelled) {
+        useAlert(parseAPIErrorResponse(error) || t('TICKET.API.MOVE_ERROR'));
+      }
     } finally {
       // Sem o carregando: o seletor da linha troca o Estagio no lugar.
       await loadBucketTickets({ silent: true });
@@ -286,7 +288,9 @@ export function useBacklog() {
         position,
       });
     } catch (error) {
-      useAlert(parseAPIErrorResponse(error) || t('TICKET.API.MOVE_ERROR'));
+      if (!error?.cancelled) {
+        useAlert(parseAPIErrorResponse(error) || t('TICKET.API.MOVE_ERROR'));
+      }
     }
   };
 

@@ -1,5 +1,6 @@
 import types from '../mutation-types';
 import TicketsAPI from '../../api/tickets';
+import { moduleVersionForMove } from '../utils/moduleVersionPrompt';
 
 // Holds ticket state that is not scoped to a single Mesa's Kanban board: the
 // flat, filterable/paginated list used by "Busca detalhada", a single
@@ -108,12 +109,12 @@ export const actions = {
   // Aceita o id solto (cartao, mudanca de status) ou `{ id, resolution }`, que e'
   // o que o modal de fechamento manda.
   closeTicket: async ({ commit }, payload) => {
-    const { id, resolution } =
+    const { id, resolution, moduleVersion } =
       typeof payload === 'object' ? payload : { id: payload };
-    const response = await TicketsAPI.close(
-      id,
-      resolution ? { resolution } : {}
-    );
+    const response = await TicketsAPI.close(id, {
+      ...(resolution ? { resolution } : {}),
+      ...(moduleVersion ? { module_version: moduleVersion } : {}),
+    });
     commit(types.SET_TICKET_ITEM, response.data);
     return response.data;
   },
@@ -318,10 +319,23 @@ export const actions = {
   // strips `ticket_column_id`, and only `move` keeps `team_id` in lockstep and
   // reindexes both columns. Omitting `position` lets the server slot the ticket
   // into the destination by ticket number.
-  moveTicket: async ({ commit }, { id, ticketColumnId, position }) => {
+  moveTicket: async (
+    { commit, getters: ticketGetters, rootGetters },
+    { id, ticketColumnId, position }
+  ) => {
     commit(types.SET_TICKETS_UI_FLAG, { isUpdating: true });
     try {
-      const response = await TicketsAPI.move(id, { ticketColumnId, position });
+      const ticket = ticketGetters?.getTicket?.(id);
+      const column = (
+        rootGetters?.['ticketColumns/getColumns']?.(ticket?.team_id) || []
+      ).find(item => item.id === ticketColumnId);
+      const team = rootGetters?.['teams/getTeam']?.(ticket?.team_id);
+      const moduleVersion = await moduleVersionForMove(ticket, column, team);
+      const response = await TicketsAPI.move(id, {
+        ticketColumnId,
+        position,
+        moduleVersion,
+      });
       commit(types.SET_TICKET_ITEM, response.data);
       return response.data;
     } finally {

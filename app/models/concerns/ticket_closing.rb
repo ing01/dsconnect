@@ -29,6 +29,7 @@ module TicketClosing
   MISSING_COMMUNICATION = 'customer_communication'.freeze
   MISSING_CHECKLIST = 'checklist'.freeze
   MISSING_RESOLUTION = 'resolution'.freeze
+  MISSING_MODULE_VERSION = 'module_version'.freeze
 
   included do
     belongs_to :service_catalog_item, optional: true
@@ -119,6 +120,8 @@ module TicketClosing
     missing << MISSING_CATEGORY if ticket_category_id.blank?
     missing << MISSING_CATALOG unless classified?
     missing << MISSING_RESOLUTION if resolution.blank?
+    # Ticket filho de Desenvolvimento: o pai precisa saber em que modulo/versao ele foi concluido.
+    missing << MISSING_MODULE_VERSION if development_child? && module_version.blank?
     missing.concat(missing_communication_requirements)
     # Same rule as `ensure_checklist_completed!`: a linked Apontamento
     # (calendar_event) bypasses pending checklist items.
