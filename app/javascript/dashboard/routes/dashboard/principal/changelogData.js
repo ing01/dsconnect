@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'link-ticket-company-from-list-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'fix',
+    title: 'Vincular a ticket existente reconhece a empresa do contato',
+    description:
+      'Ao usar "Vincular a ticket existente" (ou "Finalizar e vincular"), o sistema dizia que o contato não estava vinculado a nenhuma empresa, mesmo estando. Acontecia com contatos vinculados pela tela da empresa. Agora a empresa é reconhecida e os tickets dela aparecem para vincular.',
+  },
+  {
     id: 'backlog-saved-view-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',
