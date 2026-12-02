@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'theme-lunar-pink-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'feature',
+    title: 'Novo tema de cores: Lunar Pink',
+    description:
+      'Em Perfil > Aparência, a nova opção "Paleta de cores" permite trocar o visual do sistema para o Lunar Pink, com fundo roxo-noite e destaque rosa. Funciona no claro e no escuro, e a escolha vale em qualquer aparelho onde você entrar. Para voltar ao visual de sempre, escolha "Padrão".',
+  },
+  {
     id: 'link-ticket-company-from-list-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',

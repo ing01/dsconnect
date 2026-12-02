@@ -276,7 +276,10 @@
         "NOTE": "O tema do sistema. A escolha vale para você em qualquer aparelho onde entrar - inclusive no celular e na tela de login.",
         "LIGHT": "Claro",
         "DARK": "Escuro",
-        "AUTO": "Seguir o aparelho"
+        "AUTO": "Seguir o aparelho",
+        "PALETTE_TITLE": "Color palette",
+        "PALETTE_DEFAULT": "Default",
+        "PALETTE_LUNAR_PINK": "Lunar Pink"
       }
     }
   },

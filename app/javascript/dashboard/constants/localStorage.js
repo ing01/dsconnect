@@ -5,6 +5,7 @@ export const LOCAL_STORAGE_KEYS = {
   DRAFT_MESSAGES: 'draftMessages',
   TEXT_DRAFTS: 'textDrafts',
   COLOR_SCHEME: 'color_scheme',
+  COLOR_PALETTE: 'color_palette',
   DISMISSED_LABEL_SUGGESTIONS: 'labelSuggestionsDismissed',
   MESSAGE_REPLY_TO: 'messageReplyTo',
   RECENT_SEARCHES: 'recentSearches',

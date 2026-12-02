@@ -4,6 +4,9 @@ import {
   preferredColorScheme,
   setColorTheme,
   setUserColorScheme,
+  setUserPalette,
+  preferredPalette,
+  storePalette,
   storeColorScheme,
 } from 'dashboard/helper/themeHelper.js';
 import { LocalStorage } from 'shared/helpers/localStorage';
@@ -12,7 +15,10 @@ vi.mock('shared/helpers/localStorage');
 
 // O estado de modulo (a escolha do usuario) atravessa exemplos; cada um comeca
 // sem ela, como um carregamento novo da pagina.
-beforeEach(() => setUserColorScheme(null));
+beforeEach(() => {
+  setUserColorScheme(null);
+  setUserPalette(null);
+});
 
 describe('setColorTheme', () => {
   it('should set body class to dark if selectedColorScheme is dark', () => {
@@ -174,5 +180,68 @@ describe('applyColorScheme', () => {
     expect(isOSOnDarkMode()).toBe(true);
 
     vi.unstubAllGlobals();
+  });
+});
+
+describe('paleta de cores (Lunar Pink)', () => {
+  const temClasse = () => [
+    document.body.classList.contains('theme-lunar-pink'),
+    document.documentElement.classList.contains('theme-lunar-pink'),
+  ];
+
+  beforeEach(() => {
+    LocalStorage.get.mockReturnValue(undefined);
+    document.body.classList.remove('theme-lunar-pink');
+    document.documentElement.classList.remove('theme-lunar-pink');
+  });
+
+  it('sem escolha, fica no visual de sempre (nenhuma classe)', () => {
+    setColorTheme(true);
+
+    expect(preferredPalette()).toBe('default');
+    expect(temClasse()).toEqual([false, false]);
+  });
+
+  it('a escolha do usuario poe a classe no body e na raiz, junto do dark', () => {
+    setUserPalette('lunar-pink');
+    LocalStorage.get.mockReturnValue('dark');
+    setColorTheme(true);
+
+    expect(temClasse()).toEqual([true, true]);
+    expect(document.body.classList.contains('dark')).toBe(true);
+  });
+
+  it('usa o que o navegador guardou quando ainda nao ha usuario (login)', () => {
+    LocalStorage.get.mockImplementation(key =>
+      key === 'color_palette' ? 'lunar-pink' : undefined
+    );
+    setColorTheme(false);
+
+    expect(temClasse()).toEqual([true, true]);
+  });
+
+  it('voltar para o padrao tira a classe', () => {
+    setUserPalette('lunar-pink');
+    setColorTheme(false);
+    setUserPalette('default');
+    setColorTheme(false);
+
+    expect(temClasse()).toEqual([false, false]);
+  });
+
+  it('ignora uma paleta que nao existe', () => {
+    setUserPalette('inexistente');
+    LocalStorage.get.mockReturnValue('inexistente');
+
+    expect(preferredPalette()).toBe('default');
+  });
+
+  it('guarda a escolha neste navegador', () => {
+    storePalette('lunar-pink');
+
+    expect(LocalStorage.set).toHaveBeenCalledWith(
+      'color_palette',
+      'lunar-pink'
+    );
   });
 });

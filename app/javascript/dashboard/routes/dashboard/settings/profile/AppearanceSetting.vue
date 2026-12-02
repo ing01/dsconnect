@@ -17,8 +17,11 @@ import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import {
   applyColorScheme,
+  preferredPalette,
   setUserColorScheme,
+  setUserPalette,
   storeColorScheme,
+  storePalette,
 } from 'dashboard/helper/themeHelper';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 
@@ -30,6 +33,29 @@ const OPCOES = [
   { key: 'dark', icon: 'i-lucide-moon' },
   { key: 'auto', icon: 'i-lucide-monitor' },
 ];
+
+// Paletas de cor (alem do claro/escuro). `swatch` e' so' a bolinha de previa.
+const PALETAS = [
+  { key: 'default', swatch: '#2781F6' },
+  { key: 'lunar-pink', swatch: '#EC5AA8' },
+];
+const paletaEscolhida = computed(
+  () => uiSettings.value?.color_palette || preferredPalette()
+);
+
+const escolherPaleta = async chave => {
+  if (chave === paletaEscolhida.value) return;
+
+  setUserPalette(chave);
+  storePalette(chave);
+  applyColorScheme();
+
+  try {
+    await updateUISettings({ color_palette: chave });
+  } catch {
+    useAlert(t('PROFILE_SETTINGS.FORM.API.UPDATE_ERROR'));
+  }
+};
 
 // Sem escolha gravada o sistema segue o aparelho, e e isso que a tela mostra.
 const escolhida = computed(() => uiSettings.value?.color_scheme || 'auto');
@@ -52,22 +78,58 @@ const escolher = async chave => {
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2 min-w-0">
-    <button
-      v-for="opcao in OPCOES"
-      :key="opcao.key"
-      type="button"
-      class="flex items-center gap-2 px-3 py-2 text-sm border border-solid rounded-lg min-w-0"
-      :class="
-        escolhida === opcao.key
-          ? 'border-n-brand text-n-slate-12 bg-n-alpha-2 font-medium'
-          : 'border-n-weak text-n-slate-11 hover:bg-n-alpha-1'
-      "
-      :aria-pressed="escolhida === opcao.key"
-      @click="escolher(opcao.key)"
-    >
-      <Icon :icon="opcao.icon" class="flex-shrink-0 size-4" />
-      {{ t(`PROFILE_SETTINGS.FORM.APPEARANCE.${opcao.key.toUpperCase()}`) }}
-    </button>
+  <div class="flex flex-col gap-4 min-w-0">
+    <div class="flex flex-wrap gap-2 min-w-0">
+      <button
+        v-for="opcao in OPCOES"
+        :key="opcao.key"
+        type="button"
+        class="flex items-center gap-2 px-3 py-2 text-sm border border-solid rounded-lg min-w-0"
+        :class="
+          escolhida === opcao.key
+            ? 'border-n-brand text-n-slate-12 bg-n-alpha-2 font-medium'
+            : 'border-n-weak text-n-slate-11 hover:bg-n-alpha-1'
+        "
+        :aria-pressed="escolhida === opcao.key"
+        @click="escolher(opcao.key)"
+      >
+        <Icon :icon="opcao.icon" class="flex-shrink-0 size-4" />
+        {{ t(`PROFILE_SETTINGS.FORM.APPEARANCE.${opcao.key.toUpperCase()}`) }}
+      </button>
+    </div>
+
+    <!-- Paleta de cor: cada uma tem versao clara e escura. -->
+    <div class="flex flex-col gap-2 min-w-0">
+      <span class="text-sm font-medium text-n-slate-12">
+        {{ t('PROFILE_SETTINGS.FORM.APPEARANCE.PALETTE_TITLE') }}
+      </span>
+      <div class="flex flex-wrap gap-2 min-w-0">
+        <button
+          v-for="paleta in PALETAS"
+          :key="paleta.key"
+          type="button"
+          class="flex items-center gap-2 px-3 py-2 text-sm border border-solid rounded-lg min-w-0"
+          :class="
+            paletaEscolhida === paleta.key
+              ? 'border-n-brand text-n-slate-12 bg-n-alpha-2 font-medium'
+              : 'border-n-weak text-n-slate-11 hover:bg-n-alpha-1'
+          "
+          :aria-pressed="paletaEscolhida === paleta.key"
+          @click="escolherPaleta(paleta.key)"
+        >
+          <span
+            class="flex-shrink-0 rounded-full size-4"
+            :style="{ backgroundColor: paleta.swatch }"
+          />
+          {{
+            t(
+              `PROFILE_SETTINGS.FORM.APPEARANCE.PALETTE_${paleta.key
+                .replace('-', '_')
+                .toUpperCase()}`
+            )
+          }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>

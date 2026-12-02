@@ -2,6 +2,8 @@
 @layer base {
   // NEXT COLORS START
   :root {
+    --brand: 39 129 246;
+
     // slate (neutralized to match the Duesoft brand's true-neutral dark
     // tones, #221F20 / #3F3B3D - previously a cool blue-grey)
     --slate-1: 252 252 252;
@@ -155,6 +157,8 @@
   }
 
   .dark {
+    --brand: 39 129 246;
+
     // slate (same neutralization as :root, dark-mode ramp)
     --slate-1: 17 17 17;
     --slate-2: 25 25 25;

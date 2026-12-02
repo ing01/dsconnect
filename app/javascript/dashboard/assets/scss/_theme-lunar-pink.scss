@@ -1,0 +1,189 @@
+// scss-lint:disable PropertySortOrder
+// Paleta "Lunar Pink": cinzas arroxeados (noite) e destaque rosa. E' so' uma
+// troca de variaveis - todo o sistema le as cores por elas (`n-slate-*`,
+// `n-blue-*`, `n-brand`...), entao nenhuma tela muda de codigo.
+//
+// Escolhida em Perfil > Aparencia; a classe `theme-lunar-pink` e' posta no
+// `body` e na raiz junto de `dark` (ver helper/themeHelper.js). As cores de
+// significado (vermelho = erro, ambar = aviso, verde-agua = sucesso) ficam como
+// estao de proposito.
+//
+// O "destaque" do sistema e' a escala `blue` (links, botoes, selecao), por isso
+// ela vira rosa aqui; `iris` e `violet` viram lavanda.
+@layer base {
+  // ---------- Escuro (a paleta principal) ----------
+  .theme-lunar-pink.dark {
+    --slate-1: 20 16 28;
+    --slate-2: 26 21 36;
+    --slate-3: 35 28 49;
+    --slate-4: 43 35 60;
+    --slate-5: 52 43 72;
+    --slate-6: 63 52 86;
+    --slate-7: 80 67 107;
+    --slate-8: 106 90 140;
+    --slate-9: 125 108 160;
+    --slate-10: 139 122 173;
+    --slate-11: 190 176 218;
+    --slate-12: 240 232 250;
+    --gray-1: 20 16 28;
+    --gray-2: 26 21 36;
+    --gray-3: 35 28 49;
+    --gray-4: 43 35 60;
+    --gray-5: 52 43 72;
+    --gray-6: 63 52 86;
+    --gray-7: 80 67 107;
+    --gray-8: 106 90 140;
+    --gray-9: 125 108 160;
+    --gray-10: 139 122 173;
+    --gray-11: 190 176 218;
+    --gray-12: 240 232 250;
+
+    --blue-1: 29 15 26;
+    --blue-2: 38 18 32;
+    --blue-3: 66 22 52;
+    --blue-4: 87 25 66;
+    --blue-5: 105 32 80;
+    --blue-6: 126 43 96;
+    --blue-7: 152 58 116;
+    --blue-8: 190 77 144;
+    --blue-9: 236 90 168;
+    --blue-10: 244 112 182;
+    --blue-11: 255 160 208;
+    --blue-12: 255 214 235;
+
+    --iris-1: 24 17 36;
+    --iris-2: 30 21 46;
+    --iris-3: 45 31 75;
+    --iris-4: 56 38 96;
+    --iris-5: 68 47 116;
+    --iris-6: 82 58 138;
+    --iris-7: 100 73 160;
+    --iris-8: 129 94 190;
+    --iris-9: 160 112 230;
+    --iris-10: 174 131 236;
+    --iris-11: 200 170 250;
+    --iris-12: 237 222 255;
+    --violet-1: 24 17 36;
+    --violet-2: 30 21 46;
+    --violet-3: 45 31 75;
+    --violet-4: 56 38 96;
+    --violet-5: 68 47 116;
+    --violet-6: 82 58 138;
+    --violet-7: 100 73 160;
+    --violet-8: 129 94 190;
+    --violet-9: 160 112 230;
+    --violet-10: 174 131 236;
+    --violet-11: 200 170 250;
+    --violet-12: 237 222 255;
+
+    --brand: 236 90 168;
+    --background-color: 31 24 43;
+    --surface-1: 23 18 33;
+    --surface-2: 26 20 37;
+    --surface-active: 63 52 86;
+    --text-blue: 255 224 240;
+    --text-purple: 237 222 255;
+    --border-strong: 58 47 79;
+    --border-weak: 40 32 56;
+    --border-blue-strong: 255 214 235;
+    --solid-1: 26 20 37;
+    --solid-2: 33 26 46;
+    --solid-3: 48 39 66;
+    --solid-active: 63 52 86;
+    --solid-blue: 87 25 66;
+    --solid-blue-2: 34 27 46;
+    --solid-iris: 56 38 96;
+    --solid-purple: 68 47 116;
+    --card-color: 33 26 46;
+    --button-color: 48 39 66;
+    --label-background: 40 32 56;
+    --alpha-1: 40, 32, 56, 0.8;
+    --alpha-2: 160, 140, 200, 0.12;
+    --alpha-3: 36, 28, 50, 0.95;
+    --border-blue: 236, 90, 168, 0.5;
+    --call-widget: 50, 40, 70, 1;
+  }
+
+  // ---------- Claro (a mesma ideia, em rosa-claro) ----------
+  .theme-lunar-pink:not(.dark) {
+    --slate-1: 254 251 253;
+    --slate-2: 252 246 250;
+    --slate-3: 247 238 245;
+    --slate-4: 241 229 239;
+    --slate-5: 234 220 233;
+    --slate-6: 226 210 225;
+    --slate-7: 212 193 212;
+    --slate-8: 190 168 193;
+    --slate-9: 150 126 156;
+    --slate-10: 135 112 142;
+    --slate-11: 98 76 108;
+    --slate-12: 44 28 54;
+    --gray-1: 254 251 253;
+    --gray-2: 252 246 250;
+    --gray-3: 247 238 245;
+    --gray-4: 241 229 239;
+    --gray-5: 234 220 233;
+    --gray-6: 226 210 225;
+    --gray-7: 212 193 212;
+    --gray-8: 190 168 193;
+    --gray-9: 150 126 156;
+    --gray-10: 135 112 142;
+    --gray-11: 98 76 108;
+    --gray-12: 44 28 54;
+
+    --blue-1: 255 252 254;
+    --blue-2: 255 247 251;
+    --blue-3: 253 235 245;
+    --blue-4: 252 222 238;
+    --blue-5: 250 208 230;
+    --blue-6: 246 190 219;
+    --blue-7: 240 168 205;
+    --blue-8: 231 138 188;
+    --blue-9: 219 62 142;
+    --blue-10: 207 50 130;
+    --blue-11: 190 35 112;
+    --blue-12: 98 22 62;
+
+    --iris-1: 253 252 255;
+    --iris-2: 250 248 255;
+    --iris-3: 243 238 253;
+    --iris-4: 236 228 251;
+    --iris-5: 227 215 248;
+    --iris-6: 215 199 243;
+    --iris-7: 198 177 236;
+    --iris-8: 176 148 226;
+    --iris-9: 134 90 210;
+    --iris-10: 122 76 198;
+    --iris-11: 112 63 186;
+    --iris-12: 56 33 98;
+    --violet-1: 253 252 255;
+    --violet-2: 250 248 255;
+    --violet-3: 243 238 253;
+    --violet-4: 236 228 251;
+    --violet-5: 227 215 248;
+    --violet-6: 215 199 243;
+    --violet-7: 198 177 236;
+    --violet-8: 176 148 226;
+    --violet-9: 134 90 210;
+    --violet-10: 122 76 198;
+    --violet-11: 112 63 186;
+    --violet-12: 56 33 98;
+
+    --brand: 219 62 142;
+    --background-color: 250 243 248;
+    --surface-1: 255 252 254;
+    --surface-2: 255 255 255;
+    --text-blue: 62 8 36;
+    --text-purple: 36 14 70;
+    --border-container: 240 228 238;
+    --border-strong: 234 220 233;
+    --border-weak: 242 232 240;
+    --border-blue-strong: 98 22 62;
+    --solid-blue: 252 222 238;
+    --solid-blue-2: 255 250 253;
+    --solid-iris: 236 228 251;
+    --solid-purple: 236 228 251;
+    --label-background: 250 243 248;
+    --border-blue: 219, 62, 142, 0.5;
+  }
+}
