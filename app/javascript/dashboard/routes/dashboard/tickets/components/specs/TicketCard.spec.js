@@ -391,7 +391,7 @@ describe('TicketCard: modulos a compilar e DLL', () => {
     expect(wrapper.find('[title="DS Fiscal"]').exists()).toBe(false);
   });
 
-  it('no card compacto os modulos e a DLL ficam escondidos, como o sprint', () => {
+  it('no card compacto mostra modulos e DLL, mesmo sem sprint, e esconde o sprint', () => {
     const wrapper = mountCard({
       ticket: ticket({
         sprint_name: 'Sprint 7',
@@ -401,7 +401,17 @@ describe('TicketCard: modulos a compilar e DLL', () => {
       compact: true,
     });
 
-    expect(wrapper.text()).not.toContain('DS Comercial');
-    expect(wrapper.text()).not.toContain('WITH_DLL');
+    expect(wrapper.text()).toContain('DS Comercial');
+    expect(wrapper.text()).toContain('WITH_DLL');
+    expect(wrapper.text()).not.toContain('Sprint 7');
+  });
+
+  it('no compacto, so DLL marcada (sem modulos nem sprint) tambem aparece', () => {
+    const wrapper = mountCard({
+      ticket: ticket({ compile_dll: true }),
+      compact: true,
+    });
+
+    expect(wrapper.text()).toContain('WITH_DLL');
   });
 });

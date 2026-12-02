@@ -141,15 +141,17 @@ export default {
         : [];
     },
     // Linha do desenvolvimento: sprint + modulos a compilar + "Com DLL". Some
-    // inteira em ticket sem nenhum dos tres (toda Mesa fora do modulo).
+    // inteira em ticket sem nenhum dos tres (toda Mesa fora do modulo). Modulos
+    // e DLL aparecem tambem no card compacto (o quadro vira compacto sozinho em
+    // janela menor) e nao dependem do sprint; so' o sprint some no compacto.
+    showSprint() {
+      return !!this.ticket.sprint_name && !this.compact;
+    },
     showDevLine() {
       return (
-        !this.compact &&
-        !!(
-          this.ticket.sprint_name ||
-          this.compileModules.length ||
-          this.ticket.compile_dll
-        )
+        this.showSprint ||
+        this.compileModules.length > 0 ||
+        !!this.ticket.compile_dll
       );
     },
     developmentTypeIcon() {
@@ -382,9 +384,10 @@ export default {
          a compilar ou DLL) - Mesas fora dele nunca tem nenhum dos tres. -->
     <div
       v-if="showDevLine"
-      class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-n-slate-10 min-w-0"
+      class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-n-slate-10 min-w-0"
+      :class="compact ? 'text-[10px]' : 'text-xs'"
     >
-      <p v-if="ticket.sprint_name" class="truncate" :title="ticket.sprint_name">
+      <p v-if="showSprint" class="truncate" :title="ticket.sprint_name">
         <Icon
           icon="i-lucide-rocket"
           class="inline-block size-3 ltr:mr-0.5 rtl:ml-0.5 align-text-top"
