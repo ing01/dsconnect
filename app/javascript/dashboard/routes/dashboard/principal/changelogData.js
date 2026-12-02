@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-cloud-attachment-upload-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'fix',
+    title: 'Anexos no WhatsApp oficial',
+    description:
+      'Corrigido o envio de arquivos pelas linhas de WhatsApp oficial (Meta). Alguns anexos falhavam com o erro "The parameter file is required". Se um arquivo ainda falhar, o motivo passa a ficar registrado para a equipe técnica.',
+  },
+  {
     id: 'dev-module-version-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',

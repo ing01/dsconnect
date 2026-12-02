@@ -48,21 +48,58 @@ module Whatsapp::Providers::WhatsappCloudAttachmentSender
   # upload tambem nao depende de o servidor estar acessivel de fora nem do
   # link expirar.
   def upload_media(attachment, message)
-    response = attachment.file.blob.open do |file|
-      HTTParty.post(
-        "#{phone_id_path('v24.0')}/media",
-        headers: { 'Authorization' => "Bearer #{whatsapp_channel.provider_config['api_key']}" },
-        multipart: true,
-        body: { messaging_product: 'whatsapp', type: attachment.file.content_type, file: file },
-        timeout: 120
-      )
-    end
+    blob = attachment.file.blob
+    content_type = media_content_type(blob, attachment)
+    body, boundary = media_multipart_body(blob.download, blob.filename.to_s, content_type)
+    response = HTTParty.post(
+      "#{phone_id_path('v24.0')}/media",
+      headers: {
+        'Authorization' => "Bearer #{whatsapp_channel.provider_config['api_key']}",
+        'Content-Type' => "multipart/form-data; boundary=#{boundary}"
+      },
+      body: body,
+      timeout: 120
+    )
 
     media_id = response.parsed_response['id'] if response.success? && response.parsed_response.is_a?(Hash)
     return media_id if media_id.present?
 
+    log_media_upload_failure(response, blob, content_type)
     handle_error(response, message)
     nil
+  end
+
+  # O tipo do arquivo vai na parte `file` do envio, e e' por ele que a Meta reconhece o arquivo. Um
+  # anexo sem tipo util (ou so' "octet-stream") cai no tipo da extensao do nome.
+  def media_content_type(blob, attachment)
+    declared = attachment.file.content_type.to_s
+    return declared unless declared.blank? || declared == 'application/octet-stream'
+
+    Marcel::MimeType.for(name: blob.filename.to_s).presence || 'application/octet-stream'
+  end
+
+  # O corpo `multipart/form-data` montado aqui, e nao pelo HTTParty: ele escolhe o nome e o tipo da
+  # parte do arquivo pela extensao do ARQUIVO TEMPORARIO, e um anexo sem extensao seguia como
+  # "application/octet-stream" e sem nome - e a Meta respondia "(#100) The parameter file is
+  # required". Aqui o nome e o tipo sao os do proprio anexo.
+  def media_multipart_body(data, filename, content_type)
+    boundary = "----DSConnect#{SecureRandom.hex(16)}"
+    safe_name = ActiveSupport::Inflector.transliterate(filename.to_s).gsub(/["\\\r\n]/, '_').presence || 'arquivo'
+    body = +''.b
+    { messaging_product: 'whatsapp', type: content_type }.each do |name, value|
+      body << "--#{boundary}\r\nContent-Disposition: form-data; name=\"#{name}\"\r\n\r\n#{value}\r\n".b
+    end
+    body << "--#{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"#{safe_name}\"\r\n".b
+    body << "Content-Type: #{content_type}\r\n\r\n".b
+    body << data.b << "\r\n--#{boundary}--\r\n".b
+    [body, boundary]
+  end
+
+  def log_media_upload_failure(response, blob, content_type)
+    Rails.logger.warn(
+      "[WHATSAPP_CLOUD] upload de midia recusado: http=#{response.code} meta=#{error_message(response)} " \
+      "arquivo=#{blob.filename} tipo=#{content_type} bytes=#{blob.byte_size} channel=#{whatsapp_channel.id}"
+    )
   end
 
   def voice_message?(type, attachment)
