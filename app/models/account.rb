@@ -108,6 +108,17 @@ class Account < ApplicationRecord
 
   # phone_number vem sempre em E.164 (+DDI...); nil/blank nunca "bate" com o
   # numero de teste, mesmo se o campo de teste tambem estiver vazio.
+  # Quantas conversas ABERTAS o agente tem na conta toda, de qualquer caixa. E' a conta
+  # do "Limite de conversas abertas por agente" (WhatsApp e Portal): o limite e' do agente,
+  # e nao de cada caixa - antes, com limite 2, o mesmo agente recebia 2 de uma caixa e mais
+  # 2 de outra. Pausada/adiada/resolvida nao conta. `except_id` deixa de fora a conversa
+  # que esta sendo decidida.
+  def open_chats_count_for(agent_id, except_id: nil)
+    scope = conversations.open.where(assignee_id: agent_id)
+    scope = scope.where.not(id: except_id) if except_id
+    scope.count
+  end
+
   def whatsapp_automation_allowed_for?(phone_number)
     test_number = whatsapp_automation_test_mode_number
     return true if test_number.blank?

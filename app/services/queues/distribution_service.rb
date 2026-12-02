@@ -38,7 +38,7 @@ class Queues::DistributionService
       elsif !online_ids.include?(agent.id)
         { agent: agent, reason: :offline }
       elsif !within_open_chats_limit?(agent)
-        { agent: agent, reason: :max_open_chats_reached, open_count: inbox_open_chats_count(agent) }
+        { agent: agent, reason: :max_open_chats_reached, open_count: open_chats_count(agent) }
       else
         { agent: agent, reason: :online, open_count: open_conversation_count(agent) }
       end
@@ -96,7 +96,7 @@ class Queues::DistributionService
     limit = distribution_max_open_chats
     return true unless limit.positive?
 
-    inbox_open_chats_count(agent) < limit
+    open_chats_count(agent) < limit
   end
 
   def distribution_max_open_chats
@@ -111,11 +111,11 @@ class Queues::DistributionService
     end
   end
 
-  # Conta na INBOX inteira (todas as filas/conversas daquela caixa), nao so'
-  # nesta fila - mesmo escopo do rodizio comum (`inbox.conversations.open`),
-  # senao um agente em varias filas da mesma caixa furava o limite.
-  def inbox_open_chats_count(agent)
-    @conversation.inbox.conversations.open.where(assignee_id: agent.id).count
+  # Conta na CONTA inteira (todas as caixas e filas), nao so' nesta fila nem nesta caixa -
+  # mesmo escopo do rodizio comum (`Account#open_chats_count_for`), senao um agente em varias
+  # caixas furava o limite.
+  def open_chats_count(agent)
+    @conversation.account.open_chats_count_for(agent.id)
   end
 
   # Mesmo criterio estrito das demais atribuicoes automaticas: so' 'online'

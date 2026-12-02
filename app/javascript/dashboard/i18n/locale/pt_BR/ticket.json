@@ -1050,7 +1050,7 @@
           "DESCRIPTION": "Controla se conversas novas de WhatsApp são atribuídas sozinhas a um agente disponível. Desligado, elas continuam chegando normalmente, só sem atribuição automática - qualquer um pode assumir na mão.",
           "MAX_OPEN_CHATS": {
             "LABEL": "Limite de conversas abertas por agente",
-            "HELP": "Um agente que já tiver essa quantidade de conversas de WhatsApp em aberto para de receber novas automaticamente, até resolver alguma. Em branco, sem limite.",
+            "HELP": "Um agente que já tiver essa quantidade de conversas em aberto, somando todas as caixas de entrada, para de receber novas automaticamente, até resolver alguma. Em branco, sem limite.",
             "PLACEHOLDER": "Sem limite"
           },
           "EXCLUDED_AGENTS": {
@@ -1064,7 +1064,7 @@
           "DESCRIPTION": "Controla se as conversas do chat do Portal do Cliente são distribuídas sozinhas, silenciosamente, a um agente online (sem IA nem triagem no meio). Desligado, elas continuam chegando normalmente, só sem atribuição automática - qualquer um pode assumir na mão.",
           "MAX_OPEN_CHATS": {
             "LABEL": "Limite de conversas abertas por agente",
-            "HELP": "Um agente que já tiver essa quantidade de conversas do Portal em aberto para de receber novas automaticamente, até resolver alguma. Em branco, sem limite.",
+            "HELP": "Um agente que já tiver essa quantidade de conversas em aberto, somando todas as caixas de entrada, para de receber novas automaticamente, até resolver alguma. Em branco, sem limite.",
             "PLACEHOLDER": "Sem limite"
           },
           "EXCLUDED_AGENTS": {

@@ -960,7 +960,7 @@
           "DESCRIPTION": "Controls whether new WhatsApp conversations get assigned to an available agent on their own. When off, they still arrive normally, just without automatic assignment - anyone can pick them up manually.",
           "MAX_OPEN_CHATS": {
             "LABEL": "Open chats limit per agent",
-            "HELP": "An agent who already has this many open WhatsApp conversations stops receiving new ones automatically until they resolve one. Leave blank for no limit.",
+            "HELP": "An agent who already has this many open conversations, counting all inboxes together, stops receiving new ones automatically until they resolve one. Leave blank for no limit.",
             "PLACEHOLDER": "No limit"
           },
           "EXCLUDED_AGENTS": {
@@ -974,7 +974,7 @@
           "DESCRIPTION": "Controls whether Client Portal chat conversations get silently assigned to an online agent on their own (no AI or triage in between). When off, they still arrive normally, just without automatic assignment - anyone can pick them up manually.",
           "MAX_OPEN_CHATS": {
             "LABEL": "Open chats limit per agent",
-            "HELP": "An agent who already has this many open Portal conversations stops receiving new ones automatically until they resolve one. Leave blank for no limit.",
+            "HELP": "An agent who already has this many open conversations, counting all inboxes together, stops receiving new ones automatically until they resolve one. Leave blank for no limit.",
             "PLACEHOLDER": "No limit"
           },
           "EXCLUDED_AGENTS": {

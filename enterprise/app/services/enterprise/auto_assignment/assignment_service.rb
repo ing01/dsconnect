@@ -61,9 +61,7 @@ module Enterprise::AutoAssignment::AssignmentService
     limit = account.whatsapp_auto_assignment_max_open_chats.to_i
     return agents unless limit.positive?
 
-    agents.select do |agent_member|
-      inbox.conversations.open.where(assignee_id: agent_member.user_id).count < limit
-    end
+    agents.select { |agent_member| account.open_chats_count_for(agent_member.user_id) < limit }
   end
 
   # Mesma ideia da configuracao de WhatsApp acima, pro chat do Portal do
@@ -83,9 +81,7 @@ module Enterprise::AutoAssignment::AssignmentService
     limit = account.client_portal_auto_assignment_max_open_chats.to_i
     return agents unless limit.positive?
 
-    agents.select do |agent_member|
-      inbox.conversations.open.where(assignee_id: agent_member.user_id).count < limit
-    end
+    agents.select { |agent_member| account.open_chats_count_for(agent_member.user_id) < limit }
   end
 
   def capacity_filtering_enabled?

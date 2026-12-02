@@ -44,7 +44,7 @@ module AutoAssignmentHandler
     limit = distribution_max_open_chats
     return agent_ids unless limit.positive?
 
-    agent_ids.select { |agent_id| inbox.conversations.open.where(assignee_id: agent_id).count < limit }
+    agent_ids.select { |agent_id| account.open_chats_count_for(agent_id) < limit }
   end
 
   def distribution_excluded_agent_ids

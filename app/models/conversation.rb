@@ -328,7 +328,7 @@ class Conversation < ApplicationRecord
     limit = distribution_max_open_chats
     return false unless limit.positive?
 
-    inbox.conversations.open.where(assignee_id: user_id).where.not(id: id).count >= limit
+    account.open_chats_count_for(user_id, except_id: id) >= limit
   end
 
   private

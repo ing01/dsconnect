@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'open-chats-limit-all-inboxes-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'fix',
+    title: 'Limite de conversas abertas vale para todas as caixas',
+    description:
+      'O limite de conversas abertas por agente (Configurações, Tickets, Distribuição) agora soma as conversas de todas as caixas de entrada. Com limite 2, o agente não recebe mais 2 de uma caixa e mais 2 de outra: no total são no máximo 2 abertas. Conversas pausadas ou adiadas não contam.',
+  },
+  {
     id: 'kanban-agent-filter-saved-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',
