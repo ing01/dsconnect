@@ -29,13 +29,18 @@ const agents = [
 ];
 
 // `me` e o id de quem esta logado (o store entra como mock, so no que o card le).
-const mountCard = ({ me = null, ...props } = {}) =>
+const mountCard = ({ me = null, catalogs = [], ...props } = {}) =>
   mount(TicketPropertiesCard, {
     props: { ticket: ticket(), columns, categories, agents, ...props },
     global: {
       mocks: {
         $t: key => key,
-        $store: { getters: { getCurrentUserID: me } },
+        $store: {
+          getters: {
+            getCurrentUserID: me,
+            'serviceCatalogs/getActiveCatalogs': catalogs,
+          },
+        },
       },
       stubs: {
         Avatar: true,
@@ -395,5 +400,72 @@ describe('TicketPropertiesCard, Horas estimadas', () => {
       hours(mountCard({ canUpdate: false })).attributes('disabled')
     ).toBeDefined();
     expect(hours(mountCard({ isDevMesa: true })).exists()).toBe(false);
+  });
+});
+
+describe('Modulos para compilar (Desenvolvimento)', () => {
+  const LABEL = 'TICKET.DEVELOPMENT_FIELDS.COMPILE.LABEL';
+  const catalogs = [{ name: 'DS Comercial' }, { name: 'DS Estoque' }];
+
+  it('so aparece em Mesa com o Modulo de Desenvolvimento', () => {
+    expect(selectBy(mountCard({ catalogs }), LABEL)).toBeUndefined();
+    expect(
+      selectBy(mountCard({ catalogs, isDevMesa: true }), LABEL)
+    ).toBeDefined();
+  });
+
+  it('lista os modulos do Catalogo e mantem os ja gravados que sairam dele', () => {
+    const wrapper = mountCard({
+      catalogs,
+      isDevMesa: true,
+      ticket: ticket({ compile_modules: ['DS Antigo'] }),
+    });
+
+    const values = selectBy(wrapper, LABEL)
+      .findAll('[data-value]')
+      .map(option => option.attributes('data-value'));
+
+    expect(values).toEqual(['DS Comercial', 'DS Estoque', 'DS Antigo']);
+  });
+
+  it('manda os modulos escolhidos para o ticket', async () => {
+    const wrapper = mountCard({ catalogs, isDevMesa: true });
+    const field = wrapper
+      .findAllComponents('.ticket-select')
+      .find(item => item.attributes('data-label') === LABEL);
+
+    field.vm.$emit('update:modelValue', ['DS Comercial', 'DS Estoque']);
+
+    expect(wrapper.emitted('updateProperty')[0]).toEqual([
+      { compile_modules: ['DS Comercial', 'DS Estoque'] },
+    ]);
+  });
+
+  it('a caixinha Compilar DLL marca e desmarca no ticket', async () => {
+    const wrapper = mountCard({ catalogs, isDevMesa: true });
+    const checkbox = wrapper
+      .findAll('input[type="checkbox"]')
+      .find(box =>
+        box.element.parentElement.textContent.includes('COMPILE.DLL')
+      );
+
+    await checkbox.setValue(true);
+    await checkbox.setValue(false);
+
+    expect(wrapper.emitted('updateProperty')).toEqual([
+      [{ compile_dll: true }],
+      [{ compile_dll: false }],
+    ]);
+  });
+
+  it('sem permissao, a caixinha fica travada', () => {
+    const wrapper = mountCard({ isDevMesa: true, canUpdate: false });
+    const checkbox = wrapper
+      .findAll('input[type="checkbox"]')
+      .find(box =>
+        box.element.parentElement.textContent.includes('COMPILE.DLL')
+      );
+
+    expect(checkbox.attributes('disabled')).toBeDefined();
   });
 });

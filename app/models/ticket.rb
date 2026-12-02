@@ -64,6 +64,15 @@ class Ticket < ApplicationRecord
   LONG_TEXT_CUSTOM_ATTRIBUTES = %w[observacoes_dev observacoes_teste documentacao instrucoes analise].freeze
 
   validates :custom_attributes, jsonb_attributes_length: { long_text_keys: LONG_TEXT_CUSTOM_ATTRIBUTES }
+
+  # Modulos alterados no desenvolvimento, pra quem vai compilar saber o que
+  # compilar (pedido da Ingrid, 2026-12-02). `compile_dll` marca que a
+  # compilacao e' a da DLL, que e' diferente. So' faz sentido em Mesa com o
+  # Modulo de Desenvolvimento, mas nao ha trava aqui (igual a `sprint_id`).
+  COMPILE_MODULES_MAX = 30
+  COMPILE_MODULE_NAME_MAX = 120
+  before_validation :normalize_compile_modules
+  validate :compile_modules_within_limits
   validate :ticket_column_belongs_to_account
   validate :team_matches_ticket_column
 
@@ -400,6 +409,18 @@ class Ticket < ApplicationRecord
   def reindex_column!(column)
     column.tickets.order(:position, :id).each_with_index do |ticket, index|
       ticket.update_column(:position, index) if ticket.position != index # rubocop:disable Rails/SkipsModelValidations
+    end
+  end
+
+  def normalize_compile_modules
+    self.compile_modules = Array(compile_modules).map { |name| name.to_s.strip }.compact_blank.uniq
+  end
+
+  def compile_modules_within_limits
+    if compile_modules.size > COMPILE_MODULES_MAX
+      errors.add(:compile_modules, :too_long, count: COMPILE_MODULES_MAX)
+    elsif compile_modules.any? { |name| name.length > COMPILE_MODULE_NAME_MAX }
+      errors.add(:compile_modules, :too_long, count: COMPILE_MODULE_NAME_MAX)
     end
   end
 

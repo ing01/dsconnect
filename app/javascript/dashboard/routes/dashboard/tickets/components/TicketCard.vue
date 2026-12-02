@@ -135,6 +135,23 @@ export default {
     // So aparece quando o ticket tem o tipo preenchido - nenhuma Mesa fora do
     // Modulo de Desenvolvimento envia esse campo, entao o card dela nunca
     // ganha esse icone.
+    compileModules() {
+      return Array.isArray(this.ticket.compile_modules)
+        ? this.ticket.compile_modules
+        : [];
+    },
+    // Linha do desenvolvimento: sprint + modulos a compilar + "Com DLL". Some
+    // inteira em ticket sem nenhum dos tres (toda Mesa fora do modulo).
+    showDevLine() {
+      return (
+        !this.compact &&
+        !!(
+          this.ticket.sprint_name ||
+          this.compileModules.length ||
+          this.ticket.compile_dll
+        )
+      );
+    },
     developmentTypeIcon() {
       if (this.ticket.development_type === 'bug') return 'i-lucide-bug';
       if (this.ticket.development_type === 'task')
@@ -361,19 +378,37 @@ export default {
       {{ ticket.company_name }}
     </p>
 
-    <!-- So aparece em tickets com sprint - Backlog/Mesas fora do Modulo de
-         Desenvolvimento nunca tem sprint_name. -->
-    <p
-      v-if="ticket.sprint_name && !compact"
-      class="text-xs text-n-slate-10 truncate"
-      :title="ticket.sprint_name"
+    <!-- So aparece em ticket do Modulo de Desenvolvimento (com sprint, modulos
+         a compilar ou DLL) - Mesas fora dele nunca tem nenhum dos tres. -->
+    <div
+      v-if="showDevLine"
+      class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-n-slate-10 min-w-0"
     >
-      <Icon
-        icon="i-lucide-rocket"
-        class="inline-block size-3 ltr:mr-0.5 rtl:ml-0.5 align-text-top"
-      />
-      {{ ticket.sprint_name }}
-    </p>
+      <p v-if="ticket.sprint_name" class="truncate" :title="ticket.sprint_name">
+        <Icon
+          icon="i-lucide-rocket"
+          class="inline-block size-3 ltr:mr-0.5 rtl:ml-0.5 align-text-top"
+        />
+        {{ ticket.sprint_name }}
+      </p>
+      <p
+        v-if="compileModules.length"
+        class="truncate"
+        :title="compileModules.join(', ')"
+      >
+        <Icon
+          icon="i-lucide-package"
+          class="inline-block size-3 ltr:mr-0.5 rtl:ml-0.5 align-text-top"
+        />
+        {{ compileModules.join(', ') }}
+      </p>
+      <span
+        v-if="ticket.compile_dll"
+        class="px-1.5 rounded bg-n-amber-3 text-n-amber-11 font-medium"
+      >
+        {{ $t('TICKET.DEVELOPMENT_FIELDS.COMPILE.WITH_DLL') }}
+      </span>
+    </div>
 
     <div
       v-if="

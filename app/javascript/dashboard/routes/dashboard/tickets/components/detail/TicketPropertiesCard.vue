@@ -1,5 +1,5 @@
 <script setup>
-import { computed, getCurrentInstance } from 'vue';
+import { computed, getCurrentInstance, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { format, parseISO } from 'date-fns';
 import { formatMesaName } from 'dashboard/helper/mesaName';
@@ -193,6 +193,32 @@ const instance = getCurrentInstance();
 const currentUserId = computed(
   () => instance?.proxy?.$store?.getters?.getCurrentUserID ?? null
 );
+
+// Modulos a compilar: a mesma lista do Catalogo de Servicos que o "[Modulo]" do
+// titulo usa (so' os ativos). Um modulo ja gravado no ticket que saiu do
+// catalogo continua na lista, senao sumiria da tela sem ninguem desmarcar.
+const catalogNames = computed(() =>
+  (
+    instance?.proxy?.$store?.getters?.['serviceCatalogs/getActiveCatalogs'] ??
+    []
+  ).map(catalog => catalog.name)
+);
+const compileModuleOptions = computed(() =>
+  [
+    ...new Set([
+      ...catalogNames.value,
+      ...(props.ticket.compile_modules || []),
+    ]),
+  ].map(name => ({ value: name, label: name }))
+);
+onMounted(() => {
+  if (props.isDevMesa)
+    instance?.proxy?.$store?.dispatch?.('serviceCatalogs/fetch');
+});
+const onCompileModules = values =>
+  emit('updateProperty', { compile_modules: values || [] });
+const onCompileDll = checked =>
+  emit('updateProperty', { compile_dll: !!checked });
 
 // "Atribuir a mim" so aparece onde faz sentido: a pessoa pode editar o ticket, ainda
 // nao e a responsavel daquele nivel e esta habilitada nele (a mesma regra que o
@@ -535,6 +561,37 @@ const onCustomListAttribute = (key, text) =>
           :aria-label="t('TICKET.DEVELOPMENT_FIELDS.SPRINT.LABEL')"
           @update:model-value="onSprint"
         />
+      </TicketPropertyRow>
+
+      <!-- Modulos que o dev alterou, pra quem compila (Ingrid, 2026-12-02). A
+           caixinha vale pro ticket todo: a DLL tem compilacao propria. -->
+      <TicketPropertyRow :label="t('TICKET.DEVELOPMENT_FIELDS.COMPILE.LABEL')">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex-1 min-w-40">
+            <TicketSelect
+              :model-value="ticket.compile_modules || []"
+              :options="compileModuleOptions"
+              :disabled="!canUpdate"
+              multiple
+              show-search
+              :search-placeholder="
+                t('TICKET.DEVELOPMENT_FIELDS.COMPILE.SEARCH')
+              "
+              :placeholder="t('TICKET.DEVELOPMENT_FIELDS.COMPILE.PLACEHOLDER')"
+              :aria-label="t('TICKET.DEVELOPMENT_FIELDS.COMPILE.LABEL')"
+              @update:model-value="onCompileModules"
+            />
+          </div>
+          <label class="flex items-center gap-2 text-sm whitespace-nowrap">
+            <input
+              type="checkbox"
+              :checked="!!ticket.compile_dll"
+              :disabled="!canUpdate"
+              @change="onCompileDll($event.target.checked)"
+            />
+            {{ t('TICKET.DEVELOPMENT_FIELDS.COMPILE.DLL') }}
+          </label>
+        </div>
       </TicketPropertyRow>
 
       <TicketPropertyRow

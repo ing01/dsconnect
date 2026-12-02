@@ -1882,6 +1882,13 @@
         "LABEL": "Sprint",
         "BACKLOG": "Backlog (sem sprint)"
       },
+      "COMPILE": {
+        "LABEL": "Módulos para compilar",
+        "PLACEHOLDER": "Escolha os módulos alterados",
+        "SEARCH": "Buscar módulo",
+        "DLL": "Compilar DLL",
+        "WITH_DLL": "Com DLL"
+      },
       "FEATURE": {
         "LABEL": "Feature",
         "PLACEHOLDER": "Separe por vírgula, ex.: Login, Faturamento"

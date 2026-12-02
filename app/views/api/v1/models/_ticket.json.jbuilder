@@ -27,6 +27,8 @@ json.team_name resource.team.name
 json.sprint_id resource.sprint_id
 json.sprint_name resource.sprint&.name
 json.development_type resource.development_type
+json.compile_modules resource.compile_modules
+json.compile_dll resource.compile_dll
 json.custom_attributes resource.custom_attributes
 # Solicitante still comes from a linked Conversation's Contact - there is no
 # ticket->contact FK. Empresa, in contrast, is now a real association on the

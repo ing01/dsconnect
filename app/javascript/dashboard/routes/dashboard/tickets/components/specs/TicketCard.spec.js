@@ -350,3 +350,58 @@ describe('TicketCard compacto', () => {
     ).toBe(true);
   });
 });
+
+describe('TicketCard: modulos a compilar e DLL', () => {
+  it('mostra os modulos ao lado do sprint, e Com DLL quando marcado', () => {
+    const wrapper = mountCard({
+      ticket: ticket({
+        sprint_name: 'Sprint 7',
+        compile_modules: ['DS Comercial', 'DS Estoque'],
+        compile_dll: true,
+      }),
+    });
+
+    const text = wrapper.text();
+    expect(text).toContain('Sprint 7');
+    expect(text).toContain('DS Comercial, DS Estoque');
+    expect(text).toContain('TICKET.DEVELOPMENT_FIELDS.COMPILE.WITH_DLL');
+  });
+
+  it('sem DLL marcada, nao mostra o selo', () => {
+    const wrapper = mountCard({
+      ticket: ticket({ sprint_name: 'Sprint 7', compile_modules: ['DS PDV'] }),
+    });
+
+    expect(wrapper.text()).toContain('DS PDV');
+    expect(wrapper.text()).not.toContain('WITH_DLL');
+  });
+
+  it('mostra os modulos mesmo sem sprint (Backlog)', () => {
+    const wrapper = mountCard({
+      ticket: ticket({ compile_modules: ['DS Fiscal'] }),
+    });
+
+    expect(wrapper.text()).toContain('DS Fiscal');
+  });
+
+  it('ticket sem sprint, modulos nem DLL nao ganha a linha', () => {
+    const wrapper = mountCard({ ticket: ticket({ compile_modules: [] }) });
+
+    expect(wrapper.text()).not.toContain('WITH_DLL');
+    expect(wrapper.find('[title="DS Fiscal"]').exists()).toBe(false);
+  });
+
+  it('no card compacto os modulos e a DLL ficam escondidos, como o sprint', () => {
+    const wrapper = mountCard({
+      ticket: ticket({
+        sprint_name: 'Sprint 7',
+        compile_modules: ['DS Comercial'],
+        compile_dll: true,
+      }),
+      compact: true,
+    });
+
+    expect(wrapper.text()).not.toContain('DS Comercial');
+    expect(wrapper.text()).not.toContain('WITH_DLL');
+  });
+});

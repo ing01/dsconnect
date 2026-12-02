@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-compile-modules-2026-12-02',
+    date: '2 de dezembro de 2026',
+    isoDate: '2026-12-02',
+    platform: 'web',
+    type: 'feature',
+    title: 'Módulos para compilar no ticket de desenvolvimento',
+    description:
+      'Na Mesa de Desenvolvimento, o ticket ganhou o campo "Módulos para compilar", onde o dev marca os módulos que alterou, e a caixinha "Compilar DLL" ao lado, para os casos em que a compilação é a da DLL. No Kanban, o card mostra os módulos ao lado do sprint e o selo "Com DLL" quando marcado.',
+  },
+  {
     id: 'open-chats-limit-all-inboxes-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',
