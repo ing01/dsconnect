@@ -14,10 +14,14 @@ vi.mock('dashboard/composables/store', async () => {
   const { ref } = await import('vue');
   holder.accountId = ref(1);
   holder.chat = ref({ meta: { sender: { id: 3, company_id: 7 } } });
+  holder.contacts = ref(() => ({}));
   return {
     useStore: () => ({ dispatch, getters: {} }),
-    useMapGetter: name =>
-      name === 'getSelectedChat' ? holder.chat : holder.accountId,
+    useMapGetter: name => {
+      if (name === 'getSelectedChat') return holder.chat;
+      if (name === 'contacts/getContact') return holder.contacts;
+      return holder.accountId;
+    },
   };
 });
 
@@ -103,6 +107,7 @@ describe('TicketsList panel', () => {
     unlinkConversation.mockReset().mockResolvedValue({});
     getByConversation.mockResolvedValue({ data: { payload: TICKETS } });
     holder.chat.value = { meta: { sender: { id: 3, company_id: 7 } } };
+    holder.contacts.value = () => ({});
   });
 
   describe('the panel itself', () => {
@@ -255,6 +260,35 @@ describe('TicketsList panel', () => {
       const wrapper = await choose(await mountPanel(), 'linkAndResolve');
 
       expect(linkForm(wrapper).props('companyId')).toBe(7);
+    });
+
+    // Vinculado pela tela da Empresa: so' `company_ids` vem preenchido, e a
+    // conversa nao traz `company_id` (2026-12-02).
+    it('usa a Empresa da lista quando o contato nao tem a principal', async () => {
+      holder.chat.value = { meta: { sender: { id: 3 } } };
+      holder.contacts.value = () => ({
+        company_id: null,
+        company_ids: [9],
+        companies: [{ id: 9, name: 'Padaria Alfa' }],
+      });
+      const wrapper = await choose(await mountPanel(), 'linkKeepOpen');
+
+      expect(linkForm(wrapper).props('companyId')).toBe(9);
+    });
+
+    it('busca o contato completo quando a conversa nao traz a Empresa principal', async () => {
+      holder.chat.value = { meta: { sender: { id: 3 } } };
+      await mountPanel();
+
+      expect(dispatch).toHaveBeenCalledWith('contacts/show', { id: 3 });
+    });
+
+    it('nao busca o contato quando a conversa ja traz a Empresa', async () => {
+      await mountPanel();
+
+      expect(dispatch).not.toHaveBeenCalledWith('contacts/show', {
+        id: 3,
+      });
     });
 
     it('passes no Empresa when the contact has none', async () => {

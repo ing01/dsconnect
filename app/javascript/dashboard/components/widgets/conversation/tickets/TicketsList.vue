@@ -43,6 +43,7 @@ const router = useRouter();
 const store = useStore();
 const currentAccountId = useMapGetter('getCurrentAccountId');
 const currentChat = useMapGetter('getSelectedChat');
+const contactById = useMapGetter('contacts/getContact');
 
 const tickets = ref([]);
 const isLoading = ref(false);
@@ -65,10 +66,37 @@ const linkedTicketIds = computed(() => tickets.value.map(ticket => ticket.id));
 // Only tickets of the Empresa this conversation's contact belongs to may be
 // linked, so the Empresa comes from the contact, not from the agent.
 const contact = computed(() => currentChat.value?.meta?.sender || {});
-const companyId = computed(() => contact.value.company_id || null);
-const companyName = computed(
-  () => contact.value.company?.name || contact.value.company_name || ''
+
+// A conversa so traz a Empresa PRINCIPAL do contato (`company_id`). Quem foi
+// vinculado a uma Empresa pela tela dela tem so' a lista (`company_ids`), com a
+// principal vazia - e o modal dizia "nao esta vinculado a nenhuma empresa"
+// (relato da Ingrid, 2026-12-02). Por isso, sem a principal, vale a primeira da
+// lista, lida do contato completo.
+const fullContact = computed(() => contactById.value?.(contact.value.id) || {});
+const companyId = computed(
+  () =>
+    contact.value.company_id ||
+    fullContact.value.company_id ||
+    fullContact.value.company_ids?.[0] ||
+    fullContact.value.companies?.[0]?.id ||
+    null
 );
+const companyName = computed(() => {
+  const linked = fullContact.value.companies?.find(
+    company => company.id === companyId.value
+  );
+  return (
+    contact.value.company?.name ||
+    contact.value.company_name ||
+    linked?.name ||
+    ''
+  );
+});
+
+const loadFullContact = () => {
+  if (contact.value.id && !contact.value.company_id)
+    store.dispatch('contacts/show', { id: contact.value.id });
+};
 
 // Everything the chat already knows, so the analyst does not pick it again. The
 // Empresa only carries over when the contact actually belongs to one; otherwise
@@ -259,10 +287,16 @@ watch(
 
 watch(
   () => props.conversationId,
-  () => loadTickets()
+  () => {
+    loadTickets();
+    loadFullContact();
+  }
 );
 
-onMounted(loadTickets);
+onMounted(() => {
+  loadTickets();
+  loadFullContact();
+});
 </script>
 
 <template>
