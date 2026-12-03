@@ -73,8 +73,8 @@ class Ticket < ApplicationRecord
   COMPILE_MODULE_NAME_MAX = 120
   before_validation :normalize_compile_modules
   validate :compile_modules_within_limits
-  # Modulo e versao em que o desenvolvimento terminou (texto livre). Pedido ao enviar o ticket
-  # filho para o Finalizado; o pai recebe o mesmo valor (Tickets::ChildCompletedNotificationBuilder).
+  # Modulo e versao em que o desenvolvimento terminou (texto livre, OPCIONAL). Perguntado ao enviar o
+  # ticket filho para o Finalizado; o pai recebe o mesmo valor (Tickets::ChildCompletedNotificationBuilder).
   MODULE_VERSION_MAX = 500
   before_validation { self.module_version = module_version.to_s.strip.presence }
   validates :module_version, length: { maximum: MODULE_VERSION_MAX }
@@ -290,10 +290,6 @@ class Ticket < ApplicationRecord
     end
     if target_column.require_assignee? && assignee_id.blank?
       errors.add(:assignee, I18n.t('tickets.column_rules.require_assignee', default: 'Responsável é obrigatório para esta coluna'))
-    end
-    if target_column.kind == 'completed' && development_child? && module_version.blank?
-      errors.add(:module_version, I18n.t('tickets.column_rules.require_module_version',
-                                         default: 'Informe o módulo e a versão para finalizar este ticket'))
     end
 
     raise ActiveRecord::RecordInvalid.new(self) if errors.any?

@@ -3,7 +3,7 @@
     "MODULE_VERSION": {
       "TITLE": "Module and version",
       "LABEL": "Module and version",
-      "HINT": "Enter the module and the version in which the work was finished. The parent ticket receives the same value.",
+      "HINT": "Optional. Module and version in which the work was finished; the parent ticket receives the same value.",
       "PLACEHOLDER": "E.g.: DS Vendas: 2026.12.3",
       "CONFIRM": "Finish ticket"
     },
@@ -1617,7 +1617,6 @@
         "TICKET_CATEGORY": "category",
         "SERVICE_CATALOG": "catalog classification",
         "RESOLUTION": "resolution",
-        "MODULE_VERSION": "module and version",
         "CUSTOMER_COMMUNICATION": "customer message",
         "CHECKLIST": "pending checklist",
         "PERMISSION": "no permission"

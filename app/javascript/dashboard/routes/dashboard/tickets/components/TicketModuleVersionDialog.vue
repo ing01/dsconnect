@@ -7,8 +7,8 @@ import {
   modulePrompt,
 } from 'dashboard/store/utils/moduleVersionPrompt';
 
-// Pedida ao enviar um ticket filho de Desenvolvimento para o Finalizado: o modulo e a versao
-// em que o trabalho terminou. Texto livre ("modulo: versao"); o pai recebe o mesmo valor.
+// Perguntada ao enviar um ticket filho de Desenvolvimento para o Finalizado: o modulo e a versao
+// em que o trabalho terminou. Texto livre ("modulo: versao") e OPCIONAL; o pai recebe o mesmo valor.
 const { t } = useI18n();
 const dialogRef = ref(null);
 const value = ref('');
@@ -32,10 +32,7 @@ watch(
   }
 );
 
-const canConfirm = computed(() => !!value.value.trim());
-
 const confirm = () => {
-  if (!canConfirm.value) return;
   answerModuleVersion(value.value.trim());
   dialogRef.value?.close();
 };
@@ -51,14 +48,12 @@ const dismiss = () => answerModuleVersion(null);
     :title="t('TICKET.MODULE_VERSION.TITLE')"
     :description="ticketLabel"
     :confirm-button-label="t('TICKET.MODULE_VERSION.CONFIRM')"
-    :disable-confirm-button="!canConfirm"
     @confirm="confirm"
     @close="dismiss"
   >
     <label class="flex flex-col gap-1 min-w-0">
       <span class="text-sm font-medium text-n-slate-12">
         {{ t('TICKET.MODULE_VERSION.LABEL') }}
-        <span class="text-n-ruby-11">*</span>
       </span>
       <span class="text-xs text-n-slate-10">
         {{ t('TICKET.MODULE_VERSION.HINT') }}

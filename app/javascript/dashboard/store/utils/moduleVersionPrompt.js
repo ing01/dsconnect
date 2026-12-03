@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
 
-// Enviar um ticket FILHO de uma Mesa de Desenvolvimento para o Finalizado pede o modulo e a versao
-// em que o trabalho terminou (o pai recebe o mesmo valor). A pergunta vive aqui, e nao em cada tela
+// Enviar um ticket FILHO de uma Mesa de Desenvolvimento para o Finalizado pergunta o modulo e a versao
+// em que o trabalho terminou (o pai recebe o mesmo valor). O campo e' opcional. A pergunta vive aqui, e nao em cada tela
 // que move tickets: o Kanban, o Backlog, o Sprint ativo e a tela do ticket passam todos pelas mesmas
 // acoes da loja, e uma unica janela (TicketModuleVersionDialog) responde por todos.
 export const modulePrompt = reactive({
@@ -57,5 +57,6 @@ export const moduleVersionForMove = async (ticket, targetColumn, team) => {
 
   const answer = await askModuleVersion(ticket);
   if (answer === null) throw cancelledMove();
-  return answer;
+  // Em branco: move sem mexer na versao.
+  return answer || undefined;
 };

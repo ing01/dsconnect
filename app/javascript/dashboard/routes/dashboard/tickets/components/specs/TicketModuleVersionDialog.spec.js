@@ -58,26 +58,17 @@ describe('TicketModuleVersionDialog', () => {
     );
   });
 
-  it('o botao fica desabilitado enquanto o campo esta vazio', async () => {
+  it('confirmar em branco e permitido: o campo e opcional', async () => {
     const wrapper = mountDialog();
-    askModuleVersion(ticket());
+    const answer = askModuleVersion(ticket());
     await flushPromises();
 
     expect(
       wrapper.find('[data-testid="confirm"]').attributes('disabled')
-    ).toBeDefined();
-
-    await wrapper.find('[data-testid="module-version-input"]').setValue('   ');
-    expect(
-      wrapper.find('[data-testid="confirm"]').attributes('disabled')
-    ).toBeDefined();
-
-    await wrapper
-      .find('[data-testid="module-version-input"]')
-      .setValue('DS Vendas: 2026.12.3');
-    expect(
-      wrapper.find('[data-testid="confirm"]').attributes('disabled')
     ).toBeUndefined();
+    await wrapper.find('[data-testid="confirm"]').trigger('click');
+
+    await expect(answer).resolves.toBe('');
   });
 
   it('confirmar devolve o texto sem as pontas e fecha a janela', async () => {

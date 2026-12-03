@@ -9,7 +9,9 @@ import {
   needsModuleVersion,
 } from '../../../utils/moduleVersionPrompt';
 
-vi.mock('../../../../api/tickets', () => ({ default: { move: vi.fn() } }));
+vi.mock('../../../../api/tickets', () => ({
+  default: { move: vi.fn(), show: vi.fn() },
+}));
 
 const DEV_TEAM = { id: 7, development_module_enabled: true };
 const PLAIN_TEAM = { id: 8, development_module_enabled: false };
@@ -133,6 +135,60 @@ describe('modulo e versao ao finalizar o ticket filho', () => {
         position: 0,
         moduleVersion: undefined,
       });
+    });
+  });
+
+  describe('opcional e sem o quadro carregado', () => {
+    it('em branco, move sem mandar versao', async () => {
+      const state = makeState();
+      const promise = move(state, { id: 1, ticketColumnId: 11, position: 0 });
+      await nextTick();
+
+      answerModuleVersion('');
+      await promise;
+
+      expect(TicketsAPI.move).toHaveBeenCalledWith(1, {
+        ticketColumnId: 11,
+        position: 0,
+        moduleVersion: undefined,
+      });
+    });
+
+    const fromList = () =>
+      actions.moveTicket(
+        {
+          commit: vi.fn(),
+          state: { records: {} },
+          rootGetters,
+          getters: { getColumns: () => [{ id: 11, kind: 'completed' }] },
+        },
+        { id: 1, ticketColumnId: 11 }
+      );
+
+    it('na lista do Backlog, busca o ticket e pergunta', async () => {
+      TicketsAPI.show.mockResolvedValue({
+        data: { id: 1, team_id: 7, parent_id: 99, ticket_column_id: 10 },
+      });
+
+      const promise = fromList();
+      await vi.waitFor(() => expect(modulePrompt.isOpen).toBe(true));
+      answerModuleVersion('X: 1');
+      await promise;
+
+      expect(TicketsAPI.move).toHaveBeenCalledWith(1, {
+        ticketColumnId: 11,
+        position: undefined,
+        moduleVersion: 'X: 1',
+      });
+    });
+
+    it('se a busca do ticket falhar, move assim mesmo', async () => {
+      TicketsAPI.show.mockRejectedValue(new Error('500'));
+
+      await fromList();
+
+      expect(modulePrompt.isOpen).toBe(false);
+      expect(TicketsAPI.move).toHaveBeenCalledTimes(1);
     });
   });
 

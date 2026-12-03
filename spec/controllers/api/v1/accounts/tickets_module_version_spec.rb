@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 # Mesa de Desenvolvimento: ao enviar o ticket FILHO para o Finalizado, o modulo e a versao sao
-# obrigatorios; ao concluir, o pai recebe a versao e a Documentacao do filho como comentario interno.
+# OPCIONAIS; o pai recebe a versao e a Documentacao do filho como comentario interno, mesmo que o
+# filho nao seja fechado.
 RSpec.describe 'Tickets API: modulo e versao ao finalizar', type: :request do
   let(:account) { create(:account) }
   let(:developer) { create(:user, account: account, role: :agent) }
@@ -22,11 +23,35 @@ RSpec.describe 'Tickets API: modulo e versao ao finalizar', type: :request do
   end
 
   describe 'enviar o filho para o Finalizado' do
-    it 'recusa sem o modulo e a versao, e o ticket continua onde estava' do
+    it 'move sem o modulo e a versao: nada e obrigatorio' do
       move_child
 
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(child.reload.ticket_column_id).to eq(working.id)
+      expect(response).to have_http_status(:success)
+      expect(child.reload.ticket_column_id).to eq(finalized.id)
+      expect(child.module_version).to be_nil
+    end
+
+    it 'avisa o pai ao entrar no Finalizado, sem fechar o ticket' do
+      child
+
+      expect { move_child }.to have_enqueued_job(Tickets::ChildCompletedJob).with(child.id)
+      expect(child.reload).not_to be_closed
+    end
+
+    it 'fechar depois de ja estar no Finalizado nao avisa de novo' do
+      move_child
+
+      expect { child.reload.update!(status: :closed, closed_at: Time.current) }
+        .not_to have_enqueued_job(Tickets::ChildCompletedJob)
+    end
+
+    it 'fechar fora do Finalizado avisa uma vez so, mesmo indo para la em seguida' do
+      finalized
+      child
+
+      expect { child.close!(developer, skip_requirements: true) }
+        .to have_enqueued_job(Tickets::ChildCompletedJob).exactly(:once)
+      expect(child.reload.ticket_column_id).to eq(finalized.id)
     end
 
     it 'aceita com o modulo e a versao, e grava no filho' do
@@ -72,8 +97,8 @@ RSpec.describe 'Tickets API: modulo e versao ao finalizar', type: :request do
       allow_any_instance_of(Ticket).to receive(:classified?).and_return(true) # rubocop:disable RSpec/AnyInstance
     end
 
-    it 'lista a versao entre o que falta' do
-      expect(child.reload.missing_close_requirements).to include('module_version')
+    it 'nao lista a versao entre o que falta' do
+      expect(child.reload.missing_close_requirements).not_to include('module_version')
     end
 
     it 'fecha quando a versao e informada' do
@@ -86,13 +111,13 @@ RSpec.describe 'Tickets API: modulo e versao ao finalizar', type: :request do
       expect(child.module_version).to eq('DS Vendas: 2026.12.3')
     end
 
-    it 'recusa sem a versao' do
+    it 'fecha sem a versao' do
       patch "/api/v1/accounts/#{account.id}/tickets/#{child.id}/close",
             params: { resolution: 'ok' },
             headers: developer.create_new_auth_token, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['missing']).to include('module_version')
+      expect(response).to have_http_status(:success)
+      expect(child.reload).to be_closed
     end
   end
 

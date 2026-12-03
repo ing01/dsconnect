@@ -42,6 +42,17 @@ const findInBoards = (boardState, ticketId, columnId) => {
   return { ticket, column };
 };
 
+// Sem o quadro carregado (a lista do Backlog), busca o ticket so' para saber se pergunta o modulo
+// e a versao. Falhando, move assim mesmo: a pergunta e' opcional.
+const fetchForPrompt = async id => {
+  try {
+    const { data } = await TicketsAPI.show(id);
+    return data;
+  } catch (error) {
+    return null;
+  }
+};
+
 // Holds the Kanban ("board") view of a single Mesa de Servico (Team): the
 // Team plus its Estagios (ticket_columns), each with the tickets currently
 // sitting in it. Keyed by team_id so multiple Mesas can be cached at once.
@@ -253,7 +264,7 @@ export const actions = {
   // resposta ainda o jogava no FIM da coluna em vez de onde foi solto. Se o servidor recusa (ex.:
   // Estagio que exige Responsavel), o cartao volta para onde estava.
   moveTicket: async (
-    { commit, state: boardState, rootGetters },
+    { commit, state: boardState, rootGetters, getters: ownGetters },
     { id, ticketColumnId, position }
   ) => {
     const origin = locateTicket(boardState, id);
@@ -265,8 +276,14 @@ export const actions = {
       position,
     });
     try {
-      const team = rootGetters?.['teams/getTeam']?.(ticket?.team_id);
-      const moduleVersion = await moduleVersionForMove(ticket, column, team);
+      const subject = ticket || (await fetchForPrompt(id));
+      const target =
+        column ||
+        ownGetters
+          ?.getColumns?.(subject?.team_id)
+          ?.find(item => item.id === ticketColumnId);
+      const team = rootGetters?.['teams/getTeam']?.(subject?.team_id);
+      const moduleVersion = await moduleVersionForMove(subject, target, team);
       const response = await TicketsAPI.move(id, {
         ticketColumnId,
         position,

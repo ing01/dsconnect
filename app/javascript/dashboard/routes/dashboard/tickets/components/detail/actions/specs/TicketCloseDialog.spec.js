@@ -501,13 +501,14 @@ describe('TicketCloseDialog', () => {
 
   // Ticket filho de Desenvolvimento: o pai recebe o modulo e a versao em que ele terminou.
   describe('o modulo e a versao', () => {
-    const doFilho = () =>
-      ticket({
-        missing_close_requirements: [
-          'module_version',
-          'customer_communication',
-        ],
+    const doFilho = () => {
+      cadastro.teams = [{ id: 7, development_module_enabled: true }];
+      return ticket({
+        team_id: 7,
+        parent_id: 99,
+        missing_close_requirements: ['customer_communication'],
       });
+    };
 
     const fecharCom = async (wrapper, texto) => {
       await escrever(wrapper);
@@ -523,7 +524,7 @@ describe('TicketCloseDialog', () => {
     const fechamento = () =>
       dispatch.mock.calls.find(([acao]) => acao === 'tickets/closeTicket')?.[1];
 
-    it('so pede quando o servidor diz que falta', async () => {
+    it('so aparece no ticket filho de Desenvolvimento', async () => {
       const comPedido = await montar({ ticket: doFilho() });
       const semPedido = await montar();
 
@@ -535,12 +536,13 @@ describe('TicketCloseDialog', () => {
       ).toBe(false);
     });
 
-    it('nao fecha com o campo vazio ou so com espacos', async () => {
+    it('em branco, fecha assim mesmo e sem mandar versao', async () => {
       const wrapper = await montar({ ticket: doFilho() });
 
       await fecharCom(wrapper, '   ');
 
-      expect(fechamento()).toBeUndefined();
+      expect(fechamento()).toBeDefined();
+      expect(fechamento().moduleVersion).toBeUndefined();
     });
 
     it('manda o texto, sem as pontas, junto do fechamento', async () => {

@@ -3,7 +3,7 @@
     "MODULE_VERSION": {
       "TITLE": "Módulo e versão",
       "LABEL": "Módulo e versão",
-      "HINT": "Informe o módulo e a versão em que o trabalho terminou. O ticket pai recebe o mesmo valor.",
+      "HINT": "Opcional. Módulo e versão em que o trabalho terminou; o ticket pai recebe o mesmo valor.",
       "PLACEHOLDER": "Ex.: DS Vendas: 2026.12.3",
       "CONFIRM": "Finalizar ticket"
     },
@@ -1720,7 +1720,6 @@
         "TICKET_CATEGORY": "categoria",
         "SERVICE_CATALOG": "classificação no catálogo",
         "RESOLUTION": "resolução",
-        "MODULE_VERSION": "módulo e versão",
         "CUSTOMER_COMMUNICATION": "comunicação ao cliente",
         "CHECKLIST": "checklist pendente",
         "PERMISSION": "sem permissão"
