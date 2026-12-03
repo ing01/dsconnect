@@ -39,7 +39,7 @@ module TicketTriage
   # Aprova e encaminha, numa coisa so: aprovar sem dizer para onde deixaria o
   # chamado no limbo, e a Mesa de entrada foi escolhida pela Categoria, nao por
   # quem atende.
-  def approve_triage!(user:, team:, column:, category: nil)
+  def approve_triage!(user:, team:, column:, category: nil, assignee: nil)
     raise ArgumentError, I18n.t('tickets.triage.not_pending') unless pending_triage?
     raise ArgumentError, I18n.t('tickets.triage.column_mismatch') if column.team_id != team.id
 
@@ -47,6 +47,7 @@ module TicketTriage
       assign_attributes(team: team, ticket_column: column, pending_triage: false,
                         triaged_at: Time.current, triaged_by: user)
       self.ticket_category = category if category
+      self.assignee = assignee if assignee
       save!
       log_triage_activity(user)
     end

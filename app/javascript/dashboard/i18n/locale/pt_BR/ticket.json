@@ -1824,6 +1824,9 @@
         "COLUMN": "Estágio",
         "CATEGORY": "Categoria",
         "CATEGORY_KEEP": "Manter a que o cliente informou",
+        "ASSIGNEE": "Responsável",
+        "ASSIGNEE_NONE": "Sem responsável",
+        "NO_DESCRIPTION": "Sem descrição.",
         "CONFIRM": "Encaminhar"
       }
     },

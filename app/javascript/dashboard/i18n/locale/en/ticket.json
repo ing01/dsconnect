@@ -1721,6 +1721,9 @@
         "COLUMN": "Stage",
         "CATEGORY": "Category",
         "CATEGORY_KEEP": "Keep the one the client chose",
+        "ASSIGNEE": "Assignee",
+        "ASSIGNEE_NONE": "Unassigned",
+        "NO_DESCRIPTION": "No description.",
         "CONFIRM": "Route"
       }
     },

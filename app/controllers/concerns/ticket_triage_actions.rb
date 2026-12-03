@@ -16,7 +16,7 @@ module TicketTriageActions
     column = team.ticket_columns.find(triage_params[:ticket_column_id])
     category = team.ticket_categories.find_by(id: triage_params[:ticket_category_id])
 
-    @ticket.approve_triage!(user: Current.user, team: team, column: column, category: category)
+    @ticket.approve_triage!(user: Current.user, team: team, column: column, category: category, assignee: triage_assignee(team))
     fetch_ticket(@ticket.id)
     render 'show'
   rescue ArgumentError => e
@@ -38,7 +38,12 @@ module TicketTriageActions
 
   private
 
+  # Responsavel opcional, e sempre alguem da Mesa de destino (404 se nao for).
+  def triage_assignee(team)
+    triage_params[:assignee_id].presence && team.members.find(triage_params[:assignee_id])
+  end
+
   def triage_params
-    params.permit(:team_id, :ticket_column_id, :ticket_category_id)
+    params.permit(:team_id, :ticket_column_id, :ticket_category_id, :assignee_id)
   end
 end

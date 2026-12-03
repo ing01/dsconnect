@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'triage-description-assignee-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Descrição e responsável na triagem',
+    description:
+      'Ao encaminhar um chamado na Triagem, a janela mostra o assunto e a descrição escrita pelo cliente, e já permite escolher o responsável (opcional) entre as pessoas da mesa.',
+  },
+  {
     id: 'compose-team-queue-2026-12-03',
     date: '3 de dezembro de 2026',
     isoDate: '2026-12-03',

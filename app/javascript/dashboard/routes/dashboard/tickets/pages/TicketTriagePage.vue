@@ -16,6 +16,8 @@ import { useAlert } from 'dashboard/composables';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
+import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { sortAgentsMeFirst } from '../helpers/boardAgentFilter';
 import TicketsAPI from 'dashboard/api/tickets';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PageLoader from 'dashboard/components-next/spinner/PageLoader.vue';
@@ -30,13 +32,19 @@ const store = useStore();
 const router = useRouter();
 
 const currentAccountId = useMapGetter('getCurrentAccountId');
+const currentUserId = useMapGetter('getCurrentUserID');
 const teams = useMapGetter('teams/getTeams');
 
 const isLoading = ref(true);
 const isSaving = ref(false);
 const fila = ref([]);
 const emTriagem = ref(null);
-const destino = ref({ teamId: null, columnId: null, categoryId: null });
+const destino = ref({
+  teamId: null,
+  columnId: null,
+  categoryId: null,
+  assigneeId: null,
+});
 const encaminharDialog = ref(null);
 const resumoDialog = ref(null);
 const ticketResumo = ref(null);
@@ -57,6 +65,23 @@ const categoryOptions = computed(() =>
   (
     store.getters['ticketColumns/getCategories'](destino.value.teamId) || []
   ).map(c => ({ value: c.id, label: c.name }))
+);
+
+// Quem pode ficar responsavel: os membros da Mesa escolhida, a pessoa logada primeiro.
+const assigneeOptions = computed(() =>
+  sortAgentsMeFirst(
+    destino.value.teamId
+      ? store.getters['teamMembers/getTeamMembers'](destino.value.teamId)
+      : [],
+    currentUserId.value
+  ).map(agent => ({ value: agent.id, label: agent.name }))
+);
+
+// A descricao que o cliente escreveu, formatada como na tela do ticket.
+const descricao = computed(() =>
+  emTriagem.value?.description
+    ? new MessageFormatter(emTriagem.value.description).formattedMessage
+    : ''
 );
 
 const dataHora = segundos =>
@@ -100,6 +125,7 @@ const escolherMesa = async teamId => {
   destino.value.teamId = teamId;
   destino.value.columnId = null;
   destino.value.categoryId = null;
+  destino.value.assigneeId = null;
   if (!teamId) return;
 
   // As listas de Estágios e Categorias vêm de `fetchColumns`/`fetchCategories`
@@ -111,6 +137,7 @@ const escolherMesa = async teamId => {
     await Promise.all([
       store.dispatch('ticketColumns/fetchColumns', teamId),
       store.dispatch('ticketColumns/fetchCategories', teamId),
+      store.dispatch('teamMembers/get', { teamId }),
     ]);
   } catch (error) {
     useAlert(parseAPIErrorResponse(error) || t('TICKET.API.ERROR_MESSAGE'));
@@ -119,7 +146,12 @@ const escolherMesa = async teamId => {
 
 const abrirEncaminhamento = async ticket => {
   emTriagem.value = ticket;
-  destino.value = { teamId: null, columnId: null, categoryId: null };
+  destino.value = {
+    teamId: null,
+    columnId: null,
+    categoryId: null,
+    assigneeId: null,
+  };
   // A Mesa de entrada veio da Categoria escolhida pelo cliente: é o palpite
   // mais provável, e quem tria confirma ou muda.
   await escolherMesa(ticket.team_id);
@@ -147,6 +179,7 @@ const encaminhar = async () => {
       teamId: destino.value.teamId,
       ticketColumnId: destino.value.columnId,
       ticketCategoryId: destino.value.categoryId,
+      assigneeId: destino.value.assigneeId,
     });
     useAlert(
       t('TICKET.TRIAGE.APPROVED', { number: emTriagem.value.display_id })
@@ -337,6 +370,23 @@ onMounted(async () => {
       @confirm="encaminhar"
     >
       <div class="flex flex-col gap-4 min-w-0">
+        <!-- O que o cliente pediu, para decidir o destino sem sair da janela. Rola aqui
+             dentro: uma descricao grande nao empurra os botoes para fora da tela. -->
+        <section class="flex flex-col gap-1 min-w-0">
+          <span class="text-sm font-medium break-words text-n-slate-12">
+            {{ emTriagem?.title }}
+          </span>
+          <div
+            v-if="descricao"
+            v-dompurify-html="descricao"
+            class="p-3 overflow-y-auto text-sm break-words border rounded-lg max-h-48 border-n-weak text-n-slate-12 prose prose-sm max-w-none dark:prose-invert"
+            data-testid="triage-description"
+          />
+          <span v-else class="text-sm text-n-slate-10">
+            {{ t('TICKET.TRIAGE.DIALOG.NO_DESCRIPTION') }}
+          </span>
+        </section>
+
         <label class="flex flex-col gap-1 min-w-0">
           <span class="text-sm font-medium text-n-slate-12">
             {{ t('TICKET.TRIAGE.DIALOG.TEAM') }}
@@ -358,6 +408,23 @@ onMounted(async () => {
             :options="columnOptions"
             :disabled="!destino.teamId"
             class="w-full"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('TICKET.TRIAGE.DIALOG.ASSIGNEE') }}
+          </span>
+          <TicketSelect
+            v-model="destino.assigneeId"
+            :options="assigneeOptions"
+            :disabled="!destino.teamId"
+            clearable
+            show-search
+            :clear-label="t('TICKET.TRIAGE.DIALOG.ASSIGNEE_NONE')"
+            :placeholder="t('TICKET.TRIAGE.DIALOG.ASSIGNEE_NONE')"
+            class="w-full"
+            data-testid="triage-assignee"
           />
         </label>
 
