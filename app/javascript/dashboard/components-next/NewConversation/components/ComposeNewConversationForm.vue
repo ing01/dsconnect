@@ -18,6 +18,7 @@ import { useCopilotReply } from 'dashboard/composables/useCopilotReply';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 import ContactSelector from './ContactSelector.vue';
+import DestinationSelector from './DestinationSelector.vue';
 import InboxSelector from './InboxSelector.vue';
 import EmailOptions from './EmailOptions.vue';
 import MessageEditor from './MessageEditor.vue';
@@ -30,6 +31,8 @@ const props = defineProps({
   contacts: { type: Array, default: () => [] },
   contactId: { type: String, default: null },
   selectedContact: { type: Object, default: null },
+  // Time/fila onde a conversa nasce ({ teamId, queueId }) ou null.
+  destination: { type: Object, default: null },
   targetInbox: { type: Object, default: null },
   currentUser: { type: Object, default: null },
   isCreatingContact: { type: Boolean, default: false },
@@ -51,6 +54,7 @@ const emit = defineEmits([
   'updateTargetInbox',
   'clearSelectedContact',
   'createConversation',
+  'updateDestination',
 ]);
 
 const DEFAULT_FORMATTING = 'Context::Default';
@@ -384,6 +388,11 @@ useKeyboardEvents({
         @update-inbox="removeTargetInbox"
         @toggle-dropdown="showInboxesDropdown = $event"
         @handle-inbox-action="handleInboxAction"
+      />
+
+      <DestinationSelector
+        :model-value="destination"
+        @update:model-value="$emit('updateDestination', $event)"
       />
 
       <EmailOptions

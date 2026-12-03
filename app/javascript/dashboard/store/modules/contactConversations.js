@@ -12,8 +12,16 @@ export const createMessagePayload = (payload, message) => {
 };
 
 export const createConversationPayload = ({ params, contactId, files }) => {
-  const { inboxId, message, sourceId, mailSubject, assigneeId, ticketId } =
-    params;
+  const {
+    inboxId,
+    message,
+    sourceId,
+    mailSubject,
+    assigneeId,
+    ticketId,
+    teamId,
+    queueId,
+  } = params;
   const payload = new FormData();
 
   if (message) {
@@ -33,13 +41,24 @@ export const createConversationPayload = ({ params, contactId, files }) => {
   payload.append('assignee_id', assigneeId);
   // "Abrir conversa" a partir de um ticket: o servidor vincula na mesma criacao.
   if (ticketId) payload.append('ticket_id', ticketId);
+  // Time/fila escolhidos na abertura.
+  if (teamId) payload.append('team_id', teamId);
+  if (queueId) payload.append('queue_id', queueId);
 
   return payload;
 };
 
 export const createWhatsAppConversationPayload = ({ params }) => {
-  const { inboxId, message, contactId, sourceId, assigneeId, ticketId } =
-    params;
+  const {
+    inboxId,
+    message,
+    contactId,
+    sourceId,
+    assigneeId,
+    ticketId,
+    teamId,
+    queueId,
+  } = params;
 
   const payload = {
     inbox_id: inboxId,
@@ -48,6 +67,8 @@ export const createWhatsAppConversationPayload = ({ params }) => {
     message,
     assignee_id: assigneeId,
     ...(ticketId ? { ticket_id: ticketId } : {}),
+    ...(teamId ? { team_id: teamId } : {}),
+    ...(queueId ? { queue_id: queueId } : {}),
   };
 
   return payload;

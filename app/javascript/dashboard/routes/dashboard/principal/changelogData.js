@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'compose-team-queue-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'feature',
+    title: 'Escolher o time ou a fila ao abrir uma conversa',
+    description:
+      'Na nova conversa, o campo "Time/Fila" permite dizer, já na abertura, em que fila ou time ela vai ficar. É opcional. Se você não fizer parte do time escolhido, a conversa vai para ele sem você como responsável.',
+  },
+  {
     id: 'dev-module-version-optional-2026-12-03',
     date: '3 de dezembro de 2026',
     isoDate: '2026-12-03',

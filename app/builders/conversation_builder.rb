@@ -1,6 +1,15 @@
 class ConversationBuilder
   pattr_initialize [:params!, :contact_inbox!]
 
+  # O time e a fila escolhidos na abertura. A fila tem de ser da conta (404 se nao for) e traz o
+  # time dela; sem nada escolhido, nada muda.
+  def self.routing_params(account, params)
+    queue = params[:queue_id].present? ? account.queues.find(params[:queue_id]) : nil
+    team_id = params[:team_id].presence && account.teams.find(params[:team_id]).id
+
+    { team_id: queue&.team_id || team_id, queue_id: queue&.id }.compact
+  end
+
   def perform
     look_up_exising_conversation || create_new_conversation
   end
@@ -10,7 +19,10 @@ class ConversationBuilder
   def look_up_exising_conversation
     return unless @contact_inbox.inbox.lock_to_single_conversation?
 
-    @contact_inbox.conversations.last
+    conversation = @contact_inbox.conversations.last
+    # A caixa reaproveita a conversa: o time/fila escolhido vale para ela tambem.
+    conversation.update!(routing) if conversation && routing.present?
+    conversation
   end
 
   def create_new_conversation
@@ -33,8 +45,11 @@ class ConversationBuilder
       additional_attributes: additional_attributes,
       custom_attributes: custom_attributes,
       snoozed_until: params[:snoozed_until],
-      assignee_id: params[:assignee_id],
-      team_id: params[:team_id]
-    }.merge(status)
+      assignee_id: params[:assignee_id]
+    }.merge(status, routing)
+  end
+
+  def routing
+    self.class.routing_params(@contact_inbox.inbox.account, params)
   end
 end

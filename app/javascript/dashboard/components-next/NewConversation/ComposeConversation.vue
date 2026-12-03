@@ -49,6 +49,8 @@ const popoverRef = ref(null);
 const contacts = ref([]);
 const selectedContact = ref(null);
 const targetInbox = ref(null);
+// Time/fila onde a conversa nasce; opcional.
+const destination = ref(null);
 const isCreatingContact = ref(false);
 const isFetchingInboxes = ref(false);
 const isSearching = ref(false);
@@ -175,6 +177,7 @@ const closeCompose = () => {
     selectedContact.value = null;
   }
   targetInbox.value = null;
+  destination.value = null;
   resetContacts();
 };
 
@@ -187,9 +190,11 @@ const discardCompose = () => {
 const createConversation = async ({ payload, isFromWhatsApp }) => {
   try {
     const data = await store.dispatch('contactConversations/create', {
-      params: props.ticketId
-        ? { ...payload, ticketId: props.ticketId }
-        : payload,
+      params: {
+        ...payload,
+        ...(props.ticketId ? { ticketId: props.ticketId } : {}),
+        ...(destination.value || {}),
+      },
       isFromWhatsApp,
     });
     const action = {
@@ -311,6 +316,7 @@ defineExpose({ show: () => popoverRef.value?.show() });
         :current-user="currentUser"
         :selected-contact="selectedContact"
         :target-inbox="targetInbox"
+        :destination="destination"
         :is-creating-contact="isCreatingContact"
         :is-fetching-inboxes="isFetchingInboxes"
         :is-direct-uploads-enabled="directUploadsEnabled"
@@ -322,6 +328,7 @@ defineExpose({ show: () => popoverRef.value?.show() });
         @reset-contact-search="resetContacts"
         @update-selected-contact="handleSelectedContact"
         @update-target-inbox="handleTargetInbox"
+        @update-destination="value => (destination = value)"
         @clear-selected-contact="clearSelectedContact"
         @create-conversation="createConversation"
         @discard="discardCompose"

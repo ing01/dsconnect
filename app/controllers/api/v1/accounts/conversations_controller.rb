@@ -397,7 +397,12 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   end
 
   def pull_or_build_conversation
-    return take_over_waiting_conversation(@waiting_conversation) if @waiting_conversation
+    if @waiting_conversation
+      conversation = take_over_waiting_conversation(@waiting_conversation)
+      routing = ConversationBuilder.routing_params(Current.account, params)
+      conversation.update!(routing) if routing.present?
+      return conversation
+    end
 
     ConversationBuilder.new(params: params, contact_inbox: @contact_inbox).perform
   end
