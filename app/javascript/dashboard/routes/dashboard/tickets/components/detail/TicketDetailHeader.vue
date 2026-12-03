@@ -12,6 +12,7 @@ const props = defineProps({
   ticket: { type: Object, required: true },
   canUpdate: { type: Boolean, default: true },
   canAddSlaHours: { type: Boolean, default: false },
+  canReopen: { type: Boolean, default: true },
   currentUserId: { type: [Number, String], default: null },
 });
 
@@ -123,6 +124,7 @@ const copyTitle = async () => {
           :ticket="ticket"
           :can-update="canUpdate"
           :can-add-sla-hours="canAddSlaHours"
+          :can-reopen="canReopen"
           :current-user-id="currentUserId"
           @action="emit('action', $event)"
         />

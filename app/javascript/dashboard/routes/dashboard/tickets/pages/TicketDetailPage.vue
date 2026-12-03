@@ -45,6 +45,7 @@ const {
   isLoading,
   canUpdate,
   canAddSlaHours,
+  canReopen,
   columns,
   categories,
   complexities,
@@ -372,6 +373,7 @@ const submitContact = contactId =>
         :ticket="ticket"
         :can-update="canUpdate"
         :can-add-sla-hours="canAddSlaHours"
+        :can-reopen="canReopen"
         :current-user-id="currentUser.id"
         @back="goBack"
         @action="handleAction"

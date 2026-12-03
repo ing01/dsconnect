@@ -108,6 +108,28 @@ describe('TicketActionsMenu', () => {
       expect(items).not.toContain('close');
     });
 
+    // Ticket fechado nunca e' editavel (`canUpdate` falso); o "Reabrir" segue
+    // `canReopen`, senao ninguem conseguiria reabrir pela tela do ticket.
+    it('enables reopen on a closed ticket even though it cannot be edited', async () => {
+      const allowed = await open(
+        mountMenu({
+          ticket: ticket({ status: 'closed' }),
+          canUpdate: false,
+          canReopen: true,
+        })
+      );
+      expect(item(allowed, 'reopen').attributes('data-disabled')).toBe('false');
+
+      const denied = await open(
+        mountMenu({
+          ticket: ticket({ status: 'closed' }),
+          canUpdate: false,
+          canReopen: false,
+        })
+      );
+      expect(item(denied, 'reopen').attributes('data-disabled')).toBe('true');
+    });
+
     // Cancelar voltou, mas so' para administrador: o servidor manda o veredito
     // em `can_cancel`, e so' vale enquanto o ticket esta aberto. Um ticket que
     // ja esta `cancelled` (legado ou nao) continua podendo ser reaberto.

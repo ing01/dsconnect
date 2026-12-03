@@ -5,6 +5,10 @@ json.partial! 'api/v1/models/ticket_detail', formats: [:json], resource: @ticket
 # instead of letting the user discover the 403 through a failed save.
 json.can_update policy(@ticket).update?
 
+# Reabrir nao segue `can_update`: ticket fechado/cancelado nunca e' editavel, e
+# sem isto o "Reabrir" ficaria desabilitado justamente quando e' a unica saida.
+json.can_reopen policy(@ticket).reopen?
+
 # Extending a deadline is gated more tightly than ordinary ticket handling
 # (admin or the assignee), so the menu is told separately rather than inferring
 # it from `can_update`.

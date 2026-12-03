@@ -26,6 +26,10 @@ export function useTicketDetail(ticketId) {
   // so the SLA entry cannot be derived from `canUpdate`.
   const canAddSlaHours = computed(() => !!ticket.value?.can_add_sla_hours);
 
+  // TicketPolicy#reopen? ignora o "finalizado": um ticket fechado nunca e'
+  // editavel (`can_update` falso), e reabrir e' justamente a saida dele.
+  const canReopen = computed(() => ticket.value?.can_reopen !== false);
+
   // TicketPolicy#destroy? is administrator-only.
   const canDelete = computed(() => !!ticket.value?.can_destroy);
 
@@ -276,6 +280,7 @@ export function useTicketDetail(ticketId) {
     isLoading,
     canUpdate,
     canAddSlaHours,
+    canReopen,
     canDelete,
     childrenCount,
     columns,

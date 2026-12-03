@@ -12,6 +12,9 @@ const props = defineProps({
   // (TicketPolicy#add_sla_hours? is admin or assignee), so the menu is told
   // separately rather than inferring it from `canUpdate`.
   canAddSlaHours: { type: Boolean, default: false },
+  // Reabrir segue TicketPolicy#reopen?, e nao `canUpdate`: ticket fechado nunca
+  // e' editavel, entao `canUpdate` deixaria o "Reabrir" sempre desabilitado.
+  canReopen: { type: Boolean, default: true },
   currentUserId: { type: [Number, String], default: null },
 });
 
@@ -170,7 +173,7 @@ const closingItems = computed(() => {
       value: 'reopen',
       action: 'reopen',
       icon: 'i-lucide-rotate-ccw',
-      disabled: !props.canUpdate,
+      disabled: !props.canReopen,
     });
   }
 
