@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'dev-module-version-from-detail-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'fix',
+    title: 'Módulo e versão também pela tela do ticket',
+    description:
+      'Trocar o estágio para Finalizado de dentro do ticket (ou pela lista do Backlog) agora pergunta o módulo e a versão, como ao arrastar no Kanban.',
+  },
+  {
     id: 'triage-description-assignee-2026-12-03',
     date: '3 de dezembro de 2026',
     isoDate: '2026-12-03',
