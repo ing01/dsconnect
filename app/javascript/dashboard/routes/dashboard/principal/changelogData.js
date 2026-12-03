@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'compose-contact-phone-email-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'improvement',
+    title: 'E-mail e número ao escolher o contato',
+    description:
+      'Ao iniciar uma nova conversa, o campo "Para" e a lista de contatos mostram o e-mail e o número ao lado do nome, para não confundir pessoas de mesmo nome.',
+  },
+  {
     id: 'whatsapp-cloud-attachment-upload-2026-12-02',
     date: '2 de dezembro de 2026',
     isoDate: '2026-12-02',

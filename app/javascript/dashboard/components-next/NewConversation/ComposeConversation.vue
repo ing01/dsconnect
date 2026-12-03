@@ -129,7 +129,12 @@ const handleSelectedContact = async ({ value, action, ...rest }) => {
       return;
     }
   } else {
-    contact = rest;
+    // A lista de sugestoes devolve so' um dos dois (o e-mail ou o numero, conforme o que
+    // se digitava): o contato achado na busca devolve o outro.
+    contact = {
+      ...contacts.value.find(item => item.id === rest.id),
+      ...rest,
+    };
   }
   selectedContact.value = contact;
   contacts.value = [];
@@ -182,7 +187,9 @@ const discardCompose = () => {
 const createConversation = async ({ payload, isFromWhatsApp }) => {
   try {
     const data = await store.dispatch('contactConversations/create', {
-      params: props.ticketId ? { ...payload, ticketId: props.ticketId } : payload,
+      params: props.ticketId
+        ? { ...payload, ticketId: props.ticketId }
+        : payload,
       isFromWhatsApp,
     });
     const action = {

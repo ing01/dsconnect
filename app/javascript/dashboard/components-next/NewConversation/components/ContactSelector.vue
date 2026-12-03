@@ -57,10 +57,17 @@ const { t } = useI18n();
 
 const inputType = ref(INPUT_TYPES.EMAIL);
 
+// O nome com o e-mail e o numero ao lado, o que houver: com varios contatos de mesmo
+// nome, e' o que diz para quem a mensagem vai.
+const contactLabel = ({ name, phoneNumber, email } = {}) => {
+  const details = [email, phoneNumber].filter(Boolean).join(' · ');
+  return details ? `${name} (${details})` : name || '';
+};
+
 const contactsList = computed(() => {
   return props.contacts?.map(({ name, id, thumbnail, email, ...rest }) => ({
     id,
-    label: email ? `${name} (${email})` : name,
+    label: contactLabel({ name, email, phoneNumber: rest.phoneNumber }),
     value: id,
     thumbnail: { name, src: thumbnail },
     ...rest,
@@ -70,16 +77,9 @@ const contactsList = computed(() => {
   }));
 });
 
-const selectedContactLabel = computed(() => {
-  const { name, email = '', phoneNumber = '' } = props.selectedContact || {};
-  if (email) {
-    return `${name} (${email})`;
-  }
-  if (phoneNumber) {
-    return `${name} (${phoneNumber})`;
-  }
-  return name || '';
-});
+const selectedContactLabel = computed(() =>
+  contactLabel(props.selectedContact || {})
+);
 
 const errorClass = computed(() => {
   return props.hasErrors
