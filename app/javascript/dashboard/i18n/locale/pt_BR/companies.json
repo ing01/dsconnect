@@ -281,7 +281,8 @@
           "CLASSIFICATION_LEVEL": "Nível de classificação (1 a 5)",
           "CAMPAIGN_OPT_IN": "Receber mensagens automáticas de campanha",
           "STATUS": "Situação",
-          "DEFAULT_QUEUE": "Fila padrão"
+          "DEFAULT_QUEUE": "Fila padrão",
+          "DUERULES_CLIENT": "Nome no DueRules"
         },
         "NICHE": {
           "NONE": "Nenhum",
@@ -334,6 +335,10 @@
           "ADDRESS": "Endereço",
           "CLASSIFICATION": "Classificação",
           "CONTRACT": "Contrato e cobrança"
+        },
+        "DUERULES_CLIENT": {
+          "PLACEHOLDER": "Ex.: eletrosul",
+          "HELP": "O nome desta empresa exatamente como está no DueRules. O agente de atendimento usa para consultar a base de conhecimento do cliente certo."
         },
         "DEFAULT_QUEUE": {
           "NONE": "Nenhuma (usa a fila da caixa de entrada)",

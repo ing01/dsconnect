@@ -1,0 +1,256 @@
+require 'rails_helper'
+
+# Agente de atendimento: a conversa fica com ele (Pendente, sem fila) ate ele pedir uma
+# pessoa; a cada mensagem do cliente o DSConnect chama o agente e aplica a resposta.
+RSpec.describe AttendantAgent::ReplyJob do
+  let(:account) { create(:account, locale: 'pt_BR') }
+  let(:team) { create(:team, account: account) }
+  let(:column) { create(:ticket_column, team: team) }
+  let!(:support_queue) { ServiceQueue.create!(account: account, team: team, name: 'Suporte') }
+  let!(:fallback_queue) { ServiceQueue.create!(account: account, team: team, name: 'Geral') }
+  let(:inbox) { create(:inbox, account: account) }
+  let(:company) { create(:company, account: account, name: 'Eletrosul Matriz', duerules_client: 'eletrosul') }
+  let(:contact) { create(:contact, account: account, name: 'Maria', company: company) }
+  let(:contact_inbox) { create(:contact_inbox, contact: contact, inbox: inbox) }
+  let(:agent_url) { 'https://agente.test/v1/dsconnect/messages' }
+  let!(:bot) do
+    create(:agent_bot, account: account, bot_type: :attendant, outgoing_url: 'https://agente.test/', auth_token: 'segredo',
+                       bot_config: { 'default_queue_id' => fallback_queue.id.to_s, 'ticket_team_id' => team.id.to_s,
+                                     'ticket_column_id' => column.id.to_s, 'timeout_seconds' => '10' })
+  end
+
+  before { create(:agent_bot_inbox, inbox: inbox, agent_bot: bot) }
+
+  def new_conversation
+    create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox)
+  end
+
+  def customer_says(conversation, text)
+    create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, sender: contact, content: text)
+  end
+
+  def agent_answers(body)
+    stub_request(:post, agent_url).to_return(status: 200, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
+  end
+
+  describe 'conversa nova' do
+    it 'fica com o agente, pendente e fora da fila, mesmo com Fila padrao na caixa' do
+      inbox.update!(default_queue: support_queue)
+
+      conversation = new_conversation
+
+      expect(conversation).to be_pending
+      expect(conversation.assignee_agent_bot).to eq(bot)
+      expect(conversation.queue_id).to be_nil
+    end
+
+    it 'caixa sem o agente continua como antes' do
+      other_inbox = create(:inbox, account: account, default_queue: support_queue)
+
+      conversation = create(:conversation, account: account, inbox: other_inbox, contact: contact)
+
+      expect(conversation).not_to be_pending
+      expect(conversation.queue_id).to eq(support_queue.id)
+    end
+
+    it 'a mensagem do cliente vai para o agente' do
+      conversation = new_conversation
+
+      expect { customer_says(conversation, 'oi') }.to have_enqueued_job(described_class)
+    end
+
+    it 'nao manda o webhook generico ao endereco do agente' do
+      conversation = new_conversation
+
+      expect { customer_says(conversation, 'oi') }.not_to have_enqueued_job(AgentBots::WebhookJob)
+    end
+  end
+
+  describe '#perform' do
+    let(:conversation) { new_conversation }
+
+    it 'manda os dados do chat com o token e entrega a resposta ao cliente' do
+      customer_says(conversation, 'meu sistema travou')
+      message = customer_says(conversation, 'ajuda')
+      agent_answers(reply: 'Ola Maria, vou verificar.', handoff: { required: false })
+
+      described_class.perform_now(message)
+
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        body = JSON.parse(request.body)
+        request.headers['Authorization'] == 'Bearer segredo' &&
+          body['chatId'] == conversation.id.to_s && body['messageId'] == message.id.to_s && body['text'] == 'ajuda' &&
+          body['customer'] == { 'name' => 'Maria', 'phone' => contact.phone_number.presence, 'email' => contact.email.presence,
+                                'dsconnectContactId' => contact.id, 'dsconnectCompanyId' => company.id,
+                                'companyName' => 'Eletrosul Matriz', 'duerulesClient' => 'eletrosul' } &&
+          body['history'].pluck('text') == ['meu sistema travou'] && body['history'].first['role'] == 'customer'
+      end)
+      reply = conversation.messages.outgoing.last
+      expect(reply.content).to eq('Ola Maria, vou verificar.')
+      expect(reply.sender).to eq(bot)
+      expect(conversation.reload).to be_pending
+    end
+
+    it 'resposta vazia nao manda nada e a conversa continua com o agente' do
+      message = customer_says(conversation, 'oi')
+      agent_answers(reply: nil, handoff: { required: false })
+
+      expect { described_class.perform_now(message) }.not_to(change { conversation.messages.outgoing.count })
+      expect(conversation.reload.assignee_agent_bot).to eq(bot)
+    end
+
+    it 'handoff: vai para a fila pedida pelo nome, sem acento nem maiuscula, e distribui' do
+      message = customer_says(conversation, 'quero falar com alguem')
+      agent_answers(reply: 'Vou te passar para o suporte.', handoff: { required: true, queue: 'suporte', reason: 'pediu humano' })
+
+      expect { described_class.perform_now(message) }.to have_enqueued_job(Queues::AutoAssignJob)
+
+      conversation.reload
+      expect(conversation).to be_open
+      expect(conversation.queue_id).to eq(support_queue.id)
+      expect(conversation.team_id).to eq(team.id)
+      expect(conversation.assignee_agent_bot).to be_nil
+      note = conversation.messages.where(private: true).last
+      expect(note.content).to include('Suporte', 'pediu humano')
+    end
+
+    it 'handoff mesmo com reply vazio; fila que nao existe vai para a Fila padrao do bot' do
+      message = customer_says(conversation, 'boleto')
+      agent_answers(reply: nil, handoff: { required: true, queue: 'financeiro' })
+
+      described_class.perform_now(message)
+
+      expect(conversation.reload.queue_id).to eq(fallback_queue.id)
+      expect(conversation.messages.where(private: true).last.content).to include('financeiro')
+    end
+
+    it 'acao de handoff pendente tambem transfere' do
+      message = customer_says(conversation, 'oi')
+      agent_answers(reply: nil, actions: [{ type: 'handoff', status: 'pending', queue: 'Suporte' }])
+
+      described_class.perform_now(message)
+
+      expect(conversation.reload.queue_id).to eq(support_queue.id)
+    end
+
+    it 'agente fora do ar: a conversa vai para a fila, para o cliente nao ficar sem resposta' do
+      message = customer_says(conversation, 'oi')
+      stub_request(:post, agent_url).to_timeout
+
+      described_class.perform_now(message)
+
+      conversation.reload
+      expect(conversation).to be_open
+      expect(conversation.queue_id).to eq(fallback_queue.id)
+      expect(conversation.messages.where(private: true).last.content).to include('não respondeu')
+    end
+
+    it 'agente respondeu erro HTTP: tambem vai para a fila' do
+      message = customer_says(conversation, 'oi')
+      stub_request(:post, agent_url).to_return(status: 500, body: 'erro')
+
+      described_class.perform_now(message)
+
+      expect(conversation.reload.queue_id).to eq(fallback_queue.id)
+    end
+
+    it 'atendente assumiu enquanto o agente pensava: nada vai ao cliente' do
+      message = customer_says(conversation, 'oi')
+      human = create(:user, account: account)
+      stub_request(:post, agent_url).to_return do
+        conversation.reload.update!(assignee: human, status: :open)
+        { status: 200, body: { reply: 'resposta atrasada', handoff: { required: true, queue: 'suporte' } }.to_json }
+      end
+
+      described_class.perform_now(message)
+
+      expect(conversation.messages.outgoing.where(content: 'resposta atrasada')).to be_empty
+      expect(conversation.reload.assignee).to eq(human)
+      expect(conversation.queue_id).to be_nil
+    end
+
+    it 'chamado pendente: o DSConnect abre na Mesa/Estagio do bot, com a categoria pelo nome, e liga ao chat' do
+      message = customer_says(conversation, 'erro na nota')
+      agent_answers(reply: 'Abri um chamado.', actions: [{
+                      type: 'ticket', status: 'pending',
+                      ticket: { title: 'Erro ao emitir nota', description: 'Cliente nao consegue emitir', category: 'erro', priority: 'high' }
+                    }])
+
+      described_class.perform_now(message)
+
+      ticket = conversation.reload.tickets.last
+      expect(ticket).to have_attributes(title: 'Erro ao emitir nota', team_id: team.id, ticket_column_id: column.id,
+                                        priority: 'high', contact_id: contact.id, company_id: company.id)
+      expect(ticket.ticket_category.name).to eq('Erro')
+    end
+
+    it 'chamado pendente com categoria que nao existe: nota interna para abrir na mao' do
+      message = customer_says(conversation, 'oi')
+      agent_answers(reply: nil, actions: [{ type: 'ticket', status: 'pending', ticket: { title: 'X', description: 'Y', category: 'Inexistente' } }])
+
+      expect { described_class.perform_now(message) }.not_to change(Ticket, :count)
+      expect(conversation.messages.where(private: true).last.content).to include('Abra o chamado manualmente', 'Inexistente')
+    end
+
+    it 'chamado ja criado pelo agente: so liga ao chat, e o numero vai nas proximas mensagens' do
+      ticket = create(:ticket, ticket_column: column, account: account)
+      message = customer_says(conversation, 'oi')
+      agent_answers(reply: 'Chamado aberto.', actions: [{ type: 'ticket', status: 'created', ticketNumber: ticket.display_id }])
+
+      described_class.perform_now(message)
+
+      expect(conversation.reload.tickets).to eq([ticket])
+      expect(AttendantAgent::PayloadBuilder.new(message: customer_says(conversation, 'e ai?')).perform[:ticketNumber]).to eq(ticket.display_id)
+    end
+
+    it 'conversa resolvida que o cliente reabre volta para o agente e sai da fila antiga' do
+      conversation.update!(assignee_agent_bot: nil, status: :resolved, queue: support_queue)
+      message = customer_says(conversation, 'voltei')
+      agent_answers(reply: 'Oi de novo!')
+
+      described_class.perform_now(message)
+
+      conversation.reload
+      expect(conversation).to be_pending
+      expect(conversation.assignee_agent_bot).to eq(bot)
+      expect(conversation.queue_id).to be_nil
+      expect(conversation.messages.outgoing.last.content).to eq('Oi de novo!')
+    end
+  end
+
+  describe 'atendente responde enquanto o agente conversa' do
+    it 'a conversa passa a ser dele e o agente para' do
+      conversation = new_conversation
+      human = create(:user, account: account)
+      create(:inbox_member, inbox: inbox, user: human)
+
+      perform_enqueued_jobs(only: AttendantAgent::ReleaseJob) do
+        create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: human, content: 'Oi, sou a Ana')
+      end
+
+      conversation.reload
+      expect(conversation).to be_open
+      expect(conversation.assignee).to eq(human)
+      expect(conversation.assignee_agent_bot).to be_nil
+      expect { customer_says(conversation, 'oi Ana') }.not_to have_enqueued_job(described_class)
+    end
+  end
+
+  it 'a distribuicao da fila nao pega conversa que ainda esta com o agente' do
+    conversation = new_conversation
+    conversation.update!(queue: support_queue)
+    service = Queues::DistributionService.new(conversation.reload)
+    allow(service).to receive(:next_agent).and_return(create(:user, account: account))
+
+    expect { service.perform }.not_to(change { conversation.reload.assignee_id })
+  end
+
+  it 'conversa resolvida: avisa o agente para esquecer o chat' do
+    conversation = new_conversation
+    stub = stub_request(:post, "https://agente.test/v1/dsconnect/chats/#{conversation.id}/reset")
+
+    perform_enqueued_jobs(only: AttendantAgent::ResetJob) { conversation.resolved! }
+
+    expect(stub).to have_been_requested
+  end
+end

@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-reopen-from-detail-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'fix',
+    title: 'Reabrir ticket pela tela do ticket',
+    description:
+      'O "Reabrir" no menu de ações de um ticket encerrado ou cancelado voltou a funcionar para quem pode reabrir: administrador, responsável ou membro da Mesa.',
+  },
+  {
+    id: 'attendant-agent-2026-12-03',
+    date: '3 de dezembro de 2026',
+    isoDate: '2026-12-03',
+    platform: 'web',
+    type: 'feature',
+    title: 'Agente de atendimento nas caixas de entrada',
+    description:
+      'Novo tipo de bot em Configurações > Bots: o Agente de atendimento responde o cliente e, quando precisa de uma pessoa, passa a conversa para a fila. Ele é ligado por caixa de entrada, na aba Bot, e as caixas sem ele continuam como antes. A ficha da empresa ganhou o campo "Nome no DueRules", que o agente usa para consultar a base do cliente.',
+  },
+  {
     id: 'dev-module-version-from-detail-2026-12-03',
     date: '3 de dezembro de 2026',
     isoDate: '2026-12-03',

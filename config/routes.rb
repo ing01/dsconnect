@@ -120,6 +120,7 @@ Rails.application.routes.draw do
           patch :route, on: :member
           resources :comments, controller: 'ticket_comments', only: [:index]
           resources :attachments, controller: 'ticket_attachments', only: [:index, :create]
+          resources :conversations, controller: 'ticket_conversations', only: [:index, :create, :destroy]
         end
         resources :teams, only: [:index]
         resources :companies, only: [:index, :show]

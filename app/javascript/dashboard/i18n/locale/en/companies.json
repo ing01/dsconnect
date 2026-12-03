@@ -281,7 +281,8 @@
           "CLASSIFICATION_LEVEL": "Classification level (1 to 5)",
           "CAMPAIGN_OPT_IN": "Receive automatic campaign messages",
           "STATUS": "Status",
-          "DEFAULT_QUEUE": "Default queue"
+          "DEFAULT_QUEUE": "Default queue",
+          "DUERULES_CLIENT": "DueRules name"
         },
         "NICHE": {
           "NONE": "None",
@@ -334,6 +335,10 @@
           "ADDRESS": "Address",
           "CLASSIFICATION": "Classification",
           "CONTRACT": "Contract & billing"
+        },
+        "DUERULES_CLIENT": {
+          "PLACEHOLDER": "E.g.: eletrosul",
+          "HELP": "This company name exactly as in DueRules. The attendant agent uses it to search the right customer knowledge base."
         },
         "DEFAULT_QUEUE": {
           "NONE": "None (uses the inbox queue)",

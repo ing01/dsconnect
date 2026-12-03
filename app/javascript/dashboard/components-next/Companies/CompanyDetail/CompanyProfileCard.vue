@@ -87,6 +87,7 @@ const form = reactive({
   specialistId: 0,
   defaultQueueId: 0,
   classificationLevel: 0,
+  duerulesClient: '',
   status: 'active',
   campaignOptIn: false,
   systemModuleIds: [],
@@ -135,6 +136,7 @@ const hasChanges = computed(
     (form.defaultQueueId || 0) !== (props.company?.defaultQueueId || 0) ||
     (form.classificationLevel || 0) !==
       (props.company?.classificationLevel || 0) ||
+    form.duerulesClient.trim() !== (props.company?.duerulesClient || '') ||
     form.status !== (props.company?.status || 'active') ||
     form.campaignOptIn !== Boolean(props.company?.campaignOptIn) ||
     !sameModuleSelection.value
@@ -169,6 +171,7 @@ const syncForm = company => {
   form.specialistId = company?.specialistId || 0;
   form.defaultQueueId = company?.defaultQueueId || 0;
   form.classificationLevel = company?.classificationLevel || 0;
+  form.duerulesClient = company?.duerulesClient || '';
   form.status = company?.status || 'active';
   form.campaignOptIn = Boolean(company?.campaignOptIn);
   form.systemModuleIds = (company?.systemModules || []).map(m => m.id);
@@ -191,6 +194,7 @@ watch(
     props.company?.specialistId,
     props.company?.defaultQueueId,
     props.company?.classificationLevel,
+    props.company?.duerulesClient,
     props.company?.status,
     props.company?.campaignOptIn,
     JSON.stringify(props.company?.systemModules || []),
@@ -244,6 +248,7 @@ const handleUpdateCompany = async () => {
       specialistId: form.specialistId || null,
       defaultQueueId: form.defaultQueueId || null,
       classificationLevel: form.classificationLevel || null,
+      duerulesClient: form.duerulesClient.trim() || null,
       status: form.status,
       campaignOptIn: form.campaignOptIn,
       systemModuleIds: form.systemModuleIds,
@@ -469,6 +474,19 @@ onMounted(() => {
               :disabled="isUpdating"
             />
           </div>
+          <!-- O nome da empresa no DueRules, que o Agente de atendimento usa para
+               consultar a base certa. Nao da para deduzir: precisa ser informado. -->
+          <Input
+            v-model="form.duerulesClient"
+            v-tooltip.top="t('COMPANIES.DETAIL.PROFILE.DUERULES_CLIENT.HELP')"
+            :label="t('COMPANIES.DETAIL.PROFILE.FIELDS.DUERULES_CLIENT')"
+            :placeholder="
+              t('COMPANIES.DETAIL.PROFILE.DUERULES_CLIENT.PLACEHOLDER')
+            "
+            :disabled="isUpdating"
+            custom-input-class="h-8 !pt-1 !pb-1"
+            data-testid="company-duerules-client"
+          />
           <div class="flex flex-col gap-1">
             <label class="text-sm text-n-slate-11">
               {{ t('COMPANIES.DETAIL.PROFILE.FIELDS.STATUS') }}

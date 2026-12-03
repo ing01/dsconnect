@@ -14,7 +14,10 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   end
 
   def update
-    @agent_bot.update!(permitted_params.except(:avatar_url))
+    attributes = permitted_params.except(:avatar_url)
+    # O token nunca volta para a tela: em branco na edicao = manter o atual.
+    attributes = attributes.except(:auth_token) if attributes[:auth_token].blank?
+    @agent_bot.update!(attributes)
     process_avatar_from_url
   end
 
@@ -45,7 +48,8 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   end
 
   def permitted_params
-    params.permit(:name, :description, :outgoing_url, :avatar, :avatar_url, :bot_type, :conversation_flow_id, bot_config: {})
+    params.permit(:name, :description, :outgoing_url, :avatar, :avatar_url, :bot_type, :conversation_flow_id, :auth_token,
+                  bot_config: {})
   end
 
   def process_avatar_from_url

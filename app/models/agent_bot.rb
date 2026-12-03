@@ -41,10 +41,19 @@ class AgentBot < ApplicationRecord
                                     inverse_of: :assignee_agent_bot
   belongs_to :account, optional: true
   belongs_to :conversation_flow, optional: true
-  enum bot_type: { webhook: 0, flow: 1 }
+  # attendant: o Agente de atendimento externo (AttendantAgent::*). O DSConnect
+  # pergunta a ele o que responder a cada mensagem do cliente e entrega a resposta.
+  enum bot_type: { webhook: 0, flow: 1, attendant: 2 }
+
+  ATTENDANT_DEFAULT_TIMEOUT = 30
+  ATTENDANT_TIMEOUT_RANGE = (5..120)
+
+  # O token que o agente espera no `Authorization: Bearer` (entregue pela equipe dele).
+  encrypts :auth_token if Chatwoot.encryption_configured?
 
   validates :outgoing_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
   validates :conversation_flow, presence: true, if: :flow?
+  validates :outgoing_url, presence: true, if: :attendant?
 
   def available_name
     name
@@ -71,6 +80,19 @@ class AgentBot < ApplicationRecord
 
   def system_bot?
     account.nil?
+  end
+
+  # Configuracao do Agente de atendimento (em `bot_config`):
+  #   timeout_seconds  - quanto esperar a resposta (o agente junta mensagens por ~4s e depois consulta a IA)
+  #   default_queue_id - para onde vai o chat quando o agente pede uma fila que nao existe, ou falha
+  #   ticket_team_id / ticket_column_id - Mesa e Estagio dos chamados que o DSConnect abre pelo agente
+  def attendant_timeout
+    value = bot_config['timeout_seconds'].to_i
+    value.positive? ? value.clamp(ATTENDANT_TIMEOUT_RANGE) : ATTENDANT_DEFAULT_TIMEOUT
+  end
+
+  def attendant_setting_id(key)
+    bot_config[key].presence&.to_i
   end
 end
 

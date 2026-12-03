@@ -37,6 +37,8 @@ else
 end
 json.system_modules resource.system_modules.map { |system_module| { id: system_module.id, name: system_module.name } }
 json.classification_level resource.classification_level
+# O nome da empresa no DueRules, enviado ao Agente de atendimento.
+json.duerules_client resource.duerules_client
 json.campaign_opt_in resource.campaign_opt_in
 json.blocked resource.blocked
 json.status resource.status

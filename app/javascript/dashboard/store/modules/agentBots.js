@@ -4,6 +4,17 @@ import AgentBotsAPI from '../../api/agentBots';
 import InboxesAPI from '../../api/inboxes';
 import { throwErrorMessage } from '../utils/api';
 
+// Agente de atendimento: `bot_config` vai campo a campo no FormData (vazio = limpar) e
+// o token so' quando foi digitado.
+export const appendAttendantFields = (formData, data) => {
+  if (data.bot_config) {
+    Object.entries(data.bot_config).forEach(([key, value]) => {
+      formData.append(`bot_config[${key}]`, value ?? '');
+    });
+  }
+  if (data.auth_token) formData.append('auth_token', data.auth_token);
+};
+
 export const state = {
   records: [],
   uiFlags: {
@@ -62,6 +73,7 @@ export const actions = {
       if (botData.conversation_flow_id) {
         formData.append('conversation_flow_id', botData.conversation_flow_id);
       }
+      appendAttendantFields(formData, botData);
 
       // Add avatar file if available
       if (botData.avatar) {
@@ -91,6 +103,7 @@ export const actions = {
       if (data.conversation_flow_id) {
         formData.append('conversation_flow_id', data.conversation_flow_id);
       }
+      appendAttendantFields(formData, data);
 
       if (data.avatar) {
         formData.append('avatar', data.avatar);

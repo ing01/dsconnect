@@ -5,6 +5,7 @@ class AgentBotListener < BaseListener
     event_name = __method__.to_s
     payload = conversation.webhook_data.merge(event: event_name)
     agent_bots_for(inbox, conversation).each { |agent_bot| process_webhook_bot_event(agent_bot, payload) }
+    AttendantAgent::EventRouter.conversation_resolved(conversation)
   end
 
   def conversation_opened(event)
@@ -36,6 +37,7 @@ class AgentBotListener < BaseListener
   def message_created(event)
     message = extract_message_and_account(event)[0]
     inbox = message.inbox
+    AttendantAgent::EventRouter.message_created(message)
     return unless message.webhook_sendable?
 
     method_name = __method__.to_s
@@ -84,6 +86,8 @@ class AgentBotListener < BaseListener
 
   def process_webhook_bot_event(agent_bot, payload)
     return if agent_bot.outgoing_url.blank?
+    # O Agente de atendimento tem contrato proprio (AttendantAgent::EventRouter), nao o webhook.
+    return if agent_bot.attendant?
 
     AgentBots::WebhookJob.perform_later(agent_bot.outgoing_url, payload, :agent_bot_webhook,
                                         secret: agent_bot.secret, delivery_id: SecureRandom.uuid)

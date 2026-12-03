@@ -71,9 +71,11 @@ class Api::V1::Integrations::TicketsController < Api::V1::Integrations::BaseCont
     @ticket.team_id ||= @ticket.ticket_column&.team_id
     validate_new_dev_fields!
     validate_new_company!
+    conversation = linked_conversation
     ActiveRecord::Base.transaction do
       @ticket.save!
       apply_company_level(@ticket.company, create_params)
+      TicketConversation.create!(account_id: current_account.id, ticket: @ticket, conversation: conversation) if conversation
     end
     @ticket.reload
     render :show, status: :created
@@ -117,6 +119,13 @@ class Api::V1::Integrations::TicketsController < Api::V1::Integrations::BaseCont
     params[:id]
   end
 
+  # `conversation_id` (no ticket ou na raiz): o chamado ja nasce ligado a conversa.
+  # Conversa de outra conta ou inexistente: 404, antes de gravar o chamado.
+  def linked_conversation
+    id = params.dig(:ticket, :conversation_id).presence || params[:conversation_id].presence
+    current_account.conversations.find(id) if id
+  end
+
   # Um filtro de igualdade por parametro->coluna; `created_after`/`updated_after`
   # sao faixa (`..`), tratados a parte por nao caberem no mesmo molde de `where`.
   EQUALITY_FILTERS = {
@@ -133,8 +142,8 @@ class Api::V1::Integrations::TicketsController < Api::V1::Integrations::BaseCont
     checked_development_type(params[:development_type]) if params[:development_type].present?
     # Sprint que nao existe (ou de outra conta) e' 404, como em todo id desta API - nao uma lista vazia.
     Sprint.where(account_id: current_account.id).find(params[:sprint_id]) if params[:sprint_id].present?
-    scope = current_account.tickets.includes(:team, :ticket_column, :ticket_category, :company, :assignee, :children)
-    scope = apply_equality_filters(scope)
+    scope = current_account.tickets.includes(:team, :ticket_column, :ticket_category, :company, :assignee, :children, :conversations)
+    scope = apply_conversation_filter(apply_equality_filters(scope))
     scope = apply_jira_key_filter(scope)
     scope = scope.where(created_at: params[:created_after]..) if params[:created_after].present?
     scope = scope.where(updated_at: params[:updated_after]..) if params[:updated_after].present?
@@ -147,6 +156,13 @@ class Api::V1::Integrations::TicketsController < Api::V1::Integrations::BaseCont
 
       current_scope.where(column => params[param_name])
     end
+  end
+
+  # Os chamados ligados a uma conversa (o `chatId` do Agente de atendimento).
+  def apply_conversation_filter(scope)
+    return scope if params[:conversation_id].blank?
+
+    scope.where(id: TicketConversation.where(conversation_id: params[:conversation_id]).select(:ticket_id))
   end
 
   # A key do card no Jira (o "DM-3634" da aba Desenvolvimento). Fora da tabela de igualdade porque a

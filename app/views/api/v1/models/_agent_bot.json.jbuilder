@@ -10,3 +10,5 @@ json.account_id resource.account_id
 json.access_token resource.access_token if resource.access_token.present? && Current.account_user&.administrator?
 json.secret resource.secret if !resource.system_bot? && Current.account_user&.administrator?
 json.system_bot resource.system_bot?
+# O token do Agente de atendimento nunca sai daqui: so' se ja foi informado.
+json.auth_token_configured resource.auth_token.present?

@@ -7,6 +7,8 @@ class Queues::DistributionService
   def perform
     return if @queue.blank? || @queue.manual?
     return if @conversation.assignee_id.present?
+    # Ainda com o Agente de atendimento: so' distribui depois do handoff.
+    return if AttendantAgent::Holding.holding?(@conversation)
 
     agent = next_agent
     return if agent.blank?

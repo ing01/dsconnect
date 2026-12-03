@@ -14,6 +14,11 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import AccessToken from 'dashboard/routes/dashboard/settings/profile/AccessToken.vue';
+import {
+  attendantConfigFromBot,
+  attendantPayload,
+  needsUrl,
+} from './attendantAgentConfig';
 
 const props = defineProps({
   type: {
@@ -45,11 +50,36 @@ const formState = reactive({
   conversationFlowId: null,
   botAvatar: null,
   botAvatarUrl: '',
+  ...attendantConfigFromBot(),
 });
 
-const conversationFlows = useMapGetter('conversationFlows/getConversationFlows');
+// Agente de atendimento: Mesa/Estagio dos chamados e Fila padrao do handoff.
+const teams = useMapGetter('teams/getTeams');
+const queues = useMapGetter('queues/getQueues');
+const ticketColumns = computed(() =>
+  formState.ticketTeamId
+    ? store.getters['ticketColumns/getColumns'](formState.ticketTeamId) || []
+    : []
+);
+const activeQueues = computed(() =>
+  (queues.value || []).filter(
+    queue => queue.active || queue.id === formState.defaultQueueId
+  )
+);
+watch(
+  () => formState.ticketTeamId,
+  teamId => {
+    if (teamId) store.dispatch('ticketColumns/fetchColumns', teamId);
+  }
+);
+
+const conversationFlows = useMapGetter(
+  'conversationFlows/getConversationFlows'
+);
 onMounted(() => {
   store.dispatch('conversationFlows/get');
+  store.dispatch('teams/get');
+  store.dispatch('queues/get');
 });
 
 const [showAccessToken, toggleAccessToken] = useToggle();
@@ -67,11 +97,11 @@ const v$ = useVuelidate(
     botUrl: {
       required: helpers.withMessage(
         () => t('AGENT_BOTS.FORM.ERRORS.URL'),
-        requiredIf(() => formState.botType === 'webhook')
+        requiredIf(() => needsUrl(formState.botType))
       ),
       url: helpers.withMessage(
         () => t('AGENT_BOTS.FORM.ERRORS.VALID_URL'),
-        value => formState.botType !== 'webhook' || !value || url(value)
+        value => !needsUrl(formState.botType) || !value || url(value)
       ),
     },
     conversationFlowId: {
@@ -137,6 +167,7 @@ const resetForm = () => {
     conversationFlowId: null,
     botAvatar: null,
     botAvatarUrl: '',
+    ...attendantConfigFromBot(),
   });
   v$.value.$reset();
 };
@@ -173,10 +204,12 @@ const handleSubmit = async () => {
   const botData = {
     name: formState.botName,
     description: formState.botDescription,
-    outgoing_url: formState.botType === 'webhook' ? formState.botUrl : '',
+    outgoing_url: needsUrl(formState.botType) ? formState.botUrl : '',
     bot_type: formState.botType,
-    conversation_flow_id: formState.botType === 'flow' ? formState.conversationFlowId : null,
+    conversation_flow_id:
+      formState.botType === 'flow' ? formState.conversationFlowId : null,
     avatar: formState.botAvatar,
+    ...attendantPayload(formState),
   };
 
   const isCreate = props.type === MODAL_TYPES.CREATE;
@@ -245,6 +278,7 @@ const initializeForm = () => {
     formState.botType = botType || 'webhook';
     formState.conversationFlowId = conversationFlowId || null;
     formState.botAvatarUrl = thumbnail || '';
+    Object.assign(formState, attendantConfigFromBot(props.selectedBot));
 
     if (props.type === MODAL_TYPES.EDIT) {
       if (botAccessToken) accessToken.value = botAccessToken;
@@ -360,23 +394,123 @@ defineExpose({ dialogRef });
             {{ $t('AGENT_BOTS.FORM.BOT_TYPE.LABEL') }}
           </label>
           <select v-model="formState.botType">
-            <option value="webhook">{{ $t('AGENT_BOTS.FORM.BOT_TYPE.WEBHOOK') }}</option>
-            <option value="flow">{{ $t('AGENT_BOTS.FORM.BOT_TYPE.FLOW') }}</option>
+            <option value="webhook">
+              {{ $t('AGENT_BOTS.FORM.BOT_TYPE.WEBHOOK') }}
+            </option>
+            <option value="flow">
+              {{ $t('AGENT_BOTS.FORM.BOT_TYPE.FLOW') }}
+            </option>
+            <option value="attendant">
+              {{ $t('AGENT_BOTS.FORM.BOT_TYPE.ATTENDANT') }}
+            </option>
           </select>
         </div>
 
         <Input
-          v-if="formState.botType === 'webhook'"
+          v-if="needsUrl(formState.botType)"
           id="bot-url"
           v-model="formState.botUrl"
-          :label="$t('AGENT_BOTS.FORM.WEBHOOK_URL.LABEL')"
+          :label="
+            formState.botType === 'attendant'
+              ? $t('AGENT_BOTS.FORM.ATTENDANT.URL')
+              : $t('AGENT_BOTS.FORM.WEBHOOK_URL.LABEL')
+          "
           :placeholder="$t('AGENT_BOTS.FORM.WEBHOOK_URL.PLACEHOLDER')"
           :message="botUrlError"
           :message-type="botUrlError ? 'error' : 'info'"
           @blur="v$.botUrl.$touch()"
         />
 
-        <div v-else class="flex flex-col gap-1">
+        <!-- Agente de atendimento: token fixo, tempo de espera, Mesa/Estagio dos
+             chamados que o DSConnect abre por ele e a Fila padrao do handoff. -->
+        <div
+          v-if="formState.botType === 'attendant'"
+          class="flex flex-col gap-4"
+          data-testid="attendant-config"
+        >
+          <p class="text-sm text-n-slate-11">
+            {{ $t('AGENT_BOTS.FORM.ATTENDANT.HELP') }}
+          </p>
+          <Input
+            id="bot-auth-token"
+            v-model="formState.authToken"
+            type="password"
+            autocomplete="new-password"
+            :label="$t('AGENT_BOTS.FORM.ATTENDANT.TOKEN')"
+            :placeholder="
+              formState.authTokenConfigured
+                ? $t('AGENT_BOTS.FORM.ATTENDANT.TOKEN_KEEP')
+                : $t('AGENT_BOTS.FORM.ATTENDANT.TOKEN_PLACEHOLDER')
+            "
+          />
+          <Input
+            id="bot-timeout"
+            v-model="formState.timeoutSeconds"
+            type="number"
+            min="5"
+            max="120"
+            :label="$t('AGENT_BOTS.FORM.ATTENDANT.TIMEOUT')"
+            :message="$t('AGENT_BOTS.FORM.ATTENDANT.TIMEOUT_HELP')"
+          />
+          <div class="flex flex-col gap-1">
+            <label class="mb-0.5 text-sm font-medium text-n-slate-12">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.DEFAULT_QUEUE') }}
+            </label>
+            <select v-model="formState.defaultQueueId">
+              <option :value="null">
+                {{ $t('AGENT_BOTS.FORM.ATTENDANT.DEFAULT_QUEUE_NONE') }}
+              </option>
+              <option
+                v-for="queue in activeQueues"
+                :key="queue.id"
+                :value="queue.id"
+              >
+                {{ queue.name }}
+              </option>
+            </select>
+            <span class="text-xs text-n-slate-11">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.DEFAULT_QUEUE_HELP') }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="mb-0.5 text-sm font-medium text-n-slate-12">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.TICKET_TEAM') }}
+            </label>
+            <select v-model="formState.ticketTeamId">
+              <option :value="null">
+                {{ $t('AGENT_BOTS.FORM.ATTENDANT.NONE') }}
+              </option>
+              <option v-for="team in teams" :key="team.id" :value="team.id">
+                {{ team.name }}
+              </option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="mb-0.5 text-sm font-medium text-n-slate-12">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.TICKET_COLUMN') }}
+            </label>
+            <select
+              v-model="formState.ticketColumnId"
+              :disabled="!formState.ticketTeamId"
+            >
+              <option :value="null">
+                {{ $t('AGENT_BOTS.FORM.ATTENDANT.FIRST_COLUMN') }}
+              </option>
+              <option
+                v-for="column in ticketColumns"
+                :key="column.id"
+                :value="column.id"
+              >
+                {{ column.name }}
+              </option>
+            </select>
+            <span class="text-xs text-n-slate-11">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.TICKET_HELP') }}
+            </span>
+          </div>
+        </div>
+
+        <div v-if="formState.botType === 'flow'" class="flex flex-col gap-1">
           <label class="mb-0.5 text-sm font-medium text-n-slate-12">
             {{ $t('AGENT_BOTS.FORM.CONVERSATION_FLOW.LABEL') }}
           </label>
@@ -384,7 +518,11 @@ defineExpose({ dialogRef });
             <option :value="null" disabled>
               {{ $t('AGENT_BOTS.FORM.CONVERSATION_FLOW.PLACEHOLDER') }}
             </option>
-            <option v-for="flow in conversationFlows" :key="flow.id" :value="flow.id">
+            <option
+              v-for="flow in conversationFlows"
+              :key="flow.id"
+              :value="flow.id"
+            >
               {{ flow.name }}
             </option>
           </select>

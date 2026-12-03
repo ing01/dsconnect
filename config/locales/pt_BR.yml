@@ -612,6 +612,19 @@ pt_BR:
       handoff: 'Transferindo para que outro agente dê assistência.'
     flow:
       no_match_prefix: 'Desculpe, não entendi. Por favor escolha uma das opções abaixo:'
+    attendant_agent:
+      handoff: 'Agente de atendimento passou a conversa para a fila: %{queue}.'
+      no_queue: 'nenhuma (sem fila configurada)'
+      requested_queue: 'O agente pediu a fila "%{queue}", que não existe com esse nome.'
+      reason: 'Motivo: %{reason}'
+      failed: 'o agente de atendimento não respondeu (%{error})'
+      ticket_title: 'Atendimento de %{name}'
+      ticket_failed: 'O agente de atendimento pediu para abrir um chamado, mas não foi possível: %{error}. Abra o chamado manualmente.'
+      no_team: 'o bot não tem a Mesa dos chamados configurada'
+      fields:
+        title: 'Título'
+        category: 'Categoria'
+        description: 'Descrição'
     messages:
       instagram_story_content: '%{story_sender} mencionou você na conversa: '
       instagram_deleted_story_content: Este Story não está mais disponível.

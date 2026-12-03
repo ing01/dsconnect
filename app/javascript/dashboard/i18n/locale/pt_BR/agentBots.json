@@ -101,7 +101,25 @@
       "BOT_TYPE": {
         "LABEL": "Tipo",
         "WEBHOOK": "Webhook",
-        "FLOW": "Fluxo (Chatbot)"
+        "FLOW": "Fluxo (Chatbot)",
+        "ATTENDANT": "Agente de atendimento"
+      },
+      "ATTENDANT": {
+        "HELP": "O DSConnect pergunta ao agente o que responder a cada mensagem do cliente. Enquanto ele conversa, a conversa fica Pendente; quando ele pede uma pessoa (ou não responde), ela vai para a fila. Ative em cada caixa de entrada, na aba Bot.",
+        "URL": "Endereço do agente",
+        "TOKEN": "Token do agente",
+        "TOKEN_PLACEHOLDER": "Token entregue pela equipe do agente",
+        "TOKEN_KEEP": "Token já informado (deixe em branco para manter)",
+        "TIMEOUT": "Tempo de espera da resposta (segundos)",
+        "TIMEOUT_HELP": "De 5 a 120. Em branco: 30. Passou disso, a conversa vai para a fila.",
+        "DEFAULT_QUEUE": "Fila padrão",
+        "DEFAULT_QUEUE_NONE": "Nenhuma (usa a fila da empresa ou da caixa)",
+        "DEFAULT_QUEUE_HELP": "Usada quando o agente pede uma fila que não existe com aquele nome, ou quando ele não responde.",
+        "TICKET_TEAM": "Mesa dos chamados",
+        "TICKET_COLUMN": "Estágio dos chamados",
+        "NONE": "Nenhuma",
+        "FIRST_COLUMN": "Primeiro estágio da Mesa",
+        "TICKET_HELP": "Onde o DSConnect abre o chamado quando o agente não conseguiu abrir."
       },
       "CONVERSATION_FLOW": {
         "LABEL": "Fluxo",

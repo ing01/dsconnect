@@ -226,6 +226,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
       :default_queue_id,
       :classification_level,
       :status,
+      :duerules_client,
       *allowed_billing_attrs,
       additional_attributes: {},
       custom_attributes: {},

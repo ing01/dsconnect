@@ -101,7 +101,25 @@
       "BOT_TYPE": {
         "LABEL": "Type",
         "WEBHOOK": "Webhook",
-        "FLOW": "Flow (Chatbot)"
+        "FLOW": "Flow (Chatbot)",
+        "ATTENDANT": "Attendant agent"
+      },
+      "ATTENDANT": {
+        "HELP": "DSConnect asks the agent what to answer to each customer message. While it talks, the conversation stays Pending; when it asks for a person (or does not answer), it goes to the queue. Enable it in each inbox, on the Bot tab.",
+        "URL": "Agent address",
+        "TOKEN": "Agent token",
+        "TOKEN_PLACEHOLDER": "Token provided by the agent team",
+        "TOKEN_KEEP": "Token already set (leave blank to keep it)",
+        "TIMEOUT": "Answer timeout (seconds)",
+        "TIMEOUT_HELP": "From 5 to 120. Blank: 30. After that, the conversation goes to the queue.",
+        "DEFAULT_QUEUE": "Default queue",
+        "DEFAULT_QUEUE_NONE": "None (uses the company or inbox queue)",
+        "DEFAULT_QUEUE_HELP": "Used when the agent asks for a queue that does not exist with that name, or does not answer.",
+        "TICKET_TEAM": "Tickets Mesa",
+        "TICKET_COLUMN": "Tickets stage",
+        "NONE": "None",
+        "FIRST_COLUMN": "First stage of the Mesa",
+        "TICKET_HELP": "Where DSConnect opens the ticket when the agent could not open it."
       },
       "CONVERSATION_FLOW": {
         "LABEL": "Flow",

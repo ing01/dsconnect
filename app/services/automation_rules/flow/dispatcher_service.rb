@@ -13,6 +13,10 @@ class AutomationRules::Flow::DispatcherService
     # classicas por cima"; so `false` cai nas acoes de sempre.
     def start(rule:, conversation:)
       return false if rule.flow_steps.blank?
+      # Caixa com Agente de atendimento: quem faz a triagem e' o agente. O fluxo nao comeca
+      # nem durante a conversa com ele nem depois do handoff (por cima do atendente), e o
+      # evento nao cai nas acoes classicas da regra.
+      return true if AttendantAgent::Holding.inbox_bot(conversation.inbox).present?
       # Uma conversa nao entra duas vezes na mesma triagem: se ja ha execucao
       # viva (rodando OU esperando resposta), a que existe e que manda - mas
       # o evento continua sendo do fluxo (`true`), nunca das acoes classicas.

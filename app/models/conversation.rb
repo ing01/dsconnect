@@ -324,6 +324,11 @@ class Conversation < ApplicationRecord
     company_default_queue || inbox_default_queue
   end
 
+  # A empresa do cliente: a identificada pela triagem, senao a do contato.
+  def customer_company
+    routing_company
+  end
+
   def assignee_at_open_chats_limit?(user_id)
     limit = distribution_max_open_chats
     return false unless limit.positive?
@@ -506,6 +511,8 @@ class Conversation < ApplicationRecord
   # A Fila padrao da Empresa do cliente vem antes da caixa.
   def route_to_inbox_default_queue
     return if queue_id.present? || assignee_id.present?
+    # Caixa com Agente de atendimento: a fila so' vem no handoff (AttendantAgent::Handoff).
+    return if AttendantAgent::Holding.takes_new?(self)
 
     default_queue = routing_default_queue
     return if default_queue.blank?
@@ -519,6 +526,7 @@ class Conversation < ApplicationRecord
   # quem decide a Fila e' o proprio fluxo (handoff).
   def route_to_default_queue_without_automation
     return if queue_id.present? || assignee_id.present?
+    return if AttendantAgent::Holding.takes_new?(self)
 
     default_queue_id = account.helpdesk_default_queue_id
     return if default_queue_id.blank? || account.automation_rules.active.exists?

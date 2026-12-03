@@ -593,6 +593,19 @@ en:
       handoff: 'Transferring to another agent for further assistance.'
     flow:
       no_match_prefix: "Sorry, I didn't understand that. Please choose one of the options below:"
+    attendant_agent:
+      handoff: 'The attendant agent moved the conversation to the queue: %{queue}.'
+      no_queue: 'none (no queue configured)'
+      requested_queue: 'The agent asked for the queue "%{queue}", which does not exist with that name.'
+      reason: 'Reason: %{reason}'
+      failed: 'the attendant agent did not answer (%{error})'
+      ticket_title: 'Support for %{name}'
+      ticket_failed: 'The attendant agent asked to open a ticket, but it was not possible: %{error}. Open the ticket manually.'
+      no_team: 'the bot has no Mesa configured for tickets'
+      fields:
+        title: 'Title'
+        category: 'Category'
+        description: 'Description'
     messages:
       instagram_story_content: '%{story_sender} mentioned you in the story: '
       instagram_deleted_story_content: This story is no longer available.

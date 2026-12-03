@@ -101,6 +101,13 @@ json.customer_communications resource.ticket_customer_communications.sort_by(&:c
   json.author_name communication.author_name
 end
 
+# As conversas (chats) ligadas ao chamado. `id` e' o `chatId` do Agente de atendimento.
+json.conversations resource.conversations do |conversation|
+  json.id conversation.id
+  json.display_id conversation.display_id
+  json.status conversation.status
+end
+
 json.attachments resource.ticket_attachments do |attachment|
   json.id attachment.id
   json.filename attachment.file.filename.to_s
