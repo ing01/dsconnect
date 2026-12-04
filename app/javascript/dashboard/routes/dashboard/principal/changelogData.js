@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'data-export-fix-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'fix',
+    title: 'Exportar dados volta a gerar as planilhas',
+    description:
+      'As exportações de Configurações > Dados > Exportar ficavam paradas em "Na fila". Agora a planilha é gerada, e a mensagem de erro, quando houver, aparece em português.',
+  },
+  {
     id: 'timer-edit-before-log-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',
