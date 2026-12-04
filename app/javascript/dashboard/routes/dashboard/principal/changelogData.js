@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'greeting-line-breaks-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'fix',
+    title: 'Saudação do WhatsApp com as quebras de linha',
+    description:
+      'A mensagem de saudação escrita com Shift+Enter chegava no WhatsApp com tudo junto, sem as quebras de linha. Agora ela chega como foi escrita, com as linhas separadas, em todos os canais de texto.',
+  },
+  {
     id: 'sidebar-toggle-button-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',
