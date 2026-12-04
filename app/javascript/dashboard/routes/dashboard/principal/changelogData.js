@@ -8,6 +8,46 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'sidebar-toggle-button-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Botão para recolher o menu lateral',
+    description:
+      'No topo do menu lateral há um botão para recolher ou expandir o menu com um clique, sem precisar arrastar a borda. A escolha fica salva para você.',
+  },
+  {
+    id: 'theme-dracula-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'feature',
+    title: 'Tema Dracula',
+    description:
+      'Em Perfil > Aparência há uma nova paleta de cores, a Dracula, no padrão oficial do tema: roxo e rosa sobre o fundo escuro #282A36. No modo claro ela usa a Alucard, a versão clara oficial do Dracula. A escolha vale só para você, em qualquer aparelho.',
+  },
+  {
+    id: 'chat-gif-bank-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'feature',
+    title: 'Banco de GIFs no Chat Interno',
+    description:
+      'No Chat Interno, o botão GIF ao lado do emoji abre um banco de GIFs do Giphy: dá para pesquisar ou escolher entre os do momento, e um clique envia. O GIF aparece direto na conversa, como no Discord. Vale só para o Chat Interno, não para o atendimento aos clientes.',
+  },
+  {
+    id: 'data-export-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'feature',
+    title: 'Exportar dados para Excel',
+    description:
+      'Em Configurações > Dados > Exportar, o administrador gera planilhas de Clientes, Solicitantes, Tickets (com apontamentos), Conversas, Projetos e Sprints e Equipe, com filtro de período e situação. A planilha é montada em segundo plano e fica disponível por 7 dias. Senhas, chaves de API e o texto das mensagens não saem, e cada exportação fica registrada.',
+  },
+  {
     id: 'api-ticket-children-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',

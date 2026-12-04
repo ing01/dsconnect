@@ -59,6 +59,8 @@ module Tickets::Export::FullSheetColumns
       Column.new('Tarefa do projeto', ->(t, _h) { t.project_task_template&.name }),
       Column.new('Sprint', ->(t, _h) { t.sprint&.name }),
       Column.new('Tipo de desenvolvimento', ->(t, _h) { DEVELOPMENT_TYPES[t.development_type] }),
+      Column.new('Módulos para compilar', ->(t, _h) { t.compile_modules.join('; ').presence }),
+      Column.new('Compilar DLL', ->(t, h) { h.yes_no(t.compile_dll) }),
       Column.new('Conversas vinculadas', ->(t, _h) { t.conversations.map { |c| "##{c.display_id}" }.join('; ').presence }),
       # --- Impedimento
       Column.new('Impedido', ->(t, h) { h.yes_no(t.blocked?) }),

@@ -150,3 +150,12 @@ export const continuesBlock = (message, previous) => {
   // sequência da mesma pessoa acabava agrupada num bloco só.
   return message.createdAt - previous.createdAt < 5 * 60;
 };
+
+// Uma mensagem que e' so' o endereco de um GIF do Giphy aparece como a imagem,
+// como no Discord. Qualquer outro link continua sendo link.
+const GIF_URL_PATTERN = /^https:\/\/(?:media\d*|i)\.giphy\.com\/[^\s<>"]+$/;
+
+export const gifUrlFromBody = body => {
+  const text = (body || '').trim();
+  return GIF_URL_PATTERN.test(text) ? text : null;
+};

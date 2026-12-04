@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { parseMessage } from '../helpers/messageParser';
+import { gifUrlFromBody, parseMessage } from '../helpers/messageParser';
 import { ticketPreview } from '../helpers/ticketPreview';
 
 const props = defineProps({
@@ -11,13 +11,24 @@ const props = defineProps({
 const emit = defineEmits(['openTicket']);
 
 const parts = computed(() => parseMessage(props.body, props.users));
+// Mensagem que e' so' o endereco de um GIF do Giphy vira a imagem.
+const gifUrl = computed(() => gifUrlFromBody(props.body));
 
 // O título ainda vem de uma tabela local; o link já leva ao Ticket real.
 const ticketFor = id => ticketPreview(id);
 </script>
 
 <template>
+  <img
+    v-if="gifUrl"
+    :src="gifUrl"
+    alt="GIF"
+    loading="lazy"
+    class="object-contain max-w-full rounded-md max-h-60"
+    data-test="gif-image"
+  />
   <span
+    v-else
     class="text-sm leading-relaxed break-words whitespace-pre-wrap text-n-slate-12"
   >
     <template v-for="(part, index) in parts" :key="index">

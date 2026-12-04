@@ -29,6 +29,7 @@ const emit = defineEmits(['send', 'cancelReply']);
 // O mesmo seletor da caixa de resposta das Conversations: tem busca, categorias
 // e a lista completa, no lugar de um punhado de emojis fixos. Assincrono porque
 // carrega a tabela inteira de emojis, que nao precisa entrar no bundle da tela.
+const GifPicker = defineAsyncComponent(() => import('./GifPicker.vue'));
 const EmojiIconPicker = defineAsyncComponent(
   () =>
     import('dashboard/components-next/emoji-icon-picker/EmojiIconPicker.vue')
@@ -43,6 +44,7 @@ const { text: body, isRestored } = draft;
 const textareaRef = ref(null);
 const attachMenuOpen = ref(false);
 const emojiOpen = ref(false);
+const gifOpen = ref(false);
 // Os anexos ficam so' na memoria: sobrevivem a troca de sala, nao ao F5.
 const attachmentsByRoom = ref({});
 const pendingAttachments = computed(
@@ -291,6 +293,18 @@ const send = overrideBody => {
   });
 };
 
+// Um GIF sai na hora, como mensagem so' com o endereco dele (o chat desenha a
+// imagem). O que a pessoa estava digitando fica como estava.
+const sendGif = gif => {
+  gifOpen.value = false;
+  emit('send', {
+    body: gif.url,
+    attachments: [],
+    replyTo: props.replyTo?.id || null,
+    onSettled: () => {},
+  });
+};
+
 // Enter envia; Shift+Enter quebra linha sem enviar (comportamento nativo do
 // textarea, sem precisar de codigo aqui); Ctrl+Enter (Cmd+Enter no Mac)
 // quebra a linha no ponto do cursor E ja envia com ela, numa tecla so.
@@ -473,6 +487,21 @@ const onKeydown = event => {
           @paste="onPaste"
         />
       </div>
+
+      <OnClickOutside @trigger="gifOpen = false">
+        <div class="relative">
+          <button
+            type="button"
+            class="px-2 py-2 text-xs font-bold rounded-md text-n-slate-11 hover:bg-n-alpha-2"
+            :title="t('INTERNAL_CHAT.GIF.BUTTON')"
+            data-test="gif-button"
+            @click="gifOpen = !gifOpen"
+          >
+            {{ t('INTERNAL_CHAT.GIF.LABEL') }}
+          </button>
+          <GifPicker v-if="gifOpen" @select="sendGif" />
+        </div>
+      </OnClickOutside>
 
       <OnClickOutside @trigger="emojiOpen = false">
         <div class="relative">

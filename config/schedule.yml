@@ -82,3 +82,11 @@ implementation_overdue_date_notifier_job:
   cron: '0 6 * * *'
   class: 'Implementation::OverdueDateNotifierJob'
   queue: scheduled_jobs
+
+# executed daily at 0330 UTC
+# apaga o arquivo das exportacoes de dados vencidas (o registro fica, e' a
+# auditoria) e fecha como falha as que ficaram "processando" sem terminar
+data_exports_cleanup_job:
+  cron: '30 3 * * *'
+  class: 'DataExports::CleanupJob'
+  queue: scheduled_jobs

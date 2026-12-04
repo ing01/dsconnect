@@ -25,6 +25,7 @@ import { useWorkspacePages } from '../workspace-tabs/useWorkspacePages';
 import { flattenMenu } from '../workspace-tabs/workspacePages';
 import { useSidebarFavorites, orderMenuItems } from './useSidebarFavorites';
 import Logo from 'next/icon/Logo.vue';
+import Icon from 'next/icon/Icon.vue';
 import SidebarComposeMenu from './SidebarComposeMenu.vue';
 import {
   SIDEBAR_SORT_SECTIONS,
@@ -210,6 +211,11 @@ const onResizeHandleDoubleClick = () => {
   if (isCollapsed.value) snapToExpanded();
   else snapToCollapsed();
 };
+
+// O botao do topo faz o mesmo que arrastar a borda ate o fim (ou dar duplo clique
+// nela): recolhe o menu, ou abre de novo. So' no desktop; no celular o menu
+// ja abre e fecha por conta propria.
+const toggleSidebar = onResizeHandleDoubleClick;
 
 // Support both mouse and touch events
 useEventListener(document, 'mousemove', onResizeMove);
@@ -1295,10 +1301,22 @@ watch(menuItems, items => setPageCatalog(flattenMenu(items)), {
         }"
       >
         <template v-if="isEffectivelyCollapsed">
-          <SidebarAccountSwitcher
-            is-collapsed
-            @show-create-account-modal="emit('showCreateAccountModal')"
-          />
+          <div class="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              class="hidden md:grid flex-shrink-0 place-content-center size-7 rounded-md text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12"
+              :title="t('SIDEBAR.EXPAND_MENU')"
+              :aria-label="t('SIDEBAR.EXPAND_MENU')"
+              data-test="sidebar-toggle"
+              @click="toggleSidebar"
+            >
+              <Icon icon="i-lucide-panel-left-open" class="size-4" />
+            </button>
+            <SidebarAccountSwitcher
+              is-collapsed
+              @show-create-account-modal="emit('showCreateAccountModal')"
+            />
+          </div>
         </template>
         <template v-else>
           <div class="grid flex-shrink-0 place-content-center size-8">
@@ -1309,6 +1327,16 @@ watch(menuItems, items => setPageCatalog(flattenMenu(items)), {
             class="flex-grow -mx-1 min-w-0"
             @show-create-account-modal="emit('showCreateAccountModal')"
           />
+          <button
+            type="button"
+            class="hidden md:grid flex-shrink-0 place-content-center size-7 rounded-md text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12"
+            :title="t('SIDEBAR.COLLAPSE_MENU')"
+            :aria-label="t('SIDEBAR.COLLAPSE_MENU')"
+            data-test="sidebar-toggle"
+            @click="toggleSidebar"
+          >
+            <Icon icon="i-lucide-panel-left-close" class="size-4" />
+          </button>
         </template>
       </div>
       <div

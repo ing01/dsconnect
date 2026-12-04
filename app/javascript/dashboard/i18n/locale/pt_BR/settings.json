@@ -281,7 +281,8 @@
         "AUTO": "Seguir o aparelho",
         "PALETTE_TITLE": "Paleta de cores",
         "PALETTE_DEFAULT": "Padrão",
-        "PALETTE_LUNAR_PINK": "Lunar Pink"
+        "PALETTE_LUNAR_PINK": "Lunar Pink",
+        "PALETTE_DRACULA": "Dracula"
       }
     }
   },
@@ -352,7 +353,9 @@
       "NEW_INBOX": "Adicionar Caixa de Entrada"
     }
   },
-  "SIDEBAR": {
+  "SIDEBAR": {
+    "COLLAPSE_MENU": "Recolher menu",
+    "EXPAND_MENU": "Expandir menu",
     "UNREAD_ALERT": {
       "CONVERSATIONS": "Você tem mensagem não lida em uma conversa atribuída a você",
       "INTERNAL_CHAT": "Você tem mensagem não lida no chat interno"
@@ -624,9 +627,73 @@
       "IMPORT": "Importar"
     },
     "EXPORT": {
-      "TITLE": "As exportações estão a caminho",
-      "DESCRIPTION": "Exporte seus contatos e conversas para fora desta conta. Este fluxo de trabalho estará disponível em breve.",
-      "COMING_SOON": "Em breve"
+      "INTRO": "Baixe os dados principais do sistema em planilhas Excel. A planilha é gerada em segundo plano e fica disponível para download por 7 dias. Senhas, chaves de API e o texto das mensagens não são exportados. Cada exportação fica registrada (quem, o quê e quando).",
+      "ACTION": "Gerar planilha",
+      "REQUESTED": "Exportação solicitada. Ela aparece na lista abaixo quando ficar pronta.",
+      "REQUEST_ERROR": "Não foi possível solicitar a exportação.",
+      "DOWNLOAD_ERROR": "Não foi possível baixar o arquivo.",
+      "KINDS": {
+        "COMPANIES": {
+          "TITLE": "Clientes",
+          "DESCRIPTION": "Empresas com cadastro, contatos, sistema, situação e dados comerciais."
+        },
+        "CONTACTS": {
+          "TITLE": "Solicitantes",
+          "DESCRIPTION": "Contatos com empresa, e-mail, telefone e cargo."
+        },
+        "TICKETS": {
+          "TITLE": "Tickets",
+          "DESCRIPTION": "Tickets com todos os campos, mais uma aba de apontamentos de horas."
+        },
+        "CONVERSATIONS": {
+          "TITLE": "Conversas",
+          "DESCRIPTION": "Conversas com cliente, canal, responsável e quantidade de mensagens (sem o texto)."
+        },
+        "PROJECTS": {
+          "TITLE": "Projetos e Sprints",
+          "DESCRIPTION": "Projetos e sprints em abas separadas."
+        },
+        "TEAM": {
+          "TITLE": "Equipe",
+          "DESCRIPTION": "Usuários, mesas e filas de atendimento."
+        }
+      },
+      "FILTERS": {
+        "FROM": "Criado a partir de",
+        "TO": "Criado até",
+        "STATUS": "Situação",
+        "TEAM": "Mesa",
+        "INBOX": "Caixa de entrada",
+        "ANY_STATUS": "Qualquer situação",
+        "ANY_TEAM": "Todas as mesas",
+        "ANY_INBOX": "Todas as caixas"
+      },
+      "STATUS_OPTIONS": {
+        "ACTIVE": "Ativo",
+        "INACTIVE": "Inativo",
+        "OPEN": "Aberto",
+        "RESOLVED": "Resolvido",
+        "CLOSED": "Fechado",
+        "CANCELLED": "Cancelado",
+        "PENDING": "Pendente",
+        "SNOOZED": "Adiado",
+        "COMPLETED": "Concluído"
+      },
+      "STATUS": {
+        "PENDING": "Na fila",
+        "PROCESSING": "Gerando",
+        "COMPLETED": "Pronta",
+        "FAILED": "Falhou"
+      },
+      "RECENT": {
+        "TITLE": "Exportações recentes",
+        "EMPTY": "Nenhuma exportação ainda.",
+        "META": "Por {user} em {date}",
+        "ROWS": "{count} linhas",
+        "DOWNLOAD": "Baixar",
+        "EXPIRED": "Arquivo expirado",
+        "NOTE": "Os arquivos ficam disponíveis por 7 dias. O registro da exportação permanece para auditoria."
+      }
     },
     "TABLE": {
       "TITLE": "Importações recentes",

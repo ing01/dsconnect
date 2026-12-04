@@ -293,6 +293,8 @@ en:
       must_reopen_to_reply: This conversation is resolved. Reopen it to reply.
     copilot_feedback:
       only_assistant: Só é possível avaliar uma resposta do DueBot.
+    chat_gif:
+      unavailable: Could not search GIFs right now. Try again in a moment.
     chat_message:
       not_allowed_to_post: Somente as pessoas autorizadas podem escrever neste canal.
       not_allowed_to_delete: Você pode apagar apenas as suas próprias mensagens.
@@ -331,6 +333,10 @@ en:
         in_progress: This service desk already has an Em atendimento stage.
     chat_detail_report:
       too_many_rows: This period has more than %{limit} chats. Narrow the period or the filters.
+    data_export:
+      expired: This export file has expired. Create a new export.
+      too_many: This export has %{count} rows, and the limit is %{limit}. Narrow the period or the filters.
+      failed: The export could not be generated. Try again.
     ticket_export:
       empty: No tickets available to export.
       too_many: This search returns more than %{limit} tickets. Narrow the period or the filters before exporting.

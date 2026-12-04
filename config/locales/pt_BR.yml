@@ -306,6 +306,8 @@ pt_BR:
       must_be_online_to_reply: "Você só pode enviar mensagens para o cliente enquanto estiver com o status Online. Você pode continuar escrevendo notas privadas."
     copilot_feedback:
       only_assistant: Só é possível avaliar uma resposta do DueBot.
+    chat_gif:
+      unavailable: Não foi possível buscar GIFs agora. Tente de novo em instantes.
     chat_message:
       not_allowed_to_post: Somente as pessoas autorizadas podem escrever neste canal.
       not_allowed_to_delete: Você pode apagar apenas as suas próprias mensagens.
@@ -349,6 +351,10 @@ pt_BR:
         in_progress: Esta Mesa já possui um estágio "Em atendimento".
     chat_detail_report:
       too_many_rows: Este período tem mais de %{limit} chats. Restrinja o período ou os filtros.
+    data_export:
+      expired: O arquivo desta exportação expirou. Gere uma nova exportação.
+      too_many: Esta exportação tem %{count} linhas, e o limite é %{limit}. Restrinja o período ou os filtros.
+      failed: Não foi possível gerar a exportação. Tente novamente.
     ticket_export:
       empty: Nenhum ticket disponível para exportação.
       too_many: Esta busca retorna mais de %{limit} tickets. Restrinja o período ou os filtros antes de exportar.
