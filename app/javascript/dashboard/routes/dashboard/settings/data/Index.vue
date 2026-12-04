@@ -18,6 +18,7 @@ import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import DataImportsAPI from 'dashboard/api/dataImports';
 import NewImportDialog from './NewImportDialog.vue';
 import SpreadsheetImportCard from './components/SpreadsheetImportCard.vue';
+import ExportTab from './components/ExportTab.vue';
 import { importSourceFor } from './importSources';
 import {
   POLL_INTERVAL_MS,
@@ -319,7 +320,9 @@ onBeforeUnmount(() => {
           data-type="company_niche"
           icon="i-lucide-tags"
           :title="$t('DATA_IMPORTS.SPREADSHEETS.COMPANY_NICHE.TITLE')"
-          :description="$t('DATA_IMPORTS.SPREADSHEETS.COMPANY_NICHE.DESCRIPTION')"
+          :description="
+            $t('DATA_IMPORTS.SPREADSHEETS.COMPANY_NICHE.DESCRIPTION')
+          "
           template-url="/downloads/cnpj-nicho-subnicho-nivel-especialista-modelo.xlsx"
           template-filename="cnpj-nicho-subnicho-nivel-especialista-modelo.xlsx"
         />
@@ -339,30 +342,7 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <div
-        v-else-if="activeTab === 'export'"
-        class="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl border border-n-weak bg-n-solid-1 px-6 py-16 text-center"
-      >
-        <span
-          class="flex size-12 items-center justify-center rounded-full bg-n-alpha-2"
-        >
-          <Icon icon="i-lucide-upload" class="size-5 text-n-slate-11" />
-        </span>
-        <div class="flex flex-col gap-1">
-          <h3 class="text-heading-2 text-n-slate-12">
-            {{ $t('DATA_IMPORTS.EXPORT.TITLE') }}
-          </h3>
-          <p class="max-w-sm text-body-main text-n-slate-11">
-            {{ $t('DATA_IMPORTS.EXPORT.DESCRIPTION') }}
-          </p>
-        </div>
-        <span
-          class="inline-flex items-center gap-1.5 rounded-md bg-n-alpha-2 px-2 py-1 text-label-small text-n-slate-11"
-        >
-          <Icon icon="i-lucide-clock" class="size-3.5" />
-          {{ $t('DATA_IMPORTS.EXPORT.COMING_SOON') }}
-        </span>
-      </div>
+      <ExportTab v-else-if="activeTab === 'export'" />
 
       <div
         v-else-if="!dataImports.length"

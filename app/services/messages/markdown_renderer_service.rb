@@ -48,7 +48,7 @@ class Messages::MarkdownRendererService
 
   def render_telegram_html
     # Strip whitespace from whitespace-only lines to normalize newlines
-    normalized_content = @content.gsub(/^[ \t]+$/m, '')
+    normalized_content = normalize_plain_text(@content)
     content_with_preserved_newlines = preserve_multiple_newlines(normalized_content)
     renderer = Messages::MarkdownRenderers::TelegramRenderer.new
     doc = CommonMarker.render_doc(content_with_preserved_newlines, [:STRIKETHROUGH_DOUBLE_TILDE], [:strikethrough])
@@ -58,7 +58,7 @@ class Messages::MarkdownRendererService
 
   def render_whatsapp
     # Strip whitespace from whitespace-only lines to normalize newlines
-    normalized_content = @content.gsub(/^[ \t]+$/m, '')
+    normalized_content = normalize_plain_text(@content)
     content_with_preserved_newlines = preserve_multiple_newlines(normalized_content)
     renderer = Messages::MarkdownRenderers::WhatsAppRenderer.new
     doc = CommonMarker.render_doc(content_with_preserved_newlines, [:DEFAULT, :STRIKETHROUGH_DOUBLE_TILDE])
@@ -68,7 +68,7 @@ class Messages::MarkdownRendererService
 
   def render_instagram
     # Strip whitespace from whitespace-only lines to normalize newlines
-    normalized_content = @content.gsub(/^[ \t]+$/m, '')
+    normalized_content = normalize_plain_text(@content)
     content_with_preserved_newlines = preserve_multiple_newlines(normalized_content)
     renderer = Messages::MarkdownRenderers::InstagramRenderer.new
     doc = CommonMarker.render_doc(content_with_preserved_newlines, [:DEFAULT, :STRIKETHROUGH_DOUBLE_TILDE])
@@ -78,7 +78,7 @@ class Messages::MarkdownRendererService
 
   def render_line
     # Strip whitespace from whitespace-only lines to normalize newlines
-    normalized_content = @content.gsub(/^[ \t]+$/m, '')
+    normalized_content = normalize_plain_text(@content)
     content_with_preserved_newlines = preserve_multiple_newlines(normalized_content)
     renderer = Messages::MarkdownRenderers::LineRenderer.new
     doc = CommonMarker.render_doc(content_with_preserved_newlines, [:DEFAULT, :STRIKETHROUGH_DOUBLE_TILDE])
@@ -88,12 +88,25 @@ class Messages::MarkdownRendererService
 
   def render_plain_text
     # Strip whitespace from whitespace-only lines to normalize newlines
-    normalized_content = @content.gsub(/^[ \t]+$/m, '')
+    normalized_content = normalize_plain_text(@content)
     content_with_preserved_newlines = preserve_multiple_newlines(normalized_content)
     renderer = Messages::MarkdownRenderers::PlainTextRenderer.new
     doc = CommonMarker.render_doc(content_with_preserved_newlines, [:DEFAULT, :STRIKETHROUGH_DOUBLE_TILDE])
     result = renderer.render(doc).gsub(/\n+\z/, '')
     restore_multiple_newlines(result)
+  end
+
+  # Texto para canais sem HTML: linhas so com espacos ficam vazias, e a quebra de
+  # linha "dura" do markdown (barra invertida + quebra, ou 2+ espacos + quebra) vira
+  # quebra comum. Quem escreve com Shift+Enter no editor completo (ex.: a mensagem
+  # de saudacao da caixa de entrada) grava barra + quebra; sem isto o texto chegava
+  # ao WhatsApp sem as quebras. Blocos de codigo ficam como estao.
+  def normalize_plain_text(content)
+    content.split(/(^```.*?^```)/m).each_with_index.map do |part, index|
+      next part if index.odd?
+
+      part.gsub(/\\\r?\n/, "\n").gsub(/[ \t]{2,}\r?\n/, "\n").gsub(/^[ \t]+$/m, '')
+    end.join
   end
 
   # Preserve multiple consecutive newlines (2+) by replacing them with placeholders

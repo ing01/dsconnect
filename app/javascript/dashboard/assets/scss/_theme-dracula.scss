@@ -1,0 +1,188 @@
+// scss-lint:disable PropertySortOrder
+// Paleta "Dracula": segue a especificacao oficial (draculatheme.com/spec). O
+// escuro e' o Dracula Classic (fundo #282A36, selecao #44475A, texto #F8F8F2,
+// destaque roxo #BD93F9 e rosa #FF79C6) e o claro e' o Alucard Classic, a versao
+// clara oficial da mesma paleta (fundo #FFFBEB, texto #1F1F1F, roxo #644AC9).
+// E' so' uma troca de variaveis, como a Lunar Pink - nenhuma tela muda de codigo.
+//
+// Escolhida em Perfil > Aparencia; a classe `theme-dracula` vai no `body` e na
+// raiz junto de `dark` (ver helper/themeHelper.js). O destaque do sistema e' a
+// escala `blue` (links, botoes, selecao), que aqui vira roxo; `iris` e `violet`
+// viram rosa. As cores de significado (vermelho = erro, ambar = aviso,
+// verde-agua = sucesso) ficam como estao, que e' o que a especificacao pede
+// para estados.
+@layer base {
+  .theme-dracula.dark {
+    --slate-1: 29 30 39;
+    --slate-2: 33 34 44;
+    --slate-3: 40 42 54;
+    --slate-4: 48 50 67;
+    --slate-5: 55 58 77;
+    --slate-6: 68 71 90;
+    --slate-7: 79 84 112;
+    --slate-8: 90 101 144;
+    --slate-9: 98 114 164;
+    --slate-10: 126 139 184;
+    --slate-11: 206 210 220;
+    --slate-12: 248 248 242;
+    --gray-1: 29 30 39;
+    --gray-2: 33 34 44;
+    --gray-3: 40 42 54;
+    --gray-4: 48 50 67;
+    --gray-5: 55 58 77;
+    --gray-6: 68 71 90;
+    --gray-7: 79 84 112;
+    --gray-8: 90 101 144;
+    --gray-9: 98 114 164;
+    --gray-10: 126 139 184;
+    --gray-11: 206 210 220;
+    --gray-12: 248 248 242;
+
+    --blue-1: 47 47 64;
+    --blue-2: 53 51 72;
+    --blue-3: 65 60 87;
+    --blue-4: 74 66 99;
+    --blue-5: 85 74 113;
+    --blue-6: 97 82 128;
+    --blue-7: 112 92 148;
+    --blue-8: 132 107 175;
+    --blue-9: 189 147 249;
+    --blue-10: 202 169 250;
+    --blue-11: 213 187 246;
+    --blue-12: 236 228 243;
+
+    --iris-1: 51 46 61;
+    --iris-2: 59 49 67;
+    --iris-3: 77 55 78;
+    --iris-4: 89 60 87;
+    --iris-5: 105 66 97;
+    --iris-6: 122 72 109;
+    --iris-7: 143 80 123;
+    --iris-8: 173 91 143;
+    --iris-9: 255 121 198;
+    --iris-10: 255 148 209;
+    --iris-11: 252 172 216;
+    --iris-12: 249 223 233;
+    --violet-1: 51 46 61;
+    --violet-2: 59 49 67;
+    --violet-3: 77 55 78;
+    --violet-4: 89 60 87;
+    --violet-5: 105 66 97;
+    --violet-6: 122 72 109;
+    --violet-7: 143 80 123;
+    --violet-8: 173 91 143;
+    --violet-9: 255 121 198;
+    --violet-10: 255 148 209;
+    --violet-11: 252 172 216;
+    --violet-12: 249 223 233;
+
+    --brand: 189 147 249;
+    --background-color: 40 42 54;
+    --surface-1: 33 34 44;
+    --surface-2: 36 37 48;
+    --surface-active: 68 71 90;
+    --text-blue: 236 228 243;
+    --text-purple: 249 223 233;
+    --border-strong: 68 71 90;
+    --border-weak: 53 55 71;
+    --border-blue-strong: 236 228 243;
+    --solid-1: 36 37 48;
+    --solid-2: 52 55 70;
+    --solid-3: 66 68 80;
+    --solid-active: 68 71 90;
+    --solid-blue: 74 66 99;
+    --solid-blue-2: 45 47 61;
+    --solid-iris: 89 60 87;
+    --solid-purple: 85 74 113;
+    --card-color: 52 55 70;
+    --button-color: 66 68 80;
+    --label-background: 52 55 70;
+    --alpha-1: 53, 55, 71, 0.8;
+    --alpha-2: 189, 147, 249, 0.12;
+    --alpha-3: 40, 42, 54, 0.95;
+    --border-blue: 189, 147, 249, 0.5;
+    --call-widget: 52, 55, 70, 1;
+  }
+
+  .theme-dracula:not(.dark) {
+    --slate-1: 255 253 245;
+    --slate-2: 251 247 230;
+    --slate-3: 243 239 222;
+    --slate-4: 236 233 223;
+    --slate-5: 228 224 206;
+    --slate-6: 217 214 198;
+    --slate-7: 204 201 184;
+    --slate-8: 181 177 160;
+    --slate-9: 143 138 117;
+    --slate-10: 126 121 96;
+    --slate-11: 92 87 63;
+    --slate-12: 31 31 31;
+    --gray-1: 255 253 245;
+    --gray-2: 251 247 230;
+    --gray-3: 243 239 222;
+    --gray-4: 236 233 223;
+    --gray-5: 228 224 206;
+    --gray-6: 217 214 198;
+    --gray-7: 204 201 184;
+    --gray-8: 181 177 160;
+    --gray-9: 143 138 117;
+    --gray-10: 126 121 96;
+    --gray-11: 92 87 63;
+    --gray-12: 31 31 31;
+
+    --blue-1: 250 246 234;
+    --blue-2: 246 240 233;
+    --blue-3: 236 230 231;
+    --blue-4: 227 219 229;
+    --blue-5: 216 207 227;
+    --blue-6: 202 191 223;
+    --blue-7: 185 171 220;
+    --blue-8: 162 145 215;
+    --blue-9: 100 74 201;
+    --blue-10: 88 65 177;
+    --blue-11: 70 52 141;
+    --blue-12: 35 26 70;
+
+    --iris-1: 252 244 230;
+    --iris-2: 249 237 226;
+    --iris-3: 244 223 216;
+    --iris-4: 238 209 207;
+    --iris-5: 232 193 196;
+    --iris-6: 224 172 181;
+    --iris-7: 214 147 164;
+    --iris-8: 200 112 140;
+    --iris-9: 163 20 77;
+    --iris-10: 143 18 68;
+    --iris-11: 114 14 54;
+    --iris-12: 57 7 27;
+    --violet-1: 252 244 230;
+    --violet-2: 249 237 226;
+    --violet-3: 244 223 216;
+    --violet-4: 238 209 207;
+    --violet-5: 232 193 196;
+    --violet-6: 224 172 181;
+    --violet-7: 214 147 164;
+    --violet-8: 200 112 140;
+    --violet-9: 163 20 77;
+    --violet-10: 143 18 68;
+    --violet-11: 114 14 54;
+    --violet-12: 57 7 27;
+
+    --brand: 100 74 201;
+    --background-color: 246 242 225;
+    --surface-1: 255 253 245;
+    --surface-2: 255 255 255;
+    --text-blue: 35 26 70;
+    --text-purple: 57 7 27;
+    --border-container: 232 228 208;
+    --border-strong: 217 214 198;
+    --border-weak: 226 222 202;
+    --border-blue-strong: 35 26 70;
+    --solid-blue: 227 219 229;
+    --solid-blue-2: 255 253 245;
+    --solid-iris: 238 209 207;
+    --solid-purple: 216 207 227;
+    --label-background: 243 239 222;
+    --border-blue: 100, 74, 201, 0.5;
+  }
+}

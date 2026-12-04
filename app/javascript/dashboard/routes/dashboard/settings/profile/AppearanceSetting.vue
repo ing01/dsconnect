@@ -38,6 +38,7 @@ const OPCOES = [
 const PALETAS = [
   { key: 'default', swatch: '#2781F6' },
   { key: 'lunar-pink', swatch: '#EC5AA8' },
+  { key: 'dracula', swatch: '#BD93F9' },
 ];
 const paletaEscolhida = computed(
   () => uiSettings.value?.color_palette || preferredPalette()

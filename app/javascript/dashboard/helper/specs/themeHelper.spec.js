@@ -184,6 +184,19 @@ describe('applyColorScheme', () => {
 });
 
 describe('paleta de cores (Lunar Pink)', () => {
+  it('conhece a paleta Dracula', () => {
+    setUserPalette('dracula');
+    LocalStorage.get.mockReturnValue(undefined);
+    document.body.classList.remove('theme-dracula');
+    setColorTheme(true);
+
+    expect(preferredPalette()).toBe('dracula');
+    expect(document.body.classList.contains('theme-dracula')).toBe(true);
+    expect(document.documentElement.classList.contains('theme-dracula')).toBe(
+      true
+    );
+  });
+
   const temClasse = () => [
     document.body.classList.contains('theme-lunar-pink'),
     document.documentElement.classList.contains('theme-lunar-pink'),

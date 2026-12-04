@@ -3,9 +3,9 @@ import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 
 export const COLOR_SCHEMES = ['light', 'dark', 'auto'];
 
-// A PALETA e' a cor do tema (Lunar Pink...), separada do ESQUEMA (claro/escuro):
+// A PALETA e' a cor do tema (Lunar Pink, Dracula...), separada do ESQUEMA (claro/escuro):
 // cada paleta tem as duas versoes. `default` e' o visual de sempre, sem classe.
-export const COLOR_PALETTES = ['default', 'lunar-pink'];
+export const COLOR_PALETTES = ['default', 'lunar-pink', 'dracula'];
 const paletteClass = palette => `theme-${palette}`;
 
 /**

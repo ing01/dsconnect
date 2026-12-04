@@ -279,7 +279,8 @@
         "AUTO": "Seguir o aparelho",
         "PALETTE_TITLE": "Color palette",
         "PALETTE_DEFAULT": "Default",
-        "PALETTE_LUNAR_PINK": "Lunar Pink"
+        "PALETTE_LUNAR_PINK": "Lunar Pink",
+        "PALETTE_DRACULA": "Dracula"
       }
     }
   },
@@ -350,7 +351,9 @@
       "NEW_INBOX": "Add Inbox"
     }
   },
-  "SIDEBAR": {
+  "SIDEBAR": {
+    "COLLAPSE_MENU": "Collapse menu",
+    "EXPAND_MENU": "Expand menu",
     "UNREAD_ALERT": {
       "CONVERSATIONS": "You have an unread message in a conversation assigned to you",
       "INTERNAL_CHAT": "You have an unread message in the internal chat"
@@ -620,9 +623,73 @@
       "IMPORT": "Import"
     },
     "EXPORT": {
-      "TITLE": "Exports are on the way",
-      "DESCRIPTION": "Export your contacts and conversations out of this account. This workflow is coming soon.",
-      "COMING_SOON": "Coming soon"
+      "INTRO": "Download the main system data as Excel spreadsheets. The file is generated in the background and stays available for 7 days. Passwords, API keys and message text are not exported. Every export is logged (who, what and when).",
+      "ACTION": "Generate spreadsheet",
+      "REQUESTED": "Export requested. It will show up in the list below when ready.",
+      "REQUEST_ERROR": "Could not request the export.",
+      "DOWNLOAD_ERROR": "Could not download the file.",
+      "KINDS": {
+        "COMPANIES": {
+          "TITLE": "Customers",
+          "DESCRIPTION": "Companies with registration, contacts, system, status and commercial data."
+        },
+        "CONTACTS": {
+          "TITLE": "Requesters",
+          "DESCRIPTION": "Contacts with company, email, phone and job title."
+        },
+        "TICKETS": {
+          "TITLE": "Tickets",
+          "DESCRIPTION": "Tickets with all fields, plus a time entries tab."
+        },
+        "CONVERSATIONS": {
+          "TITLE": "Conversations",
+          "DESCRIPTION": "Conversations with customer, channel, assignee and message count (no text)."
+        },
+        "PROJECTS": {
+          "TITLE": "Projects and Sprints",
+          "DESCRIPTION": "Projects and sprints in separate tabs."
+        },
+        "TEAM": {
+          "TITLE": "Team",
+          "DESCRIPTION": "Users, desks and queues."
+        }
+      },
+      "FILTERS": {
+        "FROM": "Created from",
+        "TO": "Created until",
+        "STATUS": "Status",
+        "TEAM": "Desk",
+        "INBOX": "Inbox",
+        "ANY_STATUS": "Any status",
+        "ANY_TEAM": "All desks",
+        "ANY_INBOX": "All inboxes"
+      },
+      "STATUS_OPTIONS": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "OPEN": "Open",
+        "RESOLVED": "Resolved",
+        "CLOSED": "Closed",
+        "CANCELLED": "Cancelled",
+        "PENDING": "Pending",
+        "SNOOZED": "Snoozed",
+        "COMPLETED": "Completed"
+      },
+      "STATUS": {
+        "PENDING": "Queued",
+        "PROCESSING": "Generating",
+        "COMPLETED": "Ready",
+        "FAILED": "Failed"
+      },
+      "RECENT": {
+        "TITLE": "Recent exports",
+        "EMPTY": "No exports yet.",
+        "META": "By {user} on {date}",
+        "ROWS": "{count} rows",
+        "DOWNLOAD": "Download",
+        "EXPIRED": "File expired",
+        "NOTE": "Files stay available for 7 days. The export record is kept for auditing."
+      }
     },
     "TABLE": {
       "TITLE": "Recent imports",

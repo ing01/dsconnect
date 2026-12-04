@@ -150,6 +150,16 @@
       "EMPTY": "Nenhum membro neste canal.",
       "CAN_POST": "Pode escrever neste canal",
       "RESTRICTED_HINT": "Neste canal, só as pessoas marcadas escrevem. Administradores escrevem sempre."
+    },
+    "GIF": {
+      "LABEL": "GIF",
+      "BUTTON": "Send a GIF",
+      "SEARCH": "Search GIFs...",
+      "EMPTY": "No GIFs found.",
+      "ERROR": "Could not search GIFs right now. Try again.",
+      "LOADING": "Loading...",
+      "NOT_CONFIGURED": "The GIF library is not set up yet. Ask an administrator to provide the Giphy key (GIPHY_API_KEY).",
+      "POWERED_BY": "via GIPHY"
     }
   }
 }

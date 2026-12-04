@@ -410,6 +410,10 @@ Rails.application.routes.draw do
               post :call, on: :member, to: 'calls#create' if ChatwootApp.enterprise?
             end
           end
+          # Exportacao para Excel (Configuracoes > Dados > Exportar): pede, acompanha, baixa.
+          resources :data_exports, only: [:index, :create] do
+            get :download, on: :member
+          end
           resources :data_imports, only: [:index, :show, :create] do
             collection do
               post :validate_source
@@ -558,6 +562,8 @@ Rails.application.routes.draw do
             end
           end
 
+          # Banco de GIFs do Chat Interno (busca no Giphy, chave so no servidor).
+          resources :chat_gifs, only: [:index]
           # Chat Interno: conversa entre funcionarios, separada das
           # Conversations com clientes.
           resources :chat_channels, only: [:index, :show, :create, :update, :destroy] do

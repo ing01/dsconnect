@@ -533,6 +533,14 @@
   type: secret
 # ------- End of OG Image Related Config ------- #
 
+## ------ Giphy (banco de GIFs do Chat Interno) ------ ##
+- name: GIPHY_API_KEY
+  display_title: 'Giphy API Key'
+  value:
+  locked: false
+  description: 'Chave da API do Giphy (developers.giphy.com) para o banco de GIFs do Chat Interno'
+  type: secret
+
 ## ------ Configs added for Google OAuth ------ ##
 - name: GOOGLE_OAUTH_CLIENT_ID
   display_title: 'Google OAuth Client ID'
