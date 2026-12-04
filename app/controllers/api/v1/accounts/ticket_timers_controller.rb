@@ -32,8 +32,10 @@ class Api::V1::Accounts::TicketTimersController < Api::V1::Accounts::BaseControl
   end
 
   # Finalizar: o tempo vira um apontamento comum, que devolvo para a tela listar.
+  # `hours` (opcional) e' o tempo corrigido na tela antes de lancar; tem de ser maior
+  # que zero, como em qualquer apontamento (422).
   def finish
-    @ticket_time_entry = @ticket_timer.finish!
+    @ticket_time_entry = @ticket_timer.finish!(hours: edited_hours)
     render 'api/v1/accounts/ticket_time_entries/show'
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -46,6 +48,12 @@ class Api::V1::Accounts::TicketTimersController < Api::V1::Accounts::BaseControl
   end
 
   private
+
+  def edited_hours
+    return if params[:hours].blank?
+
+    Float(params[:hours].to_s.tr(',', '.'), exception: false) || 0
+  end
 
   def fetch_ticket
     @ticket = Current.account.tickets.find(params[:ticket_id])

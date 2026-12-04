@@ -172,13 +172,22 @@ describe('TicketTimerCard', () => {
       });
     });
 
-    it('finalizar lanca o tempo e avisa', async () => {
+    it('finalizar mostra o tempo a lancar; sem mudanca, lanca o tempo exato do relogio', async () => {
       dispatch.mockImplementation(async name =>
         name === 'ticketTimeEntries/finishTimer' ? { id: 77 } : {}
       );
       const wrapper = montar();
 
       await find(wrapper, 'timer-finish').trigger('click');
+      expect(dispatch).not.toHaveBeenCalledWith(
+        'ticketTimeEntries/finishTimer',
+        expect.anything()
+      );
+      // 01:01:01 vira 1h01 para corrigir.
+      expect(find(wrapper, 'timer-finish-hours').element.value).toBe('1');
+      expect(find(wrapper, 'timer-finish-minutes').element.value).toBe('1');
+
+      await find(wrapper, 'timer-finish-form').trigger('submit');
       await flushPromises();
 
       expect(dispatch).toHaveBeenCalledWith('ticketTimeEntries/finishTimer', {
@@ -188,6 +197,43 @@ describe('TicketTimerCard', () => {
       expect(useAlert).toHaveBeenCalledWith(
         'TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISHED'
       );
+    });
+
+    it('com o tempo corrigido, lanca o que a pessoa digitou', async () => {
+      dispatch.mockImplementation(async name =>
+        name === 'ticketTimeEntries/finishTimer' ? { id: 77 } : {}
+      );
+      const wrapper = montar();
+
+      await find(wrapper, 'timer-finish').trigger('click');
+      await find(wrapper, 'timer-finish-hours').setValue('0');
+      await find(wrapper, 'timer-finish-minutes').setValue('45');
+      await find(wrapper, 'timer-finish-form').trigger('submit');
+      await flushPromises();
+
+      expect(dispatch).toHaveBeenCalledWith('ticketTimeEntries/finishTimer', {
+        ticketId: 10,
+        timerId: 5,
+        hours: 0.75,
+      });
+    });
+
+    it('tempo zerado nao lanca; cancelar volta para o relogio', async () => {
+      const wrapper = montar();
+
+      await find(wrapper, 'timer-finish').trigger('click');
+      await find(wrapper, 'timer-finish-hours').setValue('0');
+      await find(wrapper, 'timer-finish-minutes').setValue('0');
+      await find(wrapper, 'timer-finish-form').trigger('submit');
+      await flushPromises();
+      expect(dispatch).not.toHaveBeenCalledWith(
+        'ticketTimeEntries/finishTimer',
+        expect.anything()
+      );
+
+      await find(wrapper, 'timer-finish-cancel').trigger('click');
+      expect(find(wrapper, 'timer-finish-form').exists()).toBe(false);
+      expect(find(wrapper, 'timer-finish').exists()).toBe(true);
     });
 
     it('descartar pede confirmacao antes de apagar', async () => {

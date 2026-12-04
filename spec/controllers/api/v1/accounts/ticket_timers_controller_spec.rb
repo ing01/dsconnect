@@ -88,6 +88,24 @@ RSpec.describe 'Ticket timers API', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.parsed_body).to include('hours' => '1.5', 'category' => 'desenvolvimento', 'user_id' => agent.id)
     end
+
+    it 'finishes with the time edited before logging, instead of the clock' do
+      timer.update!(accumulated_seconds: 5400, started_at: nil)
+
+      post url("/#{timer.id}/finish"), params: { hours: 1.25 }, headers: headers_for(agent), as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['hours']).to eq('1.25')
+    end
+
+    it 'refuses an edited time of zero and keeps the timer' do
+      expect do
+        post url("/#{timer.id}/finish"), params: { hours: 0 }, headers: headers_for(agent), as: :json
+      end.not_to change(TicketTimeEntry, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(TicketTimer.exists?(timer.id)).to be(true)
+    end
   end
 
   describe 'DELETE /timers/:id (descartar)' do

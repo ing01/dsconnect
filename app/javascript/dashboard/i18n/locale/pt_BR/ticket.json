@@ -672,6 +672,8 @@
           "PAUSE": "Pausar",
           "RESUME": "Continuar",
           "FINISH": "Finalizar e lançar",
+          "FINISH_TIME_LABEL": "Tempo a lançar (corrija se precisar)",
+          "FINISH_CONFIRM": "Lançar",
           "DISCARD": "Descartar",
           "DISCARD_CONFIRM": "Confirmar descarte",
           "KEEP": "Manter",

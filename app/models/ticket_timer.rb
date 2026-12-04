@@ -93,12 +93,13 @@ class TicketTimer < ApplicationRecord
   end
 
   # Para o relogio, lanca as horas (TicketTimeEntry) e apaga o cronometro. O dia do
-  # apontamento e' o em que o cronometro foi iniciado.
-  def finish!
+  # apontamento e' o em que o cronometro foi iniciado. `hours` e' o tempo que a pessoa
+  # corrigiu antes de lancar; sem ele, vale o tempo exato do relogio.
+  def finish!(hours: nil)
     self.class.transaction do
       entry = ticket.ticket_time_entries.create!(
         account_id: account_id, user: user, category: category, note: note,
-        hours: self.class.hours_from(elapsed_seconds),
+        hours: hours.nil? ? self.class.hours_from(elapsed_seconds) : hours.to_d.round(HOURS_SCALE),
         worked_on: created_at.in_time_zone.to_date
       )
       destroy!
