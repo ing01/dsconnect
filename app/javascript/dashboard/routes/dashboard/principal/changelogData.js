@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'greeting-enter-key-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'fix',
+    title: 'Enter quebra a linha na mensagem de saudação',
+    description:
+      'No campo da mensagem de saudação da caixa de entrada, a tecla Enter não descia a linha para quem usa Enter para enviar. Agora o Enter cria uma nova linha ali, como esperado.',
+  },
+  {
     id: 'gif-picker-view-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',
