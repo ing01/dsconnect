@@ -15,7 +15,7 @@ export const CHANGELOG_ENTRIES = [
     type: 'improvement',
     title: 'Robôs no menu de Configurações',
     description:
-      'A tela de Robôs, onde se cria o Agente de atendimento, agora aparece em Configurações. O endereço do agente também aceita o nome interno do servidor, como http://dsconnect-atendimento:3340.',
+      'A tela de Robôs, onde se cria o Agente de atendimento, agora aparece em Configurações. O endereço do agente também aceita o nome interno do servidor, como http://dsconnect-atendimento:3340, e a janela de criar ou editar robô agora rola até o fim.',
   },
   {
     id: 'ticket-reopen-from-detail-2026-12-03',

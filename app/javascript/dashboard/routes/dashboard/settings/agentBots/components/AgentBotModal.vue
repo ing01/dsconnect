@@ -356,6 +356,7 @@ defineExpose({ dialogRef });
     :description="dialogDescription"
     :show-cancel-button="false"
     :show-confirm-button="false"
+    overflow-y-auto
     @close="closeModal"
   >
     <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
