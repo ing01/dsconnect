@@ -76,6 +76,11 @@
     --violet-11: 252 172 216;
     --violet-12: 249 223 233;
 
+    --ruby-9: 255 85 85;
+    --ruby-10: 255 110 110;
+    --teal-9: 80 250 123;
+    --teal-10: 110 252 147;
+
     --brand: 189 147 249;
     --background-color: 40 42 54;
     --surface-1: 33 34 44;
@@ -183,6 +188,32 @@
     --solid-iris: 238 209 207;
     --solid-purple: 216 207 227;
     --label-background: 243 239 222;
+    --card-color: 239 237 220;
+    --button-color: 236 233 223;
+    --ruby-9: 203 58 42;
+    --ruby-10: 175 46 32;
+    --teal-9: 20 113 10;
+    --teal-10: 16 94 8;
     --border-blue: 100, 74, 201, 0.5;
   }
+}
+
+// Botoes e foco (a especificacao nao define botao; vale o contraste minimo de
+// 4,5:1). Fora do @layer para vencer as classes utilitarias do botao.
+// - Botao principal: roxo solido (o padrao e um degrade roxo -> verde-agua).
+// - Escuro: texto #282A36 sobre roxo, verde e vermelho claros (branco nao passa).
+// - Foco: roxo funcional #815CD6.
+.theme-dracula .bg-gradient-to-r.from-n-blue-9.to-n-teal-9 {
+  background-image: none;
+  background-color: rgb(var(--blue-9));
+}
+
+.theme-dracula.dark .bg-gradient-to-r.from-n-blue-9.to-n-teal-9.text-white,
+.theme-dracula.dark .bg-n-ruby-9.text-white,
+.theme-dracula.dark .bg-n-teal-9.text-white {
+  color: rgb(40 42 54);
+}
+
+.theme-dracula :focus-visible {
+  outline-color: rgb(129 92 214);
 }
