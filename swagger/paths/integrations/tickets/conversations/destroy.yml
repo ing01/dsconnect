@@ -1,0 +1,40 @@
+tags:
+  - Ticket Routing
+operationId: unlink-ticket-conversation-for-integration
+summary: Unlink a conversation from a ticket
+security:
+  - ticketApiKey: []
+description: "Removes the link. The conversation and the ticket are kept."
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The conversation id
+    schema:
+      type: number
+responses:
+  '204':
+    description: Unlinked
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Ticket not found, or the conversation is not linked to it
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '429':
+    description: Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.
+    headers:
+      Retry-After:
+        description: Seconds until the current window resets
+        schema:
+          type: integer
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/integration_rate_limit_error'

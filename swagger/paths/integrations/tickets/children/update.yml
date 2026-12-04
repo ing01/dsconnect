@@ -1,0 +1,50 @@
+tags:
+  - Ticket Routing
+operationId: link-ticket-child-for-integration
+summary: Link an existing ticket as a child
+security:
+  - ticketApiKey: []
+description: "The same as \"Desenvolvimento > Vincular\": the ticket {id} becomes a child of {ticket_id} (replacing any previous parent). Linking a ticket that already is a child of this parent changes nothing and also answers 200."
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The id of the child ticket
+    schema:
+      type: number
+responses:
+  '200':
+    description: Success - the child ticket
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ticket_integration'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Ticket not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '422':
+    description: The link would create a loop (the ticket itself, or one of its descendants)
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '429':
+    description: Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.
+    headers:
+      Retry-After:
+        description: Seconds until the current window resets
+        schema:
+          type: integer
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/integration_rate_limit_error'

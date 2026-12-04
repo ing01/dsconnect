@@ -94,6 +94,8 @@ ticket_comment_integration:
   $ref: ./resource/ticket_comment_integration.yml
 ticket_attachment_integration:
   $ref: ./resource/ticket_attachment_integration.yml
+ticket_conversation_integration:
+  $ref: ./resource/ticket_conversation_integration.yml
 label:
   $ref: ./resource/label.yml
 integrations_app:

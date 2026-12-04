@@ -91,6 +91,9 @@ requestBody:
               custom_attributes:
                 type: object
                 additionalProperties: true
+              conversation_id:
+                type: number
+                description: Links the new ticket to this conversation in the same request (a conversation of another account or unknown -> 404, nothing is created). Also accepted at the root of the body.
 responses:
   '201':
     description: Created

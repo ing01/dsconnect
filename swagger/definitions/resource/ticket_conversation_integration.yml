@@ -1,0 +1,21 @@
+type: object
+description: Uma conversa ligada a um chamado.
+properties:
+  id:
+    type: number
+    description: O id da conversa - o mesmo `chatId` que o DSConnect manda ao Agente de atendimento.
+  display_id:
+    type: number
+    description: O numero da conversa na tela.
+  status:
+    type: string
+    enum: [open, resolved, pending, snoozed]
+  inbox:
+    type:
+      - string
+      - 'null'
+    description: O nome da caixa de entrada.
+  contact_id:
+    type:
+      - number
+      - 'null'

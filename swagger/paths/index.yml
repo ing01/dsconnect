@@ -574,6 +574,48 @@
     $ref: ./integrations/tickets/attachments/index.yml
   post:
     $ref: ./integrations/tickets/attachments/create.yml
+/api/v1/integrations/tickets/{ticket_id}/children:
+  parameters:
+    - name: ticket_id
+      in: path
+      required: true
+      schema:
+        type: number
+  get:
+    $ref: ./integrations/tickets/children/index.yml
+  post:
+    $ref: ./integrations/tickets/children/create.yml
+/api/v1/integrations/tickets/{ticket_id}/children/{id}:
+  parameters:
+    - name: ticket_id
+      in: path
+      required: true
+      schema:
+        type: number
+  put:
+    $ref: ./integrations/tickets/children/update.yml
+  delete:
+    $ref: ./integrations/tickets/children/destroy.yml
+/api/v1/integrations/tickets/{ticket_id}/conversations:
+  parameters:
+    - name: ticket_id
+      in: path
+      required: true
+      schema:
+        type: number
+  get:
+    $ref: ./integrations/tickets/conversations/index.yml
+  post:
+    $ref: ./integrations/tickets/conversations/create.yml
+/api/v1/integrations/tickets/{ticket_id}/conversations/{id}:
+  parameters:
+    - name: ticket_id
+      in: path
+      required: true
+      schema:
+        type: number
+  delete:
+    $ref: ./integrations/tickets/conversations/destroy.yml
 /api/v1/integrations/teams:
   get:
     $ref: ./integrations/teams/index.yml

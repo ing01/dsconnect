@@ -142,6 +142,14 @@
             }
           },
           {
+            "name": "conversation_id",
+            "in": "query",
+            "description": "Only the tickets linked to this conversation (the conversation id - the `chatId` the Agente de atendimento receives).",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
             "name": "updated_after",
             "in": "query",
             "schema": {
@@ -347,6 +355,10 @@
                       "custom_attributes": {
                         "type": "object",
                         "additionalProperties": true
+                      },
+                      "conversation_id": {
+                        "type": "number",
+                        "description": "Links the new ticket to this conversation in the same request (a conversation of another account or unknown -> 404, nothing is created). Also accepted at the root of the body."
                       }
                     }
                   }
@@ -1150,6 +1162,717 @@
                   "limit": 120,
                   "period_seconds": 60,
                   "retry_after": 23
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/tickets/{ticket_id}/children": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "list-ticket-children-for-integration",
+        "summary": "List the child tickets of a ticket",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "The children of the ticket - the same list the \"Desenvolvimento\" tab shows. Same fields as GET /tickets, ordered by id.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "number"
+                        },
+                        "current_page": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ticket_integration_list_item"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "create-ticket-child-for-integration",
+        "summary": "Create a child ticket (Desenvolvimento)",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "Opens a child of the ticket the same way the \"Desenvolvimento > Criar\" action does on screen: the child is linked to the parent and both Historicos record it. Whatever is not sent is filled the way the screen fills it: the Mesa is the account's Mesa de Desenvolvimento (the one with the Modulo de Desenvolvimento on, otherwise the one with \"desenvolv\" in the name), the Estagio is the first of that Mesa, title/company/contact come from the parent, the description is the parent's as plain text, priority is medium, and the parent's attachments are copied (each with its own copy of the file). `ticket_category_id` is still required and must be a category of the child's Mesa. Every other field of POST /tickets is accepted (development_type, sprint_id, the development fields, estimativa_original_horas, custom_attributes...).",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "copy_attachments": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "false does not copy the parent's attachments to the child."
+                  },
+                  "ticket": {
+                    "type": "object",
+                    "required": [
+                      "ticket_category_id"
+                    ],
+                    "properties": {
+                      "ticket_category_id": {
+                        "type": "number",
+                        "description": "A category of the child's Mesa (by default, the Mesa de Desenvolvimento). Required."
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "Defaults to the parent's title."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Defaults to the parent's description, as plain text."
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "urgent"
+                        ],
+                        "default": "medium"
+                      },
+                      "team_id": {
+                        "type": "number",
+                        "description": "Defaults to the account's Mesa de Desenvolvimento."
+                      },
+                      "ticket_column_id": {
+                        "type": "number",
+                        "description": "Defaults to the first Estagio of the Mesa. Must belong to the Mesa (422)."
+                      },
+                      "assignee_id": {
+                        "type": "number",
+                        "description": "Must be a member of the child's Mesa."
+                      },
+                      "company_id": {
+                        "type": "number",
+                        "description": "Defaults to the parent's company."
+                      },
+                      "contact_id": {
+                        "type": "number",
+                        "description": "Defaults to the parent's contact. Must belong to the company."
+                      },
+                      "development_type": {
+                        "type": "string",
+                        "enum": [
+                          "bug",
+                          "task",
+                          "story"
+                        ]
+                      },
+                      "sprint_id": {
+                        "type": "number",
+                        "description": "A sprint of the child's Mesa; omitted = Backlog."
+                      },
+                      "estimativa_original_horas": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "observacoes_dev": {
+                        "type": "string"
+                      },
+                      "observacoes_teste": {
+                        "type": "string"
+                      },
+                      "documentacao": {
+                        "type": "string"
+                      },
+                      "instrucoes": {
+                        "type": "string"
+                      },
+                      "analise": {
+                        "type": "string"
+                      },
+                      "observation": {
+                        "type": "string"
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "custom_attributes": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "example": {
+                    "ticket": {
+                      "ticket_category_id": 140,
+                      "title": "Corrigir rejeicao 539 na emissao de NF-e",
+                      "priority": "urgent",
+                      "development_type": "bug"
+                    },
+                    "copy_attachments": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created - the child ticket, with `parent_ticket_id` set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ticket_integration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Parent ticket, Mesa, category, company or user not found (or of another account)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed - e.g. no ticket_category_id, a category of another Mesa, an assignee outside the Mesa, a contact outside the company, or no Mesa de Desenvolvimento in the account (then `attributes` is [\"team_id\"] - send team_id)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/tickets/{ticket_id}/children/{id}": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "link-ticket-child-for-integration",
+        "summary": "Link an existing ticket as a child",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "The same as \"Desenvolvimento > Vincular\": the ticket {id} becomes a child of {ticket_id} (replacing any previous parent). Linking a ticket that already is a child of this parent changes nothing and also answers 200.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the child ticket",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success - the child ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ticket_integration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The link would create a loop (the ticket itself, or one of its descendants)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "unlink-ticket-child-for-integration",
+        "summary": "Unlink a child ticket",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "Removes the parent of the child ticket {id}. The ticket itself is kept.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the child ticket",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unlinked"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found, or {id} is not a child of {ticket_id}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/tickets/{ticket_id}/conversations": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "list-ticket-conversations-for-integration",
+        "summary": "List the conversations linked to a ticket",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "The conversations linked to the ticket (the same link shown on the ticket screen).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ticket_conversation_integration"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "link-ticket-conversation-for-integration",
+        "summary": "Link a conversation to a ticket",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "Links a conversation to the ticket. `conversation_id` is the conversation id - the same `chatId` the DSConnect sends to the Agente de atendimento. Repeating the call does not duplicate the link (200 instead of 201).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "conversation_id"
+                ],
+                "properties": {
+                  "conversation_id": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ticket_conversation_integration"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ticket_conversation_integration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "conversation_id missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket or conversation not found (or of another account)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/tickets/{ticket_id}/conversations/{id}": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Ticket Routing"
+        ],
+        "operationId": "unlink-ticket-conversation-for-integration",
+        "summary": "Unlink a conversation from a ticket",
+        "security": [
+          {
+            "ticketApiKey": []
+          }
+        ],
+        "description": "Removes the link. The conversation and the ticket are kept.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The conversation id",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unlinked"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found, or the conversation is not linked to it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the current window resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integration_rate_limit_error"
                 }
               }
             }
@@ -3970,6 +4693,62 @@
                 }
               }
             }
+          },
+          "parent_ticket_id": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "O id do ticket pai, ou null."
+          },
+          "child_tickets": {
+            "type": "array",
+            "description": "Os filhos do ticket (todos os status), em ordem de id; lista vazia quando nao ha.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "display_id": {
+                  "type": "number"
+                },
+                "team_id": {
+                  "type": "number"
+                },
+                "ticket_column_id": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "closed",
+                    "cancelled"
+                  ]
+                }
+              }
+            }
+          },
+          "conversations": {
+            "type": "array",
+            "description": "As conversas ligadas ao chamado (ver /tickets/{ticket_id}/conversations).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number",
+                  "description": "O id da conversa - o mesmo `chatId` que o DSConnect manda ao Agente de atendimento."
+                },
+                "display_id": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -4132,6 +4911,43 @@
               "null"
             ],
             "description": "Analise (campo do desenvolvimento). Texto longo, ate 100000 caracteres. Mesmo valor de custom_attributes.analise."
+          },
+          "parent_ticket_id": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "O id do ticket pai, ou null."
+          },
+          "child_tickets": {
+            "type": "array",
+            "description": "Os filhos do ticket (todos os status), em ordem de id; lista vazia quando nao ha.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "display_id": {
+                  "type": "number"
+                },
+                "team_id": {
+                  "type": "number"
+                },
+                "ticket_column_id": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "closed",
+                    "cancelled"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -4245,6 +5061,13 @@
           },
           "blocked": {
             "type": "boolean"
+          },
+          "duerules_client": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "O nome da empresa no DueRules (campo \"Nome no DueRules\" da ficha), usado pelo Agente de atendimento para consultar a base do cliente."
           }
         }
       },
@@ -4384,6 +5207,42 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ticket_conversation_integration": {
+        "type": "object",
+        "description": "Uma conversa ligada a um chamado.",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "O id da conversa - o mesmo `chatId` que o DSConnect manda ao Agente de atendimento."
+          },
+          "display_id": {
+            "type": "number",
+            "description": "O numero da conversa na tela."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "pending",
+              "snoozed"
+            ]
+          },
+          "inbox": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "O nome da caixa de entrada."
+          },
+          "contact_id": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         }
       },

@@ -1,0 +1,60 @@
+tags:
+  - Ticket Routing
+operationId: link-ticket-conversation-for-integration
+summary: Link a conversation to a ticket
+security:
+  - ticketApiKey: []
+description: "Links a conversation to the ticket. `conversation_id` is the conversation id - the same `chatId` the DSConnect sends to the Agente de atendimento. Repeating the call does not duplicate the link (200 instead of 201)."
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - conversation_id
+        properties:
+          conversation_id:
+            type: number
+responses:
+  '201':
+    description: Linked
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ticket_conversation_integration'
+  '200':
+    description: Already linked
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ticket_conversation_integration'
+  '400':
+    description: conversation_id missing
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Ticket or conversation not found (or of another account)
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '429':
+    description: Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.
+    headers:
+      Retry-After:
+        description: Seconds until the current window resets
+        schema:
+          type: integer
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/integration_rate_limit_error'

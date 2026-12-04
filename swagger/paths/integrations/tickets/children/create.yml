@@ -1,0 +1,121 @@
+tags:
+  - Ticket Routing
+operationId: create-ticket-child-for-integration
+summary: Create a child ticket (Desenvolvimento)
+security:
+  - ticketApiKey: []
+description: "Opens a child of the ticket the same way the \"Desenvolvimento > Criar\" action does on screen: the child is linked to the parent and both Historicos record it. Whatever is not sent is filled the way the screen fills it: the Mesa is the account's Mesa de Desenvolvimento (the one with the Modulo de Desenvolvimento on, otherwise the one with \"desenvolv\" in the name), the Estagio is the first of that Mesa, title/company/contact come from the parent, the description is the parent's as plain text, priority is medium, and the parent's attachments are copied (each with its own copy of the file). `ticket_category_id` is still required and must be a category of the child's Mesa. Every other field of POST /tickets is accepted (development_type, sprint_id, the development fields, estimativa_original_horas, custom_attributes...)."
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          copy_attachments:
+            type: boolean
+            default: true
+            description: false does not copy the parent's attachments to the child.
+          ticket:
+            type: object
+            required:
+              - ticket_category_id
+            properties:
+              ticket_category_id:
+                type: number
+                description: A category of the child's Mesa (by default, the Mesa de Desenvolvimento). Required.
+              title:
+                type: string
+                description: Defaults to the parent's title.
+              description:
+                type: string
+                description: Defaults to the parent's description, as plain text.
+              priority:
+                type: string
+                enum: [low, medium, high, urgent]
+                default: medium
+              team_id:
+                type: number
+                description: Defaults to the account's Mesa de Desenvolvimento.
+              ticket_column_id:
+                type: number
+                description: Defaults to the first Estagio of the Mesa. Must belong to the Mesa (422).
+              assignee_id:
+                type: number
+                description: Must be a member of the child's Mesa.
+              company_id:
+                type: number
+                description: Defaults to the parent's company.
+              contact_id:
+                type: number
+                description: Defaults to the parent's contact. Must belong to the company.
+              development_type:
+                type: string
+                enum: [bug, task, story]
+              sprint_id:
+                type: number
+                description: A sprint of the child's Mesa; omitted = Backlog.
+              estimativa_original_horas:
+                type: number
+                minimum: 0
+              observacoes_dev:
+                type: string
+              observacoes_teste:
+                type: string
+              documentacao:
+                type: string
+              instrucoes:
+                type: string
+              analise:
+                type: string
+              observation:
+                type: string
+              due_date:
+                type: string
+                format: date-time
+              custom_attributes:
+                type: object
+                additionalProperties: true
+          example:
+            ticket:
+              ticket_category_id: 140
+              title: Corrigir rejeicao 539 na emissao de NF-e
+              priority: urgent
+              development_type: bug
+            copy_attachments: true
+responses:
+  '201':
+    description: Created - the child ticket, with `parent_ticket_id` set
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ticket_integration'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Parent ticket, Mesa, category, company or user not found (or of another account)
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '422':
+    description: "Validation failed - e.g. no ticket_category_id, a category of another Mesa, an assignee outside the Mesa, a contact outside the company, or no Mesa de Desenvolvimento in the account (then `attributes` is [\"team_id\"] - send team_id)"
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '429':
+    description: Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.
+    headers:
+      Retry-After:
+        description: Seconds until the current window resets
+        schema:
+          type: integer
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/integration_rate_limit_error'

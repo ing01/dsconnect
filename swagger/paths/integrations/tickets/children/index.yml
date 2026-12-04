@@ -1,0 +1,49 @@
+tags:
+  - Ticket Routing
+operationId: list-ticket-children-for-integration
+summary: List the child tickets of a ticket
+security:
+  - ticketApiKey: []
+description: "The children of the ticket - the same list the \"Desenvolvimento\" tab shows. Same fields as GET /tickets, ordered by id."
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            meta:
+              type: object
+              properties:
+                count:
+                  type: number
+                current_page:
+                  type: number
+            payload:
+              type: array
+              items:
+                $ref: '#/components/schemas/ticket_integration_list_item'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Ticket not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '429':
+    description: Too many requests - the limit is 120 per minute for each API key. Wait `Retry-After` seconds before trying again.
+    headers:
+      Retry-After:
+        description: Seconds until the current window resets
+        schema:
+          type: integer
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/integration_rate_limit_error'

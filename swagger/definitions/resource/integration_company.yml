@@ -31,3 +31,8 @@ properties:
     description: O Nivel da empresa; nulo quando ainda nao classificada
   blocked:
     type: boolean
+  duerules_client:
+    type:
+      - string
+      - 'null'
+    description: O nome da empresa no DueRules (campo "Nome no DueRules" da ficha), usado pelo Agente de atendimento para consultar a base do cliente.

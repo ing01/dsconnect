@@ -105,3 +105,25 @@ properties:
       - string
       - 'null'
     description: Analise (campo do desenvolvimento). Texto longo, ate 100000 caracteres. Mesmo valor de custom_attributes.analise.
+  parent_ticket_id:
+    type:
+      - number
+      - 'null'
+    description: O id do ticket pai, ou null.
+  child_tickets:
+    type: array
+    description: Os filhos do ticket (todos os status), em ordem de id; lista vazia quando nao ha.
+    items:
+      type: object
+      properties:
+        id:
+          type: number
+        display_id:
+          type: number
+        team_id:
+          type: number
+        ticket_column_id:
+          type: number
+        status:
+          type: string
+          enum: [open, resolved, closed, cancelled]
