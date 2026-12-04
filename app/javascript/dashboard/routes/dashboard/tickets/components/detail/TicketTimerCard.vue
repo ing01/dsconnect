@@ -6,7 +6,7 @@ import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import { formatClock } from '../../helpers/timeEntryFormat';
+import { formatClock, joinHours } from '../../helpers/timeEntryFormat';
 
 // O cronometro de apontamento: iniciar, pausar, continuar e finalizar (o tempo vira
 // um apontamento da lista). O tempo e' contado no servidor; aqui so se desenha o
@@ -93,9 +93,51 @@ const start = async () => {
 const pause = () => run('pauseTimer', { timerId: timer.value.id });
 const resume = () => run('resumeTimer', { timerId: timer.value.id });
 
+// Finalizar mostra antes o tempo que vai ser lancado, em horas e minutos, para a
+// pessoa corrigir (ex.: esqueceu o cronometro ligado). Sem mudanca, vai o tempo exato
+// do relogio, com os segundos; mudou, vai o que ela digitou.
+const finishing = ref(false);
+const finishHours = ref(0);
+const finishMinutes = ref(0);
+const suggested = ref({ hours: 0, minutes: 0 });
+
+const startFinish = () => {
+  const totalMinutes = Math.max(1, Math.round(elapsedSeconds.value / 60));
+  suggested.value = {
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60,
+  };
+  finishHours.value = suggested.value.hours;
+  finishMinutes.value = suggested.value.minutes;
+  confirmingDiscard.value = false;
+  finishing.value = true;
+};
+
+const finishEdited = computed(
+  () =>
+    Number(finishHours.value) !== suggested.value.hours ||
+    Number(finishMinutes.value) !== suggested.value.minutes
+);
+const finishTotal = computed(() =>
+  joinHours(finishHours.value, finishMinutes.value)
+);
+const canFinish = computed(
+  () =>
+    finishTotal.value > 0 &&
+    Number(finishHours.value) >= 0 &&
+    Number(finishMinutes.value) >= 0 &&
+    Number(finishMinutes.value) <= 59
+);
+
 const finish = async () => {
-  const entry = await run('finishTimer', { timerId: timer.value.id });
-  if (entry) useAlert(t('TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISHED'));
+  if (!canFinish.value) return;
+  const payload = { timerId: timer.value.id };
+  if (finishEdited.value) payload.hours = finishTotal.value;
+  const entry = await run('finishTimer', payload);
+  if (entry) {
+    finishing.value = false;
+    useAlert(t('TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISHED'));
+  }
 };
 
 // Descartar apaga o tempo sem lancar nada: pede uma confirmacao antes.
@@ -119,6 +161,7 @@ watch(
   () => props.ticketId,
   () => {
     confirmingDiscard.value = false;
+    finishing.value = false;
     categoryTouched.value = false;
     category.value = props.defaultCategory;
     load();
@@ -209,7 +252,66 @@ watch(
         {{ timer.note }}
       </span>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- O tempo a lancar, editavel, antes de finalizar. -->
+      <form
+        v-if="finishing"
+        class="flex flex-col gap-2"
+        data-testid="timer-finish-form"
+        @submit.prevent="finish"
+      >
+        <span class="text-xs text-n-slate-11">
+          {{ t('TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISH_TIME_LABEL') }}
+        </span>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1 text-xs text-n-slate-11">
+            <input
+              v-model="finishHours"
+              type="number"
+              min="0"
+              step="1"
+              data-testid="timer-finish-hours"
+              class="h-9 w-16 px-2 rounded-lg border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 focus:border-n-brand focus:outline-none"
+              :aria-label="t('TICKET.DETAIL.TIME_ENTRIES.HOURS_LABEL')"
+            />
+            {{ t('TICKET.DETAIL.TIME_ENTRIES.HOURS_SHORT') }}
+          </label>
+          <label class="flex items-center gap-1 text-xs text-n-slate-11">
+            <input
+              v-model="finishMinutes"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              data-testid="timer-finish-minutes"
+              class="h-9 w-16 px-2 rounded-lg border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 focus:border-n-brand focus:outline-none"
+              :aria-label="t('TICKET.DETAIL.TIME_ENTRIES.MINUTES_LABEL')"
+            />
+            {{ t('TICKET.DETAIL.TIME_ENTRIES.MINUTES_SHORT') }}
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <NextButton
+            type="submit"
+            size="sm"
+            icon="i-lucide-check"
+            data-testid="timer-finish-confirm"
+            :label="t('TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISH_CONFIRM')"
+            :disabled="isBusy || !canFinish"
+            :is-loading="isBusy"
+          />
+          <NextButton
+            size="sm"
+            variant="ghost"
+            color="slate"
+            data-testid="timer-finish-cancel"
+            :label="t('TICKET.DETAIL.TIME_ENTRIES.CANCEL')"
+            :disabled="isBusy"
+            @click="finishing = false"
+          />
+        </div>
+      </form>
+
+      <div v-else class="flex flex-wrap items-center gap-2">
         <NextButton
           v-if="isRunning"
           size="sm"
@@ -235,7 +337,7 @@ watch(
           data-testid="timer-finish"
           :label="t('TICKET.DETAIL.TIME_ENTRIES.TIMER.FINISH')"
           :disabled="isBusy"
-          @click="finish"
+          @click="startFinish"
         />
         <NextButton
           size="sm"

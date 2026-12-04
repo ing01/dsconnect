@@ -57,7 +57,9 @@ class DataExports::Sheets::Base
     DataExports::Sheet.new(
       name: name, headers: headers, count: scope.count,
       producer: lambda do |&emit|
-        scope.includes(*includes).find_in_batches(batch_size: batch_size) do |batch|
+        # `includes()` sem argumento levanta ArgumentError: aba sem associacao (ex.: Mesas)
+        # usa a consulta como veio.
+        (includes.any? ? scope.includes(*includes) : scope).find_in_batches(batch_size: batch_size) do |batch|
           rows_for.call(batch).each { |row| emit.call(row) }
         end
       end

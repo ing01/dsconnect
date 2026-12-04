@@ -4,7 +4,7 @@ require 'roo'
 # As seis planilhas da exportacao (Configuracoes > Dados > Exportar), lidas de
 # volta do .xlsx gerado - o que o usuario de fato abre no Excel.
 RSpec.describe DataExports::Generator do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, locale: 'pt_BR') }
   let(:admin) { create(:user, account: account, role: :administrator, name: 'Ingrid') }
   let(:team) { create(:team, account: account, name: 'desenvolvimento') }
 
@@ -169,9 +169,9 @@ RSpec.describe DataExports::Generator do
       export = run_export('team')
       users = read_sheet(export, 'Usuários')
 
-      expect(users.first).to include('Nome' => 'Ingrid', 'Função' => 'Administrador', 'Mesas' => 'desenvolvimento')
+      expect(users.first).to include('Nome' => 'Ingrid', 'Função' => 'Administrador', 'Mesas' => team.name)
       expect(users.first.keys.join(' ')).not_to match(/senha|password|token/i)
-      expect(read_sheet(export, 'Mesas').pluck('Nome')).to include('desenvolvimento')
+      expect(read_sheet(export, 'Mesas').pluck('Nome')).to include(team.name)
       expect(read_sheet(export, 'Filas').pluck('Nome')).to eq(['Suporte'])
     end
   end
@@ -194,7 +194,7 @@ RSpec.describe DataExports::Generator do
       export = run_export('companies')
 
       expect(export).to be_failed
-      expect(export.error_message).to eq(I18n.t('errors.data_export.failed'))
+      expect(export.error_message).to eq(I18n.t('errors.data_export.failed', locale: :pt_BR))
     end
   end
 end

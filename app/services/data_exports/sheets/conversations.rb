@@ -14,12 +14,17 @@ class DataExports::Sheets::Conversations < DataExports::Sheets::Base
     scope = scope.where(inbox_id: filters['inbox_id']) if filters['inbox_id'].present?
 
     [sheet(name: 'Conversas', headers: HEADERS, scope: scope, includes: INCLUDES) do |batch|
-      messages = Message.where(conversation_id: batch.map(&:id)).group(:conversation_id).count
+      messages = message_counts(batch)
       batch.map { |conversation| row(conversation, messages[conversation.id].to_i) }
     end]
   end
 
   private
+
+  # `unscope(:order)`: Message tem ORDER BY created_at padrao, que o Postgres recusa junto do GROUP BY.
+  def message_counts(batch)
+    Message.unscope(:order).where(conversation_id: batch.map(&:id)).group(:conversation_id).count
+  end
 
   def row(conversation, messages_count)
     contact = conversation.contact

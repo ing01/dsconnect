@@ -87,8 +87,12 @@ export const actions = {
     return response.data;
   },
   // Finalizar: o tempo vira um apontamento da lista e o cronometro some.
-  finishTimer: async ({ commit }, { ticketId, timerId }) => {
-    const response = await TicketTimeEntriesAPI.finishTimer(ticketId, timerId);
+  finishTimer: async ({ commit }, { ticketId, timerId, hours }) => {
+    const response = await TicketTimeEntriesAPI.finishTimer(
+      ticketId,
+      timerId,
+      hours
+    );
     commit('SET_TIMERS', { ticketId, timers: [] });
     commit('ADD_ENTRY', { ticketId, entry: response.data });
     return response.data;
