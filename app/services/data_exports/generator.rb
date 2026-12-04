@@ -21,14 +21,20 @@ class DataExports::Generator
     end
   end
 
-  pattr_initialize [:data_export!]
+  pattr_initialize :data_export
 
+  # As mensagens de erro (que a tela mostra) saem no idioma da conta.
   def perform
+    I18n.with_locale(data_export.account.locale.presence || I18n.default_locale) { generate }
+  end
+
+  private
+
+  def generate
     data_export.update!(status: :processing, started_at: Time.current, error_message: nil)
     sheets = DataExports::Sheets.for(data_export)
     ensure_within_limit!(sheets)
-
-    data_export.file.attach(io: StringIO.new(render(sheets)), filename: data_export.filename, content_type: XLSX_TYPE)
+    attach_file(sheets)
     data_export.mark_completed!(row_count: sheets.sum(&:count))
   rescue TooManyRows => e
     data_export.mark_failed!(I18n.t('errors.data_export.too_many', count: e.count, limit: MAX_ROWS))
@@ -37,7 +43,9 @@ class DataExports::Generator
     data_export.mark_failed!(I18n.t('errors.data_export.failed'))
   end
 
-  private
+  def attach_file(sheets)
+    data_export.file.attach(io: StringIO.new(render(sheets)), filename: data_export.filename, content_type: XLSX_TYPE)
+  end
 
   def ensure_within_limit!(sheets)
     biggest = sheets.map(&:count).max.to_i

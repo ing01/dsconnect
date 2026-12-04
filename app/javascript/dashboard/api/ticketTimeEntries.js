@@ -40,8 +40,12 @@ class TicketTimeEntriesAPI extends ApiClient {
   }
 
   // Devolve o apontamento criado com o tempo.
-  finishTimer(ticketId, timerId) {
-    return axios.post(`${this.url}/${ticketId}/timers/${timerId}/finish`);
+  // `hours` (opcional): o tempo corrigido na tela antes de lancar.
+  finishTimer(ticketId, timerId, hours) {
+    return axios.post(
+      `${this.url}/${ticketId}/timers/${timerId}/finish`,
+      hours === undefined ? {} : { hours }
+    );
   }
 
   discardTimer(ticketId, timerId) {

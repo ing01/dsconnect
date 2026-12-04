@@ -624,6 +624,8 @@
           "PAUSE": "Pause",
           "RESUME": "Resume",
           "FINISH": "Finish and log",
+          "FINISH_TIME_LABEL": "Time to log (adjust if needed)",
+          "FINISH_CONFIRM": "Log",
           "DISCARD": "Discard",
           "DISCARD_CONFIRM": "Confirm discard",
           "KEEP": "Keep",
