@@ -24,6 +24,7 @@ const greetingsMessage = computed({
       <WootMessageEditor
         v-model="greetingsMessage"
         is-format-mode
+        override-line-breaks
         enable-variables
         :placeholder="placeholder"
         :min-height="4"
