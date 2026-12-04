@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'gif-picker-view-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'improvement',
+    title: 'GIFs inteiros e com rolagem no banco de GIFs',
+    description:
+      'No banco de GIFs do Chat Interno, os GIFs agora aparecem inteiros, em miniaturas menores e lado a lado, sem corte. A lista tem barra de rolagem e carrega mais GIFs conforme você desce.',
+  },
+  {
     id: 'data-export-fix-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',

@@ -94,14 +94,14 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
     <div
       v-else
-      class="grid grid-cols-2 gap-1.5 overflow-y-auto content-start grow"
+      class="min-h-0 overflow-y-auto pr-1 columns-3 gap-1.5 grow"
       @scroll="onScroll"
     >
       <button
         v-for="gif in gifs"
         :key="gif.id"
         type="button"
-        class="overflow-hidden rounded bg-n-solid-2 hover:ring-2 hover:ring-n-brand"
+        class="block w-full mb-1.5 overflow-hidden rounded break-inside-avoid bg-n-solid-2 hover:ring-2 hover:ring-n-brand"
         :title="gif.title"
         data-test="gif-item"
         @click="emit('select', gif)"
@@ -110,7 +110,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           :src="gif.preview_url"
           :alt="gif.title"
           loading="lazy"
-          class="object-cover w-full h-24"
+          class="block w-full h-auto"
         />
       </button>
     </div>
