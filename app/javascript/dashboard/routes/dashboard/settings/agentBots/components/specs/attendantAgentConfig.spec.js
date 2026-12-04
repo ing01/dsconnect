@@ -1,6 +1,7 @@
 import {
   attendantConfigFromBot,
   attendantPayload,
+  isAgentUrl,
   needsUrl,
 } from '../attendantAgentConfig';
 import { appendAttendantFields } from 'dashboard/store/modules/agentBots';
@@ -16,6 +17,13 @@ describe('Agente de atendimento: configuracao do bot', () => {
     expect(needsUrl('webhook')).toBe(true);
     expect(needsUrl('attendant')).toBe(true);
     expect(needsUrl('flow')).toBe(false);
+  });
+
+  it('aceita o endereco interno do agente, sem ponto no host', () => {
+    expect(isAgentUrl('http://dsconnect-atendimento:3340')).toBe(true);
+    expect(isAgentUrl('https://agente.exemplo.com')).toBe(true);
+    expect(isAgentUrl('dsconnect-atendimento:3340')).toBe(false);
+    expect(isAgentUrl('ftp://agente')).toBe(false);
   });
 
   it('le o bot salvo, sem nunca trazer o token', () => {

@@ -4,6 +4,17 @@
 
 export const needsUrl = botType => ['webhook', 'attendant'].includes(botType);
 
+// O agente roda na rede interna do servidor (ex.: http://dsconnect-atendimento:3340):
+// o nome do host nao tem ponto, entao a validacao de URL comum o recusaria.
+export const isAgentUrl = value => {
+  try {
+    const parsed = new URL(String(value).trim());
+    return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname;
+  } catch {
+    return false;
+  }
+};
+
 const asId = value => (value ? Number(value) : null);
 
 // Os campos do formulario a partir do bot salvo (ou vazios, para um bot novo).

@@ -18,6 +18,7 @@ import {
   attendantConfigFromBot,
   attendantPayload,
   needsUrl,
+  isAgentUrl,
 } from './attendantAgentConfig';
 
 const props = defineProps({
@@ -101,7 +102,12 @@ const v$ = useVuelidate(
       ),
       url: helpers.withMessage(
         () => t('AGENT_BOTS.FORM.ERRORS.VALID_URL'),
-        value => !needsUrl(formState.botType) || !value || url(value)
+        value => {
+          if (!needsUrl(formState.botType) || !value) return true;
+          return formState.botType === 'attendant'
+            ? isAgentUrl(value)
+            : url(value);
+        }
       ),
     },
     conversationFlowId: {

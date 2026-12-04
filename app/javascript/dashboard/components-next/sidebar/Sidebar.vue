@@ -1061,6 +1061,15 @@ const menuItems = computed(() => {
           to: accountScopedRoute('automation_list'),
         },
         {
+          // Robos (inclui o Agente de atendimento). A rota ja exige o recurso
+          // `agent_bots` e permissao de administrador.
+          name: 'Settings Agent Bots',
+          label: t('SIDEBAR.AGENT_BOTS'),
+          icon: 'i-lucide-bot',
+          activeOn: ['agent_bots'],
+          to: accountScopedRoute('agent_bots'),
+        },
+        {
           name: 'Settings Canned Responses',
           label: t('SIDEBAR.CANNED_RESPONSES'),
           icon: 'i-lucide-message-square-quote',

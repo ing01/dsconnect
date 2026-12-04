@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'agent-bots-menu-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Robôs no menu de Configurações',
+    description:
+      'A tela de Robôs, onde se cria o Agente de atendimento, agora aparece em Configurações. O endereço do agente também aceita o nome interno do servidor, como http://dsconnect-atendimento:3340.',
+  },
+  {
     id: 'ticket-reopen-from-detail-2026-12-03',
     date: '3 de dezembro de 2026',
     isoDate: '2026-12-03',
