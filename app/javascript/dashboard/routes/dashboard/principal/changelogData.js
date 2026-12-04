@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'api-ticket-children-2026-12-04',
+    date: '4 de dezembro de 2026',
+    isoDate: '2026-12-04',
+    platform: 'web',
+    type: 'feature',
+    title: 'Ticket filho de Desenvolvimento pela API de Integração',
+    description:
+      'Sistemas integrados agora abrem o ticket filho de Desenvolvimento a partir do chamado do cliente, do mesmo jeito que a aba Desenvolvimento: na Mesa de Desenvolvimento, com título, descrição, empresa, solicitante e anexos do pai. Também podem vincular e desvincular filhos que já existem.',
+  },
+  {
     id: 'agent-bots-menu-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',

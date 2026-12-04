@@ -121,6 +121,8 @@ Rails.application.routes.draw do
           resources :comments, controller: 'ticket_comments', only: [:index]
           resources :attachments, controller: 'ticket_attachments', only: [:index, :create]
           resources :conversations, controller: 'ticket_conversations', only: [:index, :create, :destroy]
+          # Ticket filho (o mesmo da aba Desenvolvimento): abrir, listar, vincular e desvincular.
+          resources :children, controller: 'ticket_children', only: [:index, :create, :update, :destroy]
         end
         resources :teams, only: [:index]
         resources :companies, only: [:index, :show]
