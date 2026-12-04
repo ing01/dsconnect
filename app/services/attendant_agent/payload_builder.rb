@@ -3,8 +3,13 @@
 #
 # O agente confia na empresa recebida aqui: ela e' a do contato (ou a identificada pela
 # triagem). Empresa errada mostraria ao cliente dados de outra empresa.
+#
+# O agente valida o corpo (IncomingMessageSchema): campo vazio vai ausente, nunca
+# `null`, e cada texto respeita o limite do contrato - senao a chamada volta 400 e a
+# conversa cai na fila sem o agente ter respondido.
 class AttendantAgent::PayloadBuilder
   HISTORY_LIMIT = 50
+  TEXT_LIMIT = 8000
 
   pattr_initialize [:message!]
 
@@ -14,14 +19,14 @@ class AttendantAgent::PayloadBuilder
     {
       chatId: conversation.id.to_s,
       messageId: message.id.to_s,
-      text: message.content.to_s,
-      attachments: attachments,
-      channel: channel,
+      text: limit(message.content, TEXT_LIMIT) || '',
+      channel: limit(channel, 50),
       ticketNumber: ticket_number,
       customer: customer,
       history: history,
-      conversation: { displayId: conversation.display_id, inbox: conversation.inbox&.name }
-    }
+      # Aceito e ignorado pelo agente: so' para quem le o log dele.
+      metadata: { displayId: conversation.display_id, inbox: conversation.inbox&.name, attachments: attachments }
+    }.compact
   end
 
   private
@@ -30,14 +35,19 @@ class AttendantAgent::PayloadBuilder
     contact = conversation.contact
     company = conversation.customer_company
     {
-      name: contact&.name.presence,
-      phone: contact&.phone_number.presence,
-      email: contact&.email.presence,
+      id: contact&.id&.to_s,
+      name: limit(contact&.name, 200),
+      phone: limit(contact&.phone_number, 50),
+      email: limit(contact&.email, 200),
       dsconnectContactId: contact&.id,
       dsconnectCompanyId: company&.id,
-      companyName: company&.name,
-      duerulesClient: company.try(:duerules_client).presence
-    }
+      company: limit(company&.name, 200),
+      duerulesClient: limit(company.try(:duerules_client), 200)
+    }.compact
+  end
+
+  def limit(value, size)
+    value.to_s.strip.presence&.truncate(size)
   end
 
   def channel
@@ -64,7 +74,11 @@ class AttendantAgent::PayloadBuilder
                 .where('messages.id < ?', message.id)
                 .reorder(id: :desc).limit(HISTORY_LIMIT)
                 .to_a.reverse
-                .map { |item| { messageId: item.id.to_s, role: role_of(item), text: item.content.to_s, at: item.created_at.iso8601 } }
+                .map { |item| history_item(item) }
+  end
+
+  def history_item(item)
+    { messageId: item.id.to_s, role: role_of(item), text: limit(item.content, TEXT_LIMIT) || '', at: item.created_at.iso8601 }
   end
 
   def role_of(item)

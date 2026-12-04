@@ -20,12 +20,18 @@ class AttendantAgent::Client
   private
 
   def post(path, body)
-    uri = URI.parse("#{@bot.outgoing_url.to_s.strip.chomp('/')}#{path}")
+    uri = URI.parse("#{base_url}#{path}")
     raise Error, 'endereco do agente invalido' unless uri.is_a?(URI::HTTP) && uri.host.present?
 
     parse(http_for(uri).request(build_request(uri, body)))
   rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError => e
     raise Error, "sem resposta do agente (#{e.class})"
+  end
+
+  # O endereco do bot e' a base (ex.: http://dsconnect-atendimento:3340). Se vier com o
+  # caminho do webhook colado, ele e' tirado, para nao duplicar.
+  def base_url
+    @bot.outgoing_url.to_s.strip.chomp('/').delete_suffix(MESSAGES_PATH).chomp('/')
   end
 
   def http_for(uri)
@@ -46,7 +52,10 @@ class AttendantAgent::Client
   end
 
   def parse(response)
-    raise Error, "o agente respondeu HTTP #{response.code}" unless response.code.to_i.between?(200, 299)
+    unless response.code.to_i.between?(200, 299)
+      # O corpo diz o motivo (ex.: 400 "payload invalido" com os campos), e vai para a nota.
+      raise Error, "o agente respondeu HTTP #{response.code} #{response.body.to_s.squish.truncate(300)}".strip
+    end
     return {} if response.body.blank?
 
     parsed = JSON.parse(response.body)

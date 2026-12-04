@@ -80,9 +80,11 @@ RSpec.describe AttendantAgent::ReplyJob do
         body = JSON.parse(request.body)
         request.headers['Authorization'] == 'Bearer segredo' &&
           body['chatId'] == conversation.id.to_s && body['messageId'] == message.id.to_s && body['text'] == 'ajuda' &&
-          body['customer'] == { 'name' => 'Maria', 'phone' => contact.phone_number.presence, 'email' => contact.email.presence,
+          body['customer'] == { 'id' => contact.id.to_s, 'name' => 'Maria',
+                                'phone' => contact.phone_number.presence, 'email' => contact.email.presence,
                                 'dsconnectContactId' => contact.id, 'dsconnectCompanyId' => company.id,
-                                'companyName' => 'Eletrosul Matriz', 'duerulesClient' => 'eletrosul' } &&
+                                'company' => 'Eletrosul Matriz', 'duerulesClient' => 'eletrosul' }.compact &&
+          body.values.exclude?(nil) && body['customer'].values.exclude?(nil) && !body.key?('ticketNumber') &&
           body['history'].pluck('text') == ['meu sistema travou'] && body['history'].first['role'] == 'customer'
       end)
       reply = conversation.messages.outgoing.last
@@ -169,11 +171,12 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(conversation.queue_id).to be_nil
     end
 
-    it 'chamado pendente: o DSConnect abre na Mesa/Estagio do bot, com a categoria pelo nome, e liga ao chat' do
+    it 'chamado pendente: o DSConnect abre na Mesa/Estagio do bot, com a categoria do kind, e liga ao chat' do
       message = customer_says(conversation, 'erro na nota')
       agent_answers(reply: 'Abri um chamado.', actions: [{
-                      type: 'ticket', status: 'pending',
-                      ticket: { title: 'Erro ao emitir nota', description: 'Cliente nao consegue emitir', category: 'erro', priority: 'high' }
+                      type: 'ticket', status: 'pending', error: 'API sem configuracao',
+                      ticket: { subject: 'Erro ao emitir nota', description: 'Cliente nao consegue emitir', category: 'Fiscal',
+                                kind: 'erro', priority: 'alta', proposedUrgency: { level: 'urgente', reason: 'parou o faturamento' } }
                     }])
 
       described_class.perform_now(message)
@@ -182,6 +185,17 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(ticket).to have_attributes(title: 'Erro ao emitir nota', team_id: team.id, ticket_column_id: column.id,
                                         priority: 'high', contact_id: contact.id, company_id: company.id)
       expect(ticket.ticket_category.name).to eq('Erro')
+      expect(ticket.description).to include('Cliente nao consegue emitir', 'Módulo: Fiscal', 'urgente - parou o faturamento')
+    end
+
+    it 'payload: textos dentro dos limites do contrato e endereco com o caminho colado nao duplica' do
+      bot.update!(outgoing_url: "#{agent_url}/")
+      message = customer_says(conversation, 'x' * 9000)
+      agent_answers(reply: nil)
+
+      described_class.perform_now(message)
+
+      expect(WebMock).to(have_requested(:post, agent_url).with { |request| JSON.parse(request.body)['text'].length == 8000 })
     end
 
     it 'chamado pendente com categoria que nao existe: nota interna para abrir na mao' do

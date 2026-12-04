@@ -6,6 +6,8 @@
 # nota interna na conversa com os dados, para a pessoa abrir na mao.
 class AttendantAgent::TicketActions
   PRIORITIES = %w[low medium high urgent].freeze
+  # O agente manda a prioridade padrao da empresa (lida do DueRules) em portugues.
+  PRIORITY_NAMES = { 'baixa' => 'low', 'media' => 'medium', 'alta' => 'high', 'urgente' => 'urgent' }.freeze
   # O numero de tela (ticketNumber) e' o que o agente usa; o id do banco tambem vale.
   NUMBER_KEYS = %w[ticketNumber ticket_number number display_id].freeze
   ID_KEYS = %w[ticketId ticket_id id].freeze
@@ -62,13 +64,38 @@ class AttendantAgent::TicketActions
       team: team,
       ticket_column: column_of(team),
       title: (data[:title].presence || data[:subject].presence || default_title).to_s.truncate(255),
-      description: data[:description].presence || data[:summary].presence,
-      priority: PRIORITIES.include?(data[:priority].to_s) ? data[:priority].to_s : 'medium',
-      ticket_category: category_of(team, data[:category] || data[:categoryName] || data[:category_name]),
+      description: description_of(data),
+      priority: priority_of(data[:priority]),
+      ticket_category: category_of(team, category_name(data)),
       contact: contact,
       company: conversation.customer_company,
       origin: 'attendant_agent'
     }
+  end
+
+  # No contrato do agente a Categoria do chamado vem em `kind` (duvida, erro...) e
+  # `category` e' o modulo do sistema. Sem `kind`, vale o `category`.
+  def category_name(data)
+    data[:kind].presence || data[:categoryName].presence || data[:category_name].presence || data[:category]
+  end
+
+  # O modulo e a urgencia proposta nao tem campo proprio no chamado: vao no fim da descricao.
+  def description_of(data)
+    lines = [data[:description].presence || data[:summary].presence]
+    lines << "#{I18n.t('conversations.attendant_agent.fields.module')}: #{data[:category]}" if data[:kind].present? && data[:category].present?
+    urgency = data[:proposedUrgency]
+    if urgency.is_a?(Hash) && urgency[:level].present?
+      proposal = [urgency[:level], urgency[:reason].presence].compact.join(' - ')
+      lines << "#{I18n.t('conversations.attendant_agent.fields.proposed_urgency')}: #{proposal}"
+    end
+    lines.compact.join("
+
+").presence
+  end
+
+  def priority_of(value)
+    name = AttendantAgent::Handoff.normalize(value)
+    PRIORITIES.include?(name) ? name : PRIORITY_NAMES.fetch(name, 'medium')
   end
 
   def column_of(team)
@@ -89,9 +116,10 @@ class AttendantAgent::TicketActions
 
   def note_failure(data, error)
     lines = [I18n.t('conversations.attendant_agent.ticket_failed', error: error)]
-    lines << "#{I18n.t('conversations.attendant_agent.fields.title')}: #{data[:title]}" if data[:title].present?
-    lines << "#{I18n.t('conversations.attendant_agent.fields.category')}: #{data[:category]}" if data[:category].present?
-    lines << "#{I18n.t('conversations.attendant_agent.fields.description')}: #{data[:description]}" if data[:description].present?
+    title = data[:title].presence || data[:subject].presence
+    lines << "#{I18n.t('conversations.attendant_agent.fields.title')}: #{title}" if title
+    lines << "#{I18n.t('conversations.attendant_agent.fields.category')}: #{category_name(data)}" if category_name(data).present?
+    lines << "#{I18n.t('conversations.attendant_agent.fields.description')}: #{description_of(data)}" if description_of(data)
     conversation.messages.create!(
       account_id: account.id, inbox_id: conversation.inbox_id, message_type: :outgoing,
       private: true, sender: bot, content: lines.join("\n")
