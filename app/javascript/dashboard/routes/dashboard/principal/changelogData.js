@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'unread-counts-warm-cache-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Primeira abertura do dia sem espera',
+    description:
+      'Os contadores de conversas não lidas do menu agora são renovados de madrugada. Antes, a primeira pessoa a abrir o sistema no dia podia esperar vários segundos até eles serem recalculados.',
+  },
+  {
     id: 'faster-startup-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',
