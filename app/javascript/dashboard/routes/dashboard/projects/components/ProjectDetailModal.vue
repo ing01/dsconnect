@@ -15,6 +15,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import CreateScheduleDialog from 'dashboard/routes/dashboard/projects/components/CreateScheduleDialog.vue';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   projectId: {
@@ -32,7 +33,7 @@ const { checkPermissions } = usePolicy();
 
 const isLoading = ref(true);
 const project = computed(() => store.getters['projects/getSelectedProject']);
-const accountId = computed(() => store.getters['getCurrentAccountId']);
+const accountId = computed(() => store.getters.getCurrentAccountId);
 const agents = computed(() => store.getters['agents/getAgents'] || []);
 const teams = computed(() => store.getters['teams/getProjectTeams'] || []);
 
@@ -48,15 +49,21 @@ const toCompanyOption = company => ({
   value: company.id,
 });
 
+const fetchCompanyOptionsGuard = createLatestRequestGuard();
+
 const fetchCompanyOptions = async query => {
+  const token = fetchCompanyOptionsGuard.next();
   try {
     const {
       data: { payload },
     } = query
       ? await CompanyAPI.search(query)
       : await CompanyAPI.get({ page: 1 });
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchCompanyOptionsGuard.isLatest(token)) return;
     companyOptions.value = (payload || []).map(toCompanyOption);
   } catch {
+    if (!fetchCompanyOptionsGuard.isLatest(token)) return;
     companyOptions.value = [];
   }
 };
@@ -158,29 +165,38 @@ const onImplementerSelect = value => {
 };
 
 const saveNotes = () => saveField({ notes: notes.value });
-const saveSupportEndsOn = () => saveField({ support_ends_on: supportEndsOn.value || null });
-const saveContractSignedOn = () => saveField({ contract_signed_on: contractSignedOn.value || null });
-const saveSystemStartedOn = () => saveField({ system_started_on: systemStartedOn.value || null });
-const saveCompletionType = () => saveField({ completion_type: completionType.value || null });
+const saveSupportEndsOn = () =>
+  saveField({ support_ends_on: supportEndsOn.value || null });
+const saveContractSignedOn = () =>
+  saveField({ contract_signed_on: contractSignedOn.value || null });
+const saveSystemStartedOn = () =>
+  saveField({ system_started_on: systemStartedOn.value || null });
+const saveCompletionType = () =>
+  saveField({ completion_type: completionType.value || null });
 
 const saveName = () => {
   const trimmed = editName.value.trim();
   if (!trimmed || trimmed === project.value?.name) return;
   saveField({ name: trimmed });
 };
-const saveCompany = () => saveField({ company_id: editCompanyId.value || null });
+const saveCompany = () =>
+  saveField({ company_id: editCompanyId.value || null });
 const onCompanySelect = value => {
   editCompanyId.value = value || null;
   saveCompany();
 };
 const saveTeam = () => saveField({ team_id: editTeamId.value });
-const saveStartDate = () => saveField({ start_date: editStartDate.value || null });
+const saveStartDate = () =>
+  saveField({ start_date: editStartDate.value || null });
 const saveDueDate = () => saveField({ due_date: editDueDate.value || null });
 
 const confirmCancel = async () => {
   if (!cancelReason.value.trim()) return;
   try {
-    await store.dispatch('projects/cancel', { id: props.projectId, reason: cancelReason.value.trim() });
+    await store.dispatch('projects/cancel', {
+      id: props.projectId,
+      reason: cancelReason.value.trim(),
+    });
     useAlert(t('PROJECTS.DETAIL.CANCEL.SUCCESS'));
     showCancelForm.value = false;
     cancelReason.value = '';
@@ -196,7 +212,9 @@ const reactivateProject = async () => {
     useAlert(t('PROJECTS.DETAIL.REACTIVATE.SUCCESS'));
     emit('updated');
   } catch (error) {
-    useAlert(parseAPIErrorResponse(error) || t('PROJECTS.DETAIL.REACTIVATE.ERROR'));
+    useAlert(
+      parseAPIErrorResponse(error) || t('PROJECTS.DETAIL.REACTIVATE.ERROR')
+    );
   }
 };
 
@@ -210,11 +228,6 @@ const openTicket = ticket => {
   emit('close');
   router.push(frontendURL(`accounts/${accountId.value}/tickets/${ticket.id}`));
 };
-
-const currentStageColor = computed(() => {
-  const stage = stages.find(s => s.key === project.value?.stage);
-  return stage?.color || 'slate';
-});
 </script>
 
 <template>
@@ -224,14 +237,21 @@ const currentStageColor = computed(() => {
     />
 
     <div v-if="isLoading" class="flex items-center justify-center p-12">
-      <span class="text-sm text-n-slate-10">{{ t('PROJECTS.DETAIL.LOADING') }}</span>
+      <span class="text-sm text-n-slate-10">{{
+        t('PROJECTS.DETAIL.LOADING')
+      }}</span>
     </div>
 
-    <div v-else-if="project" class="flex-1 overflow-y-auto p-6 flex flex-col gap-5 min-h-0">
+    <div
+      v-else-if="project"
+      class="flex-1 overflow-y-auto p-6 flex flex-col gap-5 min-h-0"
+    >
       <!-- Nome do projeto: so quem administra projetos pode mudar - o nome
            ja aparece no cabecalho do modal para todo mundo. -->
       <div v-if="canManageProject" class="flex flex-col gap-1.5">
-        <label class="text-xs font-medium text-n-slate-12">{{ t('PROJECTS.FORM.NAME.LABEL') }}</label>
+        <label class="text-xs font-medium text-n-slate-12">{{
+          t('PROJECTS.FORM.NAME.LABEL')
+        }}</label>
         <input
           v-model="editName"
           type="text"
@@ -244,7 +264,9 @@ const currentStageColor = computed(() => {
            precisa de largura pra a lista de resultados nao ficar espremida
            num quinto de coluna. Fica logo abaixo do Nome, antes do resto. -->
       <div class="flex flex-col gap-1.5">
-        <label class="text-xs font-medium text-n-slate-12">{{ t('PROJECTS.FORM.COMPANY.LABEL') }}</label>
+        <label class="text-xs font-medium text-n-slate-12">{{
+          t('PROJECTS.FORM.COMPANY.LABEL')
+        }}</label>
         <ComboBox
           v-if="canManageProject"
           :model-value="editCompanyId"
@@ -257,7 +279,9 @@ const currentStageColor = computed(() => {
           @search="handleCompanySearch"
           @update:model-value="onCompanySelect"
         />
-        <span v-else class="text-sm font-medium text-n-slate-12">{{ project.company_name || '—' }}</span>
+        <span v-else class="text-sm font-medium text-n-slate-12">{{
+          project.company_name || '—'
+        }}</span>
       </div>
 
       <!-- Top info bar. Equipe so vira <select> editavel para quem administra
@@ -267,23 +291,40 @@ const currentStageColor = computed(() => {
            nao cortar. -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.TEAM.LABEL') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.TEAM.LABEL') }}</span
+          >
           <select
             v-if="canManageProject"
             v-model="editTeamId"
             class="h-7 px-2 rounded border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 font-medium focus:border-n-brand focus:outline-none w-full"
             @change="saveTeam"
           >
-            <option v-for="team in teams" :key="team.id" :value="team.id">{{ formatMesaName(team.name) }}</option>
+            <option v-for="team in teams" :key="team.id" :value="team.id">
+              {{ formatMesaName(team.name) }}
+            </option>
           </select>
-          <span v-else class="text-sm font-medium text-n-slate-12">{{ project.team_name || '—' }}</span>
+          <span v-else class="text-sm font-medium text-n-slate-12">{{
+            project.team_name || '—'
+          }}</span>
         </div>
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.MODULE.LABEL') }}</span>
-          <span class="text-sm font-medium text-n-slate-12">{{ project.project_module_name || '—' }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.MODULE.LABEL') }}</span
+          >
+          <span class="text-sm font-medium text-n-slate-12">{{
+            project.project_module_name || '—'
+          }}</span>
         </div>
-        <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak sm:col-span-2">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.DETAIL.STAGE') }}</span>
+        <div
+          class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak sm:col-span-2"
+        >
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.DETAIL.STAGE') }}</span
+          >
           <select
             :value="project.stage"
             :disabled="project.status === 'cancelled'"
@@ -300,7 +341,10 @@ const currentStageColor = computed(() => {
       <!-- Datas: so quem administra projetos edita; os demais so veem. -->
       <div class="grid grid-cols-2 gap-3">
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.START_DATE.LABEL') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.START_DATE.LABEL') }}</span
+          >
           <input
             v-if="canManageProject"
             v-model="editStartDate"
@@ -308,10 +352,15 @@ const currentStageColor = computed(() => {
             class="h-7 px-2 rounded border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 w-full focus:border-n-brand focus:outline-none"
             @change="saveStartDate"
           />
-          <span v-else class="text-sm font-medium text-n-slate-12">{{ project.start_date || '—' }}</span>
+          <span v-else class="text-sm font-medium text-n-slate-12">{{
+            project.start_date || '—'
+          }}</span>
         </div>
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.DUE_DATE.LABEL') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.DUE_DATE.LABEL') }}</span
+          >
           <input
             v-if="canManageProject"
             v-model="editDueDate"
@@ -319,7 +368,9 @@ const currentStageColor = computed(() => {
             class="h-7 px-2 rounded border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 w-full focus:border-n-brand focus:outline-none"
             @change="saveDueDate"
           />
-          <span v-else class="text-sm font-medium text-n-slate-12">{{ project.due_date || '—' }}</span>
+          <span v-else class="text-sm font-medium text-n-slate-12">{{
+            project.due_date || '—'
+          }}</span>
         </div>
       </div>
 
@@ -327,14 +378,24 @@ const currentStageColor = computed(() => {
            todos os tickets deste projeto. -->
       <div class="grid grid-cols-2 gap-3">
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.DETAIL.TOTAL_HOURS') }}</span>
-          <span class="text-sm font-medium text-n-slate-12">{{ project.total_hours || 0 }}h</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.DETAIL.TOTAL_HOURS') }}</span
+          >
+          <span class="text-sm font-medium text-n-slate-12">{{
+            `${project.total_hours || 0}h`
+          }}</span>
         </div>
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.DETAIL.TICKETS_STATUS') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.DETAIL.TICKETS_STATUS') }}</span
+          >
           <span
             class="text-sm font-medium"
-            :class="project.tickets_completed ? 'text-n-teal-11' : 'text-n-amber-11'"
+            :class="
+              project.tickets_completed ? 'text-n-teal-11' : 'text-n-amber-11'
+            "
           >
             {{
               project.tickets_completed
@@ -352,8 +413,14 @@ const currentStageColor = computed(() => {
         class="p-3 rounded-xl bg-n-ruby-2 border border-n-ruby-6 flex items-center justify-between gap-3"
       >
         <div>
-          <span class="text-xs font-semibold text-n-ruby-11 block">{{ t('PROJECTS.DETAIL.CANCEL.CANCELLED_LABEL') }}</span>
-          <span v-if="project.cancellation_reason" class="text-xs text-n-ruby-11">{{ project.cancellation_reason }}</span>
+          <span class="text-xs font-semibold text-n-ruby-11 block">{{
+            t('PROJECTS.DETAIL.CANCEL.CANCELLED_LABEL')
+          }}</span>
+          <span
+            v-if="project.cancellation_reason"
+            class="text-xs text-n-ruby-11"
+            >{{ project.cancellation_reason }}</span
+          >
         </div>
         <NextButton
           faded
@@ -363,35 +430,65 @@ const currentStageColor = computed(() => {
           @click="reactivateProject"
         />
       </div>
-      <div v-else-if="showCancelForm" class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak flex flex-col gap-2">
-        <label class="text-xs font-medium text-n-slate-12">{{ t('PROJECTS.DETAIL.CANCEL.REASON_LABEL') }}</label>
+      <div
+        v-else-if="showCancelForm"
+        class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak flex flex-col gap-2"
+      >
+        <label class="text-xs font-medium text-n-slate-12">{{
+          t('PROJECTS.DETAIL.CANCEL.REASON_LABEL')
+        }}</label>
         <textarea
           v-model="cancelReason"
           rows="2"
           class="px-3 py-2 rounded-lg border border-n-weak bg-n-solid-1 text-sm text-n-slate-12 focus:border-n-brand focus:outline-none resize-none"
         />
         <div class="flex justify-end gap-2">
-          <NextButton faded slate size="sm" :label="t('PROJECTS.FORM.CANCEL')" @click="showCancelForm = false" />
-          <NextButton ruby size="sm" :disabled="!cancelReason.trim()" :label="t('PROJECTS.DETAIL.CANCEL.CONFIRM')" @click="confirmCancel" />
+          <NextButton
+            faded
+            slate
+            size="sm"
+            :label="t('PROJECTS.FORM.CANCEL')"
+            @click="showCancelForm = false"
+          />
+          <NextButton
+            ruby
+            size="sm"
+            :disabled="!cancelReason.trim()"
+            :label="t('PROJECTS.DETAIL.CANCEL.CONFIRM')"
+            @click="confirmCancel"
+          />
         </div>
       </div>
 
       <!-- Implantador, datas e observação -->
       <div class="grid grid-cols-2 gap-3">
-        <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak col-span-2">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.IMPLEMENTER.LABEL') }}</span>
+        <div
+          class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak col-span-2"
+        >
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.IMPLEMENTER.LABEL') }}</span
+          >
           <ComboBox
             :model-value="project.implementer_id"
             :display-label="project.implementer_name"
             :options="agentOptions"
             :placeholder="t('PROJECTS.FORM.IMPLEMENTER.NONE')"
-            :search-placeholder="t('PROJECTS.FORM.IMPLEMENTER.SEARCH_PLACEHOLDER')"
+            :search-placeholder="
+              t('PROJECTS.FORM.IMPLEMENTER.SEARCH_PLACEHOLDER')
+            "
             class="[&>div>button]:h-9 [&>div>button]:!px-2 [&>div>button]:text-sm [&>div>button]:font-medium"
             @update:model-value="onImplementerSelect"
           />
         </div>
-        <div v-if="project.stage === 'finalizado'" class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.COMPLETION_TYPE.LABEL') }}</span>
+        <div
+          v-if="project.stage === 'finalizado'"
+          class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak"
+        >
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.COMPLETION_TYPE.LABEL') }}</span
+          >
           <input
             v-model="completionType"
             type="text"
@@ -401,7 +498,10 @@ const currentStageColor = computed(() => {
           />
         </div>
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.CONTRACT_SIGNED_ON.LABEL') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.CONTRACT_SIGNED_ON.LABEL') }}</span
+          >
           <input
             v-model="contractSignedOn"
             type="date"
@@ -410,7 +510,10 @@ const currentStageColor = computed(() => {
           />
         </div>
         <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.SUPPORT_ENDS_ON.LABEL') }}</span>
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.SUPPORT_ENDS_ON.LABEL') }}</span
+          >
           <input
             v-model="supportEndsOn"
             type="date"
@@ -418,20 +521,29 @@ const currentStageColor = computed(() => {
             @change="saveSupportEndsOn"
           />
         </div>
-        <div class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak col-span-2">
-          <span class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1">{{ t('PROJECTS.FORM.SYSTEM_STARTED_ON.LABEL') }}</span>
+        <div
+          class="p-3 rounded-xl bg-n-alpha-1 border border-n-weak col-span-2"
+        >
+          <span
+            class="text-n-slate-10 block text-[11px] font-medium uppercase tracking-wide mb-1"
+            >{{ t('PROJECTS.FORM.SYSTEM_STARTED_ON.LABEL') }}</span
+          >
           <input
             v-model="systemStartedOn"
             type="date"
             class="h-7 px-2 rounded border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 w-full focus:border-n-brand focus:outline-none"
             @change="saveSystemStartedOn"
           />
-          <span class="text-n-slate-10 block text-[11px] mt-1">{{ t('PROJECTS.FORM.SYSTEM_STARTED_ON.HELP') }}</span>
+          <span class="text-n-slate-10 block text-[11px] mt-1">{{
+            t('PROJECTS.FORM.SYSTEM_STARTED_ON.HELP')
+          }}</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label class="text-xs font-medium text-n-slate-12">{{ t('PROJECTS.FORM.NOTES.LABEL') }}</label>
+        <label class="text-xs font-medium text-n-slate-12">{{
+          t('PROJECTS.FORM.NOTES.LABEL')
+        }}</label>
         <textarea
           v-model="notes"
           rows="2"
@@ -445,11 +557,14 @@ const currentStageColor = computed(() => {
       <div class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-semibold text-n-slate-12">
-            {{ t('PROJECTS.DETAIL.TASKS_LIST') }} ({{ project.tickets?.length || 0 }})
+            {{ t('PROJECTS.DETAIL.TASKS_LIST') }} ({{
+              project.tickets?.length || 0
+            }})
           </h4>
           <div class="flex items-center gap-2">
             <span class="text-xs text-n-slate-10">
-              {{ project.completed_tickets_count || 0 }} {{ t('PROJECTS.DETAIL.COMPLETED') }}
+              {{ project.completed_tickets_count || 0 }}
+              {{ t('PROJECTS.DETAIL.COMPLETED') }}
             </span>
             <NextButton
               icon="i-lucide-calendar-plus"
@@ -462,7 +577,10 @@ const currentStageColor = computed(() => {
           </div>
         </div>
 
-        <div v-if="!project.tickets?.length" class="text-center py-8 text-sm text-n-slate-10 border border-dashed border-n-weak rounded-xl bg-n-alpha-1">
+        <div
+          v-if="!project.tickets?.length"
+          class="text-center py-8 text-sm text-n-slate-10 border border-dashed border-n-weak rounded-xl bg-n-alpha-1"
+        >
           {{ t('PROJECTS.DETAIL.NO_TASKS') }}
         </div>
 
@@ -474,8 +592,12 @@ const currentStageColor = computed(() => {
             @click="openTicket(ticket)"
           >
             <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs text-n-slate-10 font-mono">#{{ ticket.display_id || ticket.id }}</span>
-              <span class="text-sm font-medium text-n-slate-12 truncate">{{ ticket.title }}</span>
+              <span class="text-xs text-n-slate-10 font-mono"
+                >#{{ ticket.display_id || ticket.id }}</span
+              >
+              <span class="text-sm font-medium text-n-slate-12 truncate">{{
+                ticket.title
+              }}</span>
             </div>
 
             <div class="flex items-center gap-2 flex-shrink-0">
@@ -483,11 +605,23 @@ const currentStageColor = computed(() => {
                 {{ ticket.assignee_name }}
               </span>
               <WootLabel
-                :label="t(`TICKET.STATUS.${String(ticket.status).toUpperCase()}`, ticket.status)"
-                :color="ticket.status === 'resolved' || ticket.status === 'closed' ? 'teal' : 'slate'"
+                :label="
+                  t(
+                    `TICKET.STATUS.${String(ticket.status).toUpperCase()}`,
+                    ticket.status
+                  )
+                "
+                :color="
+                  ticket.status === 'resolved' || ticket.status === 'closed'
+                    ? 'teal'
+                    : 'slate'
+                "
                 compact
               />
-              <Icon icon="i-lucide-chevron-right" class="size-4 text-n-slate-9" />
+              <Icon
+                icon="i-lucide-chevron-right"
+                class="size-4 text-n-slate-9"
+              />
             </div>
           </div>
         </div>
@@ -496,7 +630,11 @@ const currentStageColor = computed(() => {
       <!-- Footer -->
       <div class="flex justify-between pt-4 border-t border-n-weak">
         <NextButton
-          v-if="project.status !== 'cancelled' && project.stage !== 'finalizado' && !showCancelForm"
+          v-if="
+            project.status !== 'cancelled' &&
+            project.stage !== 'finalizado' &&
+            !showCancelForm
+          "
           ruby
           faded
           type="button"

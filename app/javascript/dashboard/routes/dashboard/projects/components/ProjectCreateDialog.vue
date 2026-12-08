@@ -14,6 +14,7 @@ import { formatMesaName } from 'dashboard/helper/mesaName';
 import HelpButton from 'dashboard/components-next/help/HelpButton.vue';
 import CompanyCreateDialog from 'dashboard/components-next/Companies/CompanyCreateDialog.vue';
 import { useCompaniesStore } from 'dashboard/stores/companies';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   initialTeamId: {
@@ -41,7 +42,9 @@ const projectDueDate = ref('');
 const tasksConfig = ref([]);
 
 const teams = computed(() => store.getters['teams/getProjectTeams'] || []);
-const modules = computed(() => store.getters['projectModules/getModules'] || []);
+const modules = computed(
+  () => store.getters['projectModules/getModules'] || []
+);
 const teamMembers = computed(() => {
   if (!teamId.value) return [];
   return store.getters['teamMembers/getTeamMembers'](teamId.value) || [];
@@ -62,15 +65,21 @@ const toCompanyOption = company => ({
   value: company.id,
 });
 
+const fetchCompanyOptionsGuard = createLatestRequestGuard();
+
 const fetchCompanyOptions = async query => {
+  const token = fetchCompanyOptionsGuard.next();
   try {
     const {
       data: { payload },
     } = query
       ? await CompanyAPI.search(query)
       : await CompanyAPI.get({ page: 1 });
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchCompanyOptionsGuard.isLatest(token)) return;
     companyOptions.value = (payload || []).map(toCompanyOption);
   } catch {
+    if (!fetchCompanyOptionsGuard.isLatest(token)) return;
     companyOptions.value = [];
   }
 };
@@ -138,7 +147,9 @@ const categoriaDoModelo = nome => {
 const goToStep2 = () => {
   if (!isStep1Valid.value) return;
 
-  const selectedModule = modules.value.find(m => m.id === projectModuleId.value);
+  const selectedModule = modules.value.find(
+    m => m.id === projectModuleId.value
+  );
   const templates = selectedModule?.task_templates || [];
 
   const baseDate = startDate.value ? new Date(startDate.value) : new Date();
@@ -205,7 +216,10 @@ const submitProject = async () => {
       })),
     };
 
-    const createdProject = await store.dispatch('projects/create', projectPayload);
+    const createdProject = await store.dispatch(
+      'projects/create',
+      projectPayload
+    );
 
     useAlert(t('PROJECTS.CREATE.SUCCESS'));
     emit('created', createdProject);
@@ -242,11 +256,18 @@ const submitProject = async () => {
         <div class="flex items-center gap-2">
           <span
             class="flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold"
-            :class="step === 1 ? 'bg-n-brand text-n-slate-1' : 'bg-n-teal-9 text-n-slate-1'"
+            :class="
+              step === 1
+                ? 'bg-n-brand text-n-slate-1'
+                : 'bg-n-teal-9 text-n-slate-1'
+            "
           >
             {{ step === 1 ? '1' : '✓' }}
           </span>
-          <span class="text-sm font-medium" :class="step === 1 ? 'text-n-slate-12' : 'text-n-slate-10'">
+          <span
+            class="text-sm font-medium"
+            :class="step === 1 ? 'text-n-slate-12' : 'text-n-slate-10'"
+          >
             {{ t('PROJECTS.FORM.NAME.LABEL') }}
           </span>
         </div>
@@ -254,18 +275,29 @@ const submitProject = async () => {
         <div class="flex items-center gap-2">
           <span
             class="flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold"
-            :class="step === 2 ? 'bg-n-brand text-n-slate-1' : 'bg-n-slate-4 text-n-slate-11'"
+            :class="
+              step === 2
+                ? 'bg-n-brand text-n-slate-1'
+                : 'bg-n-slate-4 text-n-slate-11'
+            "
           >
-            2
+            {{ 2 }}
           </span>
-          <span class="text-sm font-medium" :class="step === 2 ? 'text-n-slate-12' : 'text-n-slate-10'">
+          <span
+            class="text-sm font-medium"
+            :class="step === 2 ? 'text-n-slate-12' : 'text-n-slate-10'"
+          >
             {{ t('PROJECTS.CREATE.TITLE_STEP2') }}
           </span>
         </div>
       </div>
 
       <!-- Step 1: Project Information -->
-      <form v-if="step === 1" class="flex flex-col gap-5" @submit.prevent="goToStep2">
+      <form
+        v-if="step === 1"
+        class="flex flex-col gap-5"
+        @submit.prevent="goToStep2"
+      >
         <!-- Nome do Projeto -->
         <div class="flex flex-col gap-1.5">
           <NextInput
@@ -305,7 +337,8 @@ const submitProject = async () => {
         <!-- Mesa de Servico -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-medium text-n-slate-12">
-            {{ t('PROJECTS.FORM.TEAM.LABEL') }} <span class="text-n-ruby-11">*</span>
+            {{ t('PROJECTS.FORM.TEAM.LABEL') }}
+            <span class="text-n-ruby-11">*</span>
           </label>
           <select
             v-model="teamId"
@@ -341,7 +374,8 @@ const submitProject = async () => {
           >
             <option :value="null">{{ t('PROJECTS.FORM.MODULE.NONE') }}</option>
             <option v-for="mod in modules" :key="mod.id" :value="mod.id">
-              {{ mod.name }} ({{ mod.task_templates?.length || 0 }} {{ t('PROJECTS.CARD.TASK_COUNT') }})
+              {{ mod.name }} ({{ mod.task_templates?.length || 0 }}
+              {{ t('PROJECTS.CARD.TASK_COUNT') }})
             </option>
           </select>
         </div>
@@ -355,8 +389,14 @@ const submitProject = async () => {
             v-model="defaultTicketCategoryId"
             class="h-10 px-3 rounded-lg border border-n-weak bg-n-solid-1 text-sm text-n-slate-12 focus:border-n-brand focus:outline-none"
           >
-            <option :value="null">{{ t('PROJECTS.FORM.DEFAULT_CATEGORY.NONE') }}</option>
-            <option v-for="category in categories" :key="category.id" :value="category.id">
+            <option :value="null">
+              {{ t('PROJECTS.FORM.DEFAULT_CATEGORY.NONE') }}
+            </option>
+            <option
+              v-for="category in categories"
+              :key="category.id"
+              :value="category.id"
+            >
               {{ category.name }}
             </option>
           </select>
@@ -399,12 +439,20 @@ const submitProject = async () => {
 
       <!-- Step 2: Task configuration & review -->
       <div v-else class="flex flex-col gap-5">
-        <div class="p-3 bg-n-alpha-1 rounded-lg border border-n-weak text-xs text-n-slate-11 flex items-center gap-2">
-          <Icon icon="i-lucide-info" class="size-4 flex-shrink-0 text-n-teal-11" />
+        <div
+          class="p-3 bg-n-alpha-1 rounded-lg border border-n-weak text-xs text-n-slate-11 flex items-center gap-2"
+        >
+          <Icon
+            icon="i-lucide-info"
+            class="size-4 flex-shrink-0 text-n-teal-11"
+          />
           <span>{{ t('PROJECTS.CREATE.STEP2_HINT') }}</span>
         </div>
 
-        <div v-if="!tasksConfig.length" class="text-center py-8 text-n-slate-10 text-sm">
+        <div
+          v-if="!tasksConfig.length"
+          class="text-center py-8 text-n-slate-10 text-sm"
+        >
           {{ t('PROJECTS.CREATE.NO_TASKS_IN_MODULE') }}
         </div>
 
@@ -419,39 +467,65 @@ const submitProject = async () => {
                 <h4 class="text-sm font-semibold text-n-slate-12">
                   {{ idx + 1 }}. {{ task.name }}
                 </h4>
-                <p v-if="task.default_ticket_title" class="text-xs text-n-slate-11 mt-0.5">
-                  {{ t('PROJECTS.TASK.CALL_TITLE') }}: {{ task.default_ticket_title }}
+                <p
+                  v-if="task.default_ticket_title"
+                  class="text-xs text-n-slate-11 mt-0.5"
+                >
+                  {{ t('PROJECTS.TASK.CALL_TITLE') }}:
+                  {{ task.default_ticket_title }}
                 </p>
               </div>
-              <span v-if="task.next_project_stage" class="text-[11px] px-2 py-0.5 rounded bg-n-teal-3 text-n-teal-11 font-medium flex-shrink-0">
-                {{ t('PROJECTS.TASK.ADVANCES_TO') }}: {{ t(`PROJECTS.STAGES.${task.next_project_stage.toUpperCase()}`, task.next_project_stage) }}
+              <span
+                v-if="task.next_project_stage"
+                class="text-[11px] px-2 py-0.5 rounded bg-n-teal-3 text-n-teal-11 font-medium flex-shrink-0"
+              >
+                {{ t('PROJECTS.TASK.ADVANCES_TO') }}:
+                {{
+                  t(
+                    `PROJECTS.STAGES.${task.next_project_stage.toUpperCase()}`,
+                    task.next_project_stage
+                  )
+                }}
               </span>
             </div>
 
             <!-- Checklist preview -->
-            <div v-if="task.checklist && task.checklist.length" class="flex flex-wrap gap-1.5 text-xs text-n-slate-10">
+            <div
+              v-if="task.checklist && task.checklist.length"
+              class="flex flex-wrap gap-1.5 text-xs text-n-slate-10"
+            >
               <span
                 v-for="(chk, chkIdx) in task.checklist"
                 :key="chkIdx"
                 class="flex items-center gap-1 px-2 py-0.5 rounded bg-n-slate-3 text-[11px]"
               >
-                <Icon icon="i-lucide-check-square" class="size-3 text-n-slate-9" />
+                <Icon
+                  icon="i-lucide-check-square"
+                  class="size-3 text-n-slate-9"
+                />
                 {{ chk.title || chk }}
               </span>
             </div>
 
             <!-- Fields: Categoria, Responsavel, Vencimento & Agendamento -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-n-weak">
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-n-weak"
+            >
               <div class="flex flex-col gap-1.5">
                 <label class="text-xs font-medium text-n-slate-11">
-                  {{ t('PROJECTS.TASK.CATEGORY') }} <span class="text-n-ruby-11">*</span>
+                  {{ t('PROJECTS.TASK.CATEGORY') }}
+                  <span class="text-n-ruby-11">*</span>
                 </label>
                 <select
                   v-model="task.ticket_category_id"
                   class="h-9 px-2.5 rounded-lg border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 focus:border-n-brand focus:outline-none"
                 >
                   <option value="">{{ t('PROJECTS.TASK.NO_CATEGORY') }}</option>
-                  <option v-for="category in categories" :key="category.id" :value="category.id">
+                  <option
+                    v-for="category in categories"
+                    :key="category.id"
+                    :value="category.id"
+                  >
                     {{ category.name }}
                   </option>
                 </select>
@@ -466,7 +540,11 @@ const submitProject = async () => {
                   class="h-9 px-2.5 rounded-lg border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 focus:border-n-brand focus:outline-none"
                 >
                   <option value="">{{ t('PROJECTS.TASK.UNASSIGNED') }}</option>
-                  <option v-for="agent in teamMembers" :key="agent.id" :value="agent.id">
+                  <option
+                    v-for="agent in teamMembers"
+                    :key="agent.id"
+                    :value="agent.id"
+                  >
                     {{ agent.name }}
                   </option>
                 </select>
@@ -498,7 +576,9 @@ const submitProject = async () => {
         </div>
 
         <!-- Modal Footer Step 2 -->
-        <div class="flex justify-between items-center pt-5 border-t border-n-weak">
+        <div
+          class="flex justify-between items-center pt-5 border-t border-n-weak"
+        >
           <NextButton
             faded
             slate
