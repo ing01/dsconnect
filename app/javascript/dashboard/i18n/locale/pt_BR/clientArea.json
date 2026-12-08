@@ -38,14 +38,13 @@
     "START": {
       "TALK_TO_TEAM": "Falar com a equipe",
       "TALK_TO_TEAM_HINT": "Converse com a equipe agora.",
-      "OPEN_TICKET": "Abrir ticket",
-      "OPEN_TICKET_HINT": "Registre um problema ou pedido e acompanhe o andamento.",
-      "FULL_PORTAL": "Acessar o portal completo"
+      "MY_TICKETS": "Meus tickets",
+      "MY_TICKETS_HINT": "Acompanhe o andamento dos seus tickets."
     },
     "BOARD": {
       "TEAM": "Mesa de serviço",
       "COUNT": "{count} chamado(s)",
-      "NEW_TICKET": "Novo ticket",
+      "NEW_CHAT": "Novo chat",
       "EMPTY": "Ainda não há chamados para exibir.",
       "EMPTY_COLUMN": "Nenhum chamado aqui.",
       "OPENED_BY_ME": "Aberto por você",

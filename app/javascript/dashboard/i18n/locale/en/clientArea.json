@@ -38,14 +38,13 @@
     "START": {
       "TALK_TO_TEAM": "Talk to the team",
       "TALK_TO_TEAM_HINT": "Chat with the team now.",
-      "OPEN_TICKET": "Open ticket",
-      "OPEN_TICKET_HINT": "Report a problem or request and follow its progress.",
-      "FULL_PORTAL": "Go to the full portal"
+      "MY_TICKETS": "My tickets",
+      "MY_TICKETS_HINT": "Follow the progress of your tickets."
     },
     "BOARD": {
       "TEAM": "Mesa",
       "COUNT": "{count} ticket(s)",
-      "NEW_TICKET": "New ticket",
+      "NEW_CHAT": "New chat",
       "EMPTY": "There are no tickets to show yet.",
       "EMPTY_COLUMN": "No tickets here.",
       "OPENED_BY_ME": "Opened by you",

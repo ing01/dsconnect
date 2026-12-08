@@ -15,6 +15,9 @@
  *
  * Quando o painel mudar, esta tela muda junto - que é o motivo de ela não ter
  * componentes próprios.
+ *
+ * O cliente só ACOMPANHA aqui: não abre ticket sozinho. O botão do topo leva ao
+ * chat ("Novo chat"), de onde a equipe registra o chamado.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -28,7 +31,6 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import PageLoader from 'dashboard/components-next/spinner/PageLoader.vue';
 import TicketListView from 'dashboard/routes/dashboard/tickets/components/TicketListView.vue';
 import { ticketMatchesFilters } from 'dashboard/routes/dashboard/tickets/helpers/ticketFilters';
-import ClientTicketDialog from '../components/ClientTicketDialog.vue';
 import ClientTicketFilters from '../components/ClientTicketFilters.vue';
 import ClientTicketFilterChips from '../components/ClientTicketFilterChips.vue';
 import {
@@ -48,7 +50,6 @@ const board = ref({
   assignees: [],
   tickets: [],
 });
-const categorias = ref([]);
 const selectedCompanyId = ref(null);
 const quickSearch = ref('');
 
@@ -57,7 +58,6 @@ const quickSearch = ref('');
 // navegador, em cima do que ja chegou.
 const serverFilters = ref(emptyFilters());
 const hasServerFilters = computed(() => countActive(serverFilters.value) > 0);
-const novoTicketDialog = ref(null);
 
 const contact = computed(() => getClientSession()?.contact || {});
 const accountId = computed(() => contact.value.account_id);
@@ -126,22 +126,7 @@ const abrirTicket = ticket => {
   });
 };
 
-// A lista e' relida a cada abertura: a Categoria pode ter sido marcada ou
-// desmarcada para o Portal depois que a tela carregou, e o rascunho por IA
-// consulta o servidor de novo - uma lista velha faria o botao aparecer e o
-// servidor responder `no_categories`.
-const abrirNovoTicket = async () => {
-  try {
-    const { data } = await ClientAreaAPI.categories();
-    categorias.value = data;
-  } catch {
-    categorias.value = [];
-  }
-  novoTicketDialog.value?.open();
-};
-
-// Depois de abrir, a lista é relida: o chamado novo precisa aparecer.
-const aoCriar = () => carregar();
+const novoChat = () => router.push({ name: 'client_chat' });
 
 onMounted(() => carregar());
 </script>
@@ -203,8 +188,8 @@ onMounted(() => carregar());
           icon="i-lucide-plus"
           size="sm"
           class="flex-shrink-0"
-          :label="t('CLIENT_AREA.BOARD.NEW_TICKET')"
-          @click="abrirNovoTicket"
+          :label="t('CLIENT_AREA.BOARD.NEW_CHAT')"
+          @click="novoChat"
         />
       </div>
 
@@ -242,12 +227,6 @@ onMounted(() => carregar());
       :loading="isLoading"
       complexity-column="due_date"
       @open-ticket="abrirTicket"
-    />
-
-    <ClientTicketDialog
-      ref="novoTicketDialog"
-      :categories="categorias"
-      @created="aoCriar"
     />
   </div>
 </template>

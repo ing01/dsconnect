@@ -8,6 +8,17 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'client-portal-no-self-ticket-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'improvement',
+    title:
+      'Portal do cliente: o cliente acompanha tickets, mas não abre sozinho',
+    description:
+      'Na entrada do portal, "Abrir ticket" virou "Meus tickets" (leva à lista) e o link "Acessar o portal completo" saiu. Na lista, o botão "Novo ticket" virou "Novo chat". O cliente conversa pelo chat e acompanha os tickets que já existem; quem registra o chamado é a equipe.',
+  },
+  {
     id: 'search-stale-results-fields-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',
