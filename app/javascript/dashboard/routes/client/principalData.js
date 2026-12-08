@@ -9,6 +9,15 @@
 // card, então os dois precisam ficar em sincronia.
 export const PRINCIPAL_ENTRIES = [
   {
+    id: 'client-my-tickets-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    type: 'improvement',
+    title: 'Meus tickets e Novo chat',
+    description:
+      'Na entrada do Portal, a opção agora é "Meus tickets", que leva direto à lista dos seus tickets. Para falar com a equipe ou pedir algo novo, use o chat: na lista, o botão "Novo chat" leva até ele.',
+  },
+  {
     id: 'client-announcements-board-2026-11-18',
     date: '18 de novembro de 2026',
     isoDate: '2026-11-18',
