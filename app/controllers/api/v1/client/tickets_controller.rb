@@ -12,6 +12,11 @@ class Api::V1::Client::TicketsController < Api::V1::Client::BaseController
                      :ticket_checklist_items, :calendar_events,
                      { ticket_customer_communications: [:contact, :user, { ticket_attachments: { file_attachment: :blob } }] }].freeze
 
+  # O cliente NAO abre ticket sozinho: ele conversa pelo chat e acompanha os
+  # tickets que existem. Quem registra o chamado e a equipe. A rota continua aqui
+  # so para o app/portal ANTIGO receber uma resposta clara (426) em vez de um erro
+  # sem explicacao - o texto manda instalar a versao nova.
+  before_action :refuse_ticket_creation, only: [:create]
   before_action :fetch_ticket, only: [:show]
 
   # A lista. Todas as Mesas do cliente juntas, e nao uma por vez - o cartao de
@@ -48,6 +53,9 @@ class Api::V1::Client::TicketsController < Api::V1::Client::BaseController
 
   def show; end
 
+  # (Desativada: ver `refuse_ticket_creation`. O corpo abaixo ficou so como
+  # registro de como a abertura funcionava.)
+  #
   # A abertura pelo cliente.
   #
   # Ele informa o PROBLEMA - categoria, assunto, descricao, arquivos. Para onde
@@ -75,6 +83,13 @@ class Api::V1::Client::TicketsController < Api::V1::Client::BaseController
   end
 
   private
+
+  # 426 (Upgrade Required): o app/portal antigo ainda mostra o botao de abrir
+  # chamado; a mensagem diz o que fazer. `code` permite ao app tratar sem ler o texto.
+  def refuse_ticket_creation
+    render json: { error: I18n.t('client_area.ticket_creation_disabled'), code: 'ticket_creation_disabled' },
+           status: :upgrade_required
+  end
 
   # O detalhe precisa do que as abas mostram; a listagem nao. Sobrescreve o
   # `fetch_ticket` da base apenas para pre-carregar - a FRONTEIRA continua

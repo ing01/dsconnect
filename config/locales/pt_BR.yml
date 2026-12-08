@@ -742,6 +742,7 @@ pt_BR:
       logo_type: precisa ser uma imagem PNG, JPG, WebP ou GIF.
       logo_size: passa do limite de 5 MB.
   client_area:
+    ticket_creation_disabled: Instale a nova versão do aplicativo. Para falar com a equipe, use o chat; os seus tickets continuam disponíveis em Meus tickets.
     communication:
       empty: Escreva uma mensagem antes de enviar.
     proposal:

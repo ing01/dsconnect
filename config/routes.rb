@@ -50,6 +50,8 @@ Rails.application.routes.draw do
       # de conta para ele trocar.
       namespace :client do
         resource :session, only: [:create, :destroy], controller: 'sessions'
+        # O app pergunta, antes do login, se existe versao nova (e se a dele ainda serve).
+        resource :app_version, only: [:show], controller: 'app_versions'
         # Troca da senha padrao no primeiro acesso (sessao ja aberta).
         resource :password_change, only: [:update], controller: 'password_changes'
         resources :tickets, only: [:index, :show, :create] do

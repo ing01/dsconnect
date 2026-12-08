@@ -723,6 +723,7 @@ en:
       logo_type: must be a PNG, JPG, WebP or GIF image.
       logo_size: is over the 5 MB limit.
   client_area:
+    ticket_creation_disabled: Install the new version of the app. To talk to the team, use the chat; your tickets are still available in My tickets.
     communication:
       empty: Write a message before sending.
     proposal:
