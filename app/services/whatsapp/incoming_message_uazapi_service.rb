@@ -19,8 +19,9 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
 
   # `messageType` vem no formato do WhatsApp ("Conversation",
   # "ExtendedTextMessage", "ImageMessage"...). O que nao estiver aqui
-  # (localizacao, enquete, reacao...) vira "unsupported": fica um
-  # aviso na conversa, sem travar o webhook nem criar mensagem vazia.
+  # (localizacao, enquete...) vira "unsupported": fica um aviso na
+  # conversa, sem travar o webhook nem criar mensagem vazia. Reacao e' tratada
+  # a parte (ver `reaction?`).
   MESSAGE_TYPE_MAP = {
     'conversation' => 'text',
     'extendedtext' => 'text',
@@ -120,7 +121,14 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
     raw.to_s.split('@').first
   end
 
+  # Na reacao a UAZAPI manda em `reaction` o id da mensagem reagida.
+  def reaction?(message)
+    message[:reaction].present? || message[:messageType].to_s.casecmp?('ReactionMessage')
+  end
+
   def message_content_type(message)
+    return 'reaction' if reaction?(message)
+
     raw = message[:messageType].to_s.downcase.delete_suffix('message')
     raw = message[:mediaType].to_s.downcase if MESSAGE_TYPE_MAP.exclude?(raw) && message[:mediaType].present?
     type = MESSAGE_TYPE_MAP.fetch(raw, 'unsupported')
@@ -132,6 +140,7 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
   def content_field(type, message)
     return { text: { body: text_of(message) } } if type == 'text'
     return {} if type == 'unsupported'
+    return { reaction: reaction_from(message) } if type == 'reaction'
     return { contacts: contacts_from(message) } if type == 'contacts'
 
     media_field(type, message)
@@ -146,6 +155,24 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
         filename: content[:fileName].presence || content[:title].presence
       }.compact
     }
+  end
+
+  def reaction_from(message)
+    content = reaction_content(message)
+    {
+      message_id: message[:reaction].presence || content.dig('key', 'ID') || content.dig('key', 'id'),
+      # Emoji vazio = o contato tirou a reacao.
+      emoji: content.key?('text') ? content['text'].to_s : message[:text].to_s
+    }
+  end
+
+  # `content` vem como objeto ou como o mesmo objeto serializado em texto.
+  def reaction_content(message)
+    content = message[:content]
+    content = JSON.parse(content) if content.is_a?(String) && content.start_with?('{')
+    content.respond_to?(:key?) ? content.to_h.with_indifferent_access : {}
+  rescue JSON::ParserError
+    {}
   end
 
   def contacts_from(message)

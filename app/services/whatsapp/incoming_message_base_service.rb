@@ -13,7 +13,8 @@ class Whatsapp::IncomingMessageBaseService
     if processed_params.try(:[], :statuses).present?
       process_statuses
     elsif messages_data.present?
-      process_messages
+      # Reacao nao vira mensagem: so' marca o emoji na mensagem reagida.
+      message_type == 'reaction' ? Whatsapp::MessageReactionService.new(inbox: inbox, payload: messages_data.first).perform : process_messages
     end
   end
 
@@ -25,8 +26,7 @@ class Whatsapp::IncomingMessageBaseService
   private
 
   def process_messages
-    # We don't support reactions & ephemeral message now, we need to skip processing the message
-    # if the webhook event is a reaction or an ephermal message or an unsupported message.
+    # We don't support ephemeral messages now, we need to skip processing the message.
     return if unprocessable_message_type?(message_type)
 
     # Multiple webhook events can be received for the same message due to

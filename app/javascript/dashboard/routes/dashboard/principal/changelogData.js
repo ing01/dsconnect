@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-reactions-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Reações do WhatsApp aparecem na mensagem',
+    description:
+      'Quando o cliente reage com um emoji, ele aparece junto da mensagem reagida, no lugar do aviso "Esta mensagem não é suportada".',
+  },
+  {
     id: 'search-stale-results-fields-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',
