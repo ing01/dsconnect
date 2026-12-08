@@ -90,3 +90,11 @@ data_exports_cleanup_job:
   cron: '30 3 * * *'
   class: 'DataExports::CleanupJob'
   queue: scheduled_jobs
+
+# executed daily at 0510 UTC (02:10 em Brasilia)
+# renova o cache do contador de nao lidas antes de vencer (24h), para ninguem
+# esperar a remontagem na primeira abertura do dia
+unread_counts_warm_cache_job:
+  cron: '10 5 * * *'
+  class: 'Conversations::UnreadCounts::WarmCacheJob'
+  queue: scheduled_jobs
