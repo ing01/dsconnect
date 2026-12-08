@@ -1,5 +1,7 @@
 import { frontendURL } from 'dashboard/helper/URLHelper.js';
-import PrincipalPage from './pages/PrincipalPage.vue';
+// Carregada so ao abrir a tela: leva junto o arquivo de novidades (centenas de
+// entradas), que nao precisa pesar no carregamento do sistema inteiro.
+const PrincipalPage = () => import('./pages/PrincipalPage.vue');
 
 const principalRoutes = {
   routes: [

@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'faster-startup-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Sistema abre mais rápido',
+    description:
+      'A tela Principal e o menu lateral passaram a carregar menos coisa de uma vez ao abrir: o histórico de novidades só é carregado quando a tela é aberta, e dados que não aparecem de imediato (Chat Interno, visões salvas) vêm logo depois.',
+  },
+  {
     id: 'greeting-enter-key-2026-12-04',
     date: '4 de dezembro de 2026',
     isoDate: '2026-12-04',
