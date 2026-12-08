@@ -111,20 +111,25 @@ const remember = (store_, values, options) => {
   );
 };
 
+// Resposta de busca antiga (ex.: a lista inteira) nao pode sobrescrever a mais nova.
+let companiesSearchToken = 0;
 const searchCompanies = async (query = '') => {
+  companiesSearchToken += 1;
+  const token = companiesSearchToken;
   isSearchingCompanies.value = true;
   try {
     const response = query
       ? await CompaniesAPI.search(query)
       : await CompaniesAPI.get({ page: 1 });
+    if (token !== companiesSearchToken) return;
     companyOptions.value = (response.data?.payload ?? []).map(company => ({
       value: company.id,
       label: company.name,
     }));
   } catch (error) {
-    companyOptions.value = [];
+    if (token === companiesSearchToken) companyOptions.value = [];
   } finally {
-    isSearchingCompanies.value = false;
+    if (token === companiesSearchToken) isSearchingCompanies.value = false;
   }
 };
 

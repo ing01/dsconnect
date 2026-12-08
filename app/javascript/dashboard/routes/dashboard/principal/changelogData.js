@@ -8,6 +8,17 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'search-stale-results-fields-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'fix',
+    title:
+      'Campos de busca de Empresa, Contato e Contrato mostram o resultado certo',
+    description:
+      'Nos campos de escolher Empresa, Contato, Responsável e Contrato (em Contatos, Contratos, Projetos, Tickets e Avisos aos clientes), a lista inteira podia aparecer por cima do resultado da pesquisa. Agora vale sempre a última pesquisa digitada.',
+  },
+  {
     id: 'search-stale-results-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

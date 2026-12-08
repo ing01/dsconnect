@@ -34,10 +34,14 @@ export const useContractsStore = defineStore('contracts', {
 
     async get(page = 1) {
       this.uiFlags.isFetching = true;
+      this.listRequestToken = (this.listRequestToken || 0) + 1;
+      const token = this.listRequestToken;
       try {
         const {
           data: { payload, meta },
         } = await ContractAPI.get({ page });
+        // Resposta antiga nao pode sobrescrever a da busca mais nova.
+        if (token !== this.listRequestToken) return this.records;
         this.records = payload.map(camelizeContract);
         this.setMeta(meta);
         return this.records;
@@ -50,11 +54,13 @@ export const useContractsStore = defineStore('contracts', {
 
     async search(query, page = 1) {
       this.uiFlags.isSearching = true;
+      this.listRequestToken = (this.listRequestToken || 0) + 1;
+      const token = this.listRequestToken;
       try {
         const {
           data: { payload, meta },
         } = await ContractAPI.search(query, page);
-        this.setMeta(meta);
+        if (token === this.listRequestToken) this.setMeta(meta);
         return payload.map(camelizeContract);
       } catch (error) {
         return throwErrorMessage(error);
@@ -84,7 +90,10 @@ export const useContractsStore = defineStore('contracts', {
       try {
         const {
           data: { payload: updated },
-        } = await ContractAPI.update(id, snakecaseKeys(payload, { deep: true }));
+        } = await ContractAPI.update(
+          id,
+          snakecaseKeys(payload, { deep: true })
+        );
         const record = camelizeContract(updated);
         this.records = this.records.map(item =>
           item.id === record.id ? record : item
@@ -102,6 +111,7 @@ export const useContractsStore = defineStore('contracts', {
       try {
         await ContractAPI.delete(id);
         this.records = this.records.filter(item => item.id !== id);
+        return true;
       } catch (error) {
         return throwErrorMessage(error);
       } finally {

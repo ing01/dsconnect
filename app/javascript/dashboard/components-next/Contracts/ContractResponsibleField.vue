@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import ContactAPI from 'dashboard/api/contacts';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
-const props = defineProps({
+defineProps({
   // The Contact id (Responsavel do contrato) - busca em toda a conta, o
   // contrato pode ter Empresas participantes diferentes, entao nao ha uma
   // unica Empresa pra travar a busca (diferente de `TicketContactSelect`).
@@ -25,24 +26,36 @@ const toOption = contact => ({
   value: contact.id,
 });
 
+const fetchContactsGuard = createLatestRequestGuard();
+
 const fetchContacts = async query => {
+  const token = fetchContactsGuard.next();
   try {
     const {
       data: { payload },
     } = await ContactAPI.search(query);
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchContactsGuard.isLatest(token)) return;
     options.value = (payload || []).map(toOption);
   } catch {
+    if (!fetchContactsGuard.isLatest(token)) return;
     options.value = [];
   }
 };
 
 const handleOpen = () => fetchContacts('');
-const handleSearch = useDebounceFn(query => fetchContacts(query?.trim() || ''), 300);
+const handleSearch = useDebounceFn(
+  query => fetchContacts(query?.trim() || ''),
+  300
+);
 
 const handleSelect = value => {
   const selected = options.value.find(option => option.value === Number(value));
   emit('update:modelValue', value);
-  emit('select', selected ? { id: selected.value, name: selected.label } : null);
+  emit(
+    'select',
+    selected ? { id: selected.value, name: selected.label } : null
+  );
 };
 </script>
 

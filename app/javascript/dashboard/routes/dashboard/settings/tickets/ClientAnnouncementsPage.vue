@@ -198,7 +198,11 @@ const toggleIn = (list, value) => {
   else list.value.splice(index, 1);
 };
 
+// Resposta de busca antiga nao pode sobrescrever a mais nova.
+let companySearchToken = 0;
 const searchCompanies = async () => {
+  companySearchToken += 1;
+  const token = companySearchToken;
   const query = companyQuery.value.trim();
   if (!query) {
     companyResults.value = [];
@@ -207,11 +211,12 @@ const searchCompanies = async () => {
   }
   try {
     const { data } = await CompanyAPI.search(query);
+    if (token !== companySearchToken) return;
     companyResults.value = data.payload || [];
   } catch {
-    companyResults.value = [];
+    if (token === companySearchToken) companyResults.value = [];
   } finally {
-    companySearched.value = true;
+    if (token === companySearchToken) companySearched.value = true;
   }
 };
 
