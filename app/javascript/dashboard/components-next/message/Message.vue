@@ -45,6 +45,7 @@ import WhatsappFlowResponseBubble from './bubbles/WhatsappFlowResponse.vue';
 import WhatsappReferral from './bubbles/Text/WhatsappReferral.vue';
 
 import MessageError from './MessageError.vue';
+import MessageReactions from './MessageReactions.vue';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
 import { useBranding } from 'shared/composables/useBranding';
 
@@ -380,6 +381,8 @@ const shouldShowWhatsappReferral = computed(
     !!props.contentAttributes?.referral
 );
 
+const reactions = computed(() => props.contentAttributes?.reactions || []);
+
 const payloadForContextMenu = computed(() => {
   return {
     id: props.id,
@@ -594,6 +597,9 @@ provideMessageContext({
           'ltr:ml-8 rtl:mr-8 justify-end': orientation === ORIENTATION.RIGHT,
           'ltr:mr-8 rtl:ml-8': orientation === ORIENTATION.LEFT,
           'flex-col items-start gap-2': shouldShowWhatsappReferral,
+          'flex-col': reactions.length,
+          'items-end': reactions.length && orientation === ORIENTATION.RIGHT,
+          'items-start': reactions.length && orientation === ORIENTATION.LEFT,
         }"
         @contextmenu="openContextMenu($event)"
       >
@@ -602,6 +608,7 @@ provideMessageContext({
           :referral="contentAttributes.referral"
         />
         <Component :is="componentToRender" />
+        <MessageReactions v-if="reactions.length" :reactions="reactions" />
       </div>
       <MessageError
         v-if="contentAttributes.externalError"

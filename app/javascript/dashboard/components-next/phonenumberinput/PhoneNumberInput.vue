@@ -137,7 +137,26 @@ const closeCountryDropdown = () => {
   showDropdown.value = false;
 };
 
+// Numero digitado ou colado com mascara ("61 4000-1111", "(11) 9...") vale: a
+// pontuacao sai sozinha. Colado ja com o codigo do pais ("+55 ..."), o codigo vai
+// para o seletor e fica no campo so' o restante.
+const normalizeTyped = value => {
+  const clean = String(value).replace(/[\s().-]/g, '');
+  const number = clean.startsWith('+') && parsePhoneNumber(clean);
+  if (!number) return clean;
+
+  if (number.country) activeCountryCode.value = number.country;
+  activeDialCode.value = `+${number.countryCallingCode}`;
+  return clean.replace(activeDialCode.value, '');
+};
+
 watch(phoneNumber, async value => {
+  const normalized = normalizeTyped(value);
+  if (normalized !== value) {
+    phoneNumber.value = normalized;
+    return;
+  }
+
   await v$.value.$touch();
   if (!v$.value.$invalid) {
     emitPhoneNumber(value);

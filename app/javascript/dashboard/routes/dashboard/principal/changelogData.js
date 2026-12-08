@@ -19,6 +19,26 @@ export const CHANGELOG_ENTRIES = [
       'Na entrada do portal, "Abrir ticket" virou "Meus tickets" (leva à lista) e o link "Acessar o portal completo" saiu. Na lista, o botão "Novo ticket" virou "Novo chat". O cliente conversa pelo chat e acompanha os tickets que já existem; quem registra o chamado é a equipe.',
   },
   {
+    id: 'contact-phone-mask-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'fix',
+    title: 'Telefone do contato aceita espaço, hífen e parênteses',
+    description:
+      'Ao cadastrar ou editar um contato, um número como 61 4000-1111 dava erro de formato. Agora a pontuação sai sozinha, e também dá para colar o número já com +55.',
+  },
+  {
+    id: 'whatsapp-reactions-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Reações do WhatsApp aparecem na mensagem',
+    description:
+      'Quando o cliente reage com um emoji, ele aparece junto da mensagem reagida, no lugar do aviso "Esta mensagem não é suportada".',
+  },
+  {
     id: 'search-stale-results-fields-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

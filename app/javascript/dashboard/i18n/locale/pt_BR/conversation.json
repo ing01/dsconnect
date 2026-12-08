@@ -49,6 +49,7 @@
     }
   },
   "CONVERSATION": {
+    "CONTACT_REACTION": "Reação do contato",
     "CONTACT_HISTORY": {
       "PREVIOUS": "Conversa anterior #{id}",
       "CURRENT": "Conversa atual #{id}"
