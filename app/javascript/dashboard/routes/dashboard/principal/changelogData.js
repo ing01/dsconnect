@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'mobile-client-no-self-ticket-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'mobile',
+    type: 'improvement',
+    title: 'App do cliente: só chat e acompanhamento de tickets',
+    description:
+      'No app do cliente, a entrada agora tem "Falar com a equipe" e "Meus tickets", e o atalho "Acessar o portal completo" saiu. Na lista de tickets, o botão "Abrir chamado" foi retirado e "Iniciar chat" virou "Novo chat". O cliente conversa pelo chat e acompanha os tickets que já existem.',
+  },
+  {
     id: 'client-portal-no-self-ticket-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

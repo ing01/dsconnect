@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 const _brandBlue = Color(0xFF2781F6);
 
-// A tela de ENTRADA do modo cliente: só três opções, bem grandes - "Falar com a
-// equipe", "Abrir chamado" e "Acessar o portal completo" (a tela comum, com as
-// abas). Sem abas aqui: a barra de baixo só aparece depois da escolha.
+// A tela de ENTRADA do modo cliente: só duas opções, bem grandes - "Falar com a
+// equipe" (o chat) e "Meus tickets" (a lista dos tickets dele). Sem abas aqui: a
+// barra de baixo só aparece depois da escolha. O cliente NÃO abre ticket
+// sozinho: quem registra o chamado é a equipe, a partir do chat.
 //
 // Aparece a CADA abertura do app (e a cada login) e nada é lembrado de uma vez
-// para a outra - escolher o portal completo hoje não pula esta tela amanhã.
+// para a outra - escolher "Meus tickets" hoje não pula esta tela amanhã.
 // Quem decide o que cada botão faz é o shell (`ClientHomeShell`), que também
 // garante que o Chat só abre - e só cria a conversa no servidor - se a pessoa
 // escolher "Falar com a equipe".
@@ -15,14 +16,12 @@ class ClientEntryScreen extends StatelessWidget {
   const ClientEntryScreen({
     super.key,
     required this.onTalkToTeam,
-    required this.onOpenTicket,
-    required this.onFullPortal,
+    required this.onMyTickets,
     this.actions = const [],
   });
 
   final VoidCallback onTalkToTeam;
-  final VoidCallback onOpenTicket;
-  final VoidCallback onFullPortal;
+  final VoidCallback onMyTickets;
   // O menu de três pontinhos (minha conta, sair...) continua à mão aqui.
   final List<Widget> actions;
 
@@ -49,21 +48,9 @@ class ClientEntryScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   _EntryButton(
                     icon: Icons.confirmation_number_outlined,
-                    title: 'Abrir chamado',
-                    hint: 'Registre um problema ou pedido e acompanhe o andamento.',
-                    onTap: onOpenTicket,
-                  ),
-                  const SizedBox(height: 20),
-                  TextButton(
-                    onPressed: onFullPortal,
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('Acessar o portal completo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                        SizedBox(width: 6),
-                        Icon(Icons.arrow_forward, size: 18),
-                      ],
-                    ),
+                    title: 'Meus tickets',
+                    hint: 'Acompanhe o andamento dos seus tickets.',
+                    onTap: onMyTickets,
                   ),
                 ],
               ),
