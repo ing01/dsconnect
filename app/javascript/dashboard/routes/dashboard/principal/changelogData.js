@@ -8,6 +8,17 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'search-stale-results-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'fix',
+    title:
+      'Pesquisa de Empresas, Contatos e Contratos não volta mais para a lista inteira',
+    description:
+      'Ao pesquisar, às vezes o resultado certo aparecia e logo depois a lista completa tomava o lugar. Isso acontecia quando uma resposta mais antiga chegava depois da mais nova. Agora vale sempre o resultado da última pesquisa.',
+  },
+  {
     id: 'unread-counts-warm-cache-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

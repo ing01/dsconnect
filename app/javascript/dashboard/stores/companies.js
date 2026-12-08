@@ -127,6 +127,20 @@ export const useCompaniesStore = createStore({
         (this.contactSearchRequestToken || 0) + 1;
     },
 
+    // A lista de Empresas e' preenchida por duas buscas (get e search). Quem
+    // digita dispara varias; as respostas voltam fora de ordem, e a ultima a
+    // chegar vencia - mostrava a empresa buscada e logo depois a lista inteira.
+    // So a resposta da ultima busca pedida vale.
+    startListRequest() {
+      this.listRequestToken = (this.listRequestToken || 0) + 1;
+      this.setUIFlag({ fetchingList: true });
+      return this.listRequestToken;
+    },
+
+    isLatestListRequest(token) {
+      return this.listRequestToken === token;
+    },
+
     async get({
       page = 1,
       sort = 'name',
@@ -134,7 +148,7 @@ export const useCompaniesStore = createStore({
       companyNicheId = '',
       specialistId = '',
     } = {}) {
-      this.setUIFlag({ fetchingList: true });
+      const requestToken = this.startListRequest();
       try {
         const {
           data: { payload, meta },
@@ -145,13 +159,18 @@ export const useCompaniesStore = createStore({
           companyNicheId,
           specialistId,
         });
+        // Resposta de uma busca antiga (mais lenta) nao pode apagar a mais nova.
+        if (!this.isLatestListRequest(requestToken)) return this.records;
         this.records = camelizeCompany(payload);
         this.setMeta(meta);
         return this.records;
       } catch (error) {
+        if (!this.isLatestListRequest(requestToken)) return this.records;
         return throwErrorMessage(error);
       } finally {
-        this.setUIFlag({ fetchingList: false });
+        if (this.isLatestListRequest(requestToken)) {
+          this.setUIFlag({ fetchingList: false });
+        }
       }
     },
 
@@ -243,7 +262,7 @@ export const useCompaniesStore = createStore({
       companyNicheId = '',
       specialistId = '',
     }) {
-      this.setUIFlag({ fetchingList: true });
+      const requestToken = this.startListRequest();
       try {
         const {
           data: { payload, meta },
@@ -255,13 +274,17 @@ export const useCompaniesStore = createStore({
           companyNicheId,
           specialistId
         );
+        if (!this.isLatestListRequest(requestToken)) return this.records;
         this.records = camelizeCompany(payload);
         this.setMeta(meta);
         return this.records;
       } catch (error) {
+        if (!this.isLatestListRequest(requestToken)) return this.records;
         return throwErrorMessage(error);
       } finally {
-        this.setUIFlag({ fetchingList: false });
+        if (this.isLatestListRequest(requestToken)) {
+          this.setUIFlag({ fetchingList: false });
+        }
       }
     },
 

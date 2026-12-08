@@ -43,11 +43,16 @@ const isSaving = computed(
   () => uiFlags.value.isCreating || uiFlags.value.isUpdating
 );
 
+// Respostas de busca voltam fora de ordem: so a da ultima busca pedida vale.
+let fetchToken = 0;
+
 const fetchPage = page => {
   currentPage.value = page;
+  fetchToken += 1;
+  const token = fetchToken;
   if (searchValue.value.trim()) {
     contractsStore.search(searchValue.value.trim(), page).then(results => {
-      searchResults.value = results;
+      if (token === fetchToken) searchResults.value = results;
     });
   } else {
     searchResults.value = null;
