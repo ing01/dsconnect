@@ -11,8 +11,11 @@ import types from '../../mutation-types';
 
 const buildContactFormData = contactParams => {
   const formData = new FormData();
-  const { additional_attributes = {}, company_ids, ...contactProperties } =
-    contactParams;
+  const {
+    additional_attributes = {},
+    company_ids,
+    ...contactProperties
+  } = contactParams;
   Object.keys(contactProperties).forEach(key => {
     const value = contactProperties[key];
     const shouldAppendBlankCompanyId =
@@ -53,16 +56,29 @@ export const handleContactOperationErrors = error => {
   }
 };
 
+// A lista de Contatos e' preenchida por search, get e active. Quem digita dispara
+// varias buscas; as respostas voltam fora de ordem e a ultima a chegar vencia
+// (mostrava o contato buscado e logo depois a lista inteira). So a resposta da
+// ultima busca pedida vale.
+let listRequestId = 0;
+const startListRequest = commit => {
+  listRequestId += 1;
+  commit(types.SET_CONTACT_UI_FLAG, { isFetching: true });
+  return listRequestId;
+};
+const isLatestListRequest = requestId => requestId === listRequestId;
+
 export const actions = {
   search: async (
     { commit },
     { search, page, sortAttr, label, append = false }
   ) => {
-    commit(types.SET_CONTACT_UI_FLAG, { isFetching: true });
+    const requestId = startListRequest(commit);
     try {
       const {
         data: { payload, meta },
       } = await ContactAPI.search(search, page, sortAttr, label);
+      if (!isLatestListRequest(requestId)) return;
       if (!append) {
         commit(types.CLEAR_CONTACTS);
       }
@@ -70,37 +86,45 @@ export const actions = {
       commit(types.SET_CONTACT_META, meta);
       commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
     } catch (error) {
-      commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      if (isLatestListRequest(requestId)) {
+        commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      }
     }
   },
 
   get: async ({ commit }, { page = 1, sortAttr, label } = {}) => {
-    commit(types.SET_CONTACT_UI_FLAG, { isFetching: true });
+    const requestId = startListRequest(commit);
     try {
       const {
         data: { payload, meta },
       } = await ContactAPI.get(page, sortAttr, label);
+      if (!isLatestListRequest(requestId)) return;
       commit(types.CLEAR_CONTACTS);
       commit(types.SET_CONTACTS, payload);
       commit(types.SET_CONTACT_META, meta);
       commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
     } catch (error) {
-      commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      if (isLatestListRequest(requestId)) {
+        commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      }
     }
   },
 
   active: async ({ commit }, { page = 1, sortAttr } = {}) => {
-    commit(types.SET_CONTACT_UI_FLAG, { isFetching: true });
+    const requestId = startListRequest(commit);
     try {
       const {
         data: { payload, meta },
       } = await ContactAPI.active(page, sortAttr);
+      if (!isLatestListRequest(requestId)) return;
       commit(types.CLEAR_CONTACTS);
       commit(types.SET_CONTACTS, payload);
       commit(types.SET_CONTACT_META, meta);
       commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
     } catch (error) {
-      commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      if (isLatestListRequest(requestId)) {
+        commit(types.SET_CONTACT_UI_FLAG, { isFetching: false });
+      }
     }
   },
 

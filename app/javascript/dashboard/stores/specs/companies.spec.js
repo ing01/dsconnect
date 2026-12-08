@@ -5,6 +5,8 @@ import { useCompaniesStore } from '../companies';
 vi.mock('dashboard/api/companies', () => ({
   default: {
     show: vi.fn(),
+    get: vi.fn(),
+    search: vi.fn(),
     update: vi.fn(),
     destroyAvatar: vi.fn(),
     listContacts: vi.fn(),
@@ -32,6 +34,53 @@ describe('companies store', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
+  });
+
+  const listResponse = names => ({
+    data: {
+      payload: names.map((name, index) => ({ id: index + 1, name })),
+      meta: { total_count: names.length },
+    },
+  });
+
+  it('keeps the search result when the older full list answers last', async () => {
+    const fullList = createDeferred();
+    const searchResult = createDeferred();
+    CompanyAPI.get.mockReturnValue(fullList.promise);
+    CompanyAPI.search.mockReturnValue(searchResult.promise);
+    const store = useCompaniesStore();
+
+    const first = store.get({ page: 1 });
+    const second = store.search({ search: 'acme', page: 1 });
+
+    searchResult.resolve(listResponse(['Acme']));
+    await second;
+    fullList.resolve(listResponse(['Acme', 'Beta', 'Gama']));
+    await first;
+
+    expect(store.records.map(company => company.name)).toEqual(['Acme']);
+    expect(store.meta.totalCount).toBe(1);
+    expect(store.uiFlags.fetchingList).toBe(false);
+  });
+
+  it('keeps the loading flag on until the latest list request answers', async () => {
+    const older = createDeferred();
+    const newer = createDeferred();
+    CompanyAPI.search.mockReturnValueOnce(older.promise);
+    CompanyAPI.search.mockReturnValueOnce(newer.promise);
+    const store = useCompaniesStore();
+
+    const first = store.search({ search: 'ac' });
+    const second = store.search({ search: 'acme' });
+
+    older.resolve(listResponse(['Acme', 'Acorde']));
+    await first;
+    expect(store.uiFlags.fetchingList).toBe(true);
+
+    newer.resolve(listResponse(['Acme']));
+    await second;
+    expect(store.uiFlags.fetchingList).toBe(false);
+    expect(store.records.map(company => company.name)).toEqual(['Acme']);
   });
 
   it('keeps the latest active company when show requests resolve out of order', async () => {
