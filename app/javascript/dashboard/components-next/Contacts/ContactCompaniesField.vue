@@ -6,6 +6,7 @@ import CompanyAPI from 'dashboard/api/companies';
 import { useAlert } from 'dashboard/composables';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import CompanyCreateDialog from 'dashboard/components-next/Companies/CompanyCreateDialog.vue';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   // Array of { id, name } - a contact can work at more than one Empresa.
@@ -59,15 +60,21 @@ const comboboxOptions = computed(() => {
   return list;
 });
 
+const fetchCompaniesGuard = createLatestRequestGuard();
+
 const fetchCompanies = async query => {
+  const token = fetchCompaniesGuard.next();
   try {
     const {
       data: { payload },
     } = query
       ? await CompanyAPI.search(query)
       : await CompanyAPI.get({ page: 1 });
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchCompaniesGuard.isLatest(token)) return;
     options.value = (payload || []).map(toOption);
   } catch {
+    if (!fetchCompaniesGuard.isLatest(token)) return;
     options.value = [];
   }
 };

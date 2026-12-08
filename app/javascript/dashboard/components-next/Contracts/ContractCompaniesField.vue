@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import CompanyAPI from 'dashboard/api/companies';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   // Array of { id, name } - Empresas participantes do contrato (o mesmo
@@ -29,15 +30,21 @@ const comboboxOptions = computed(() =>
   options.value.filter(option => !selectedIds.value.has(Number(option.value)))
 );
 
+const fetchCompaniesGuard = createLatestRequestGuard();
+
 const fetchCompanies = async query => {
+  const token = fetchCompaniesGuard.next();
   try {
     const {
       data: { payload },
     } = query
       ? await CompanyAPI.search(query)
       : await CompanyAPI.get({ page: 1 });
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchCompaniesGuard.isLatest(token)) return;
     options.value = (payload || []).map(toOption);
   } catch {
+    if (!fetchCompaniesGuard.isLatest(token)) return;
     options.value = [];
   }
 };

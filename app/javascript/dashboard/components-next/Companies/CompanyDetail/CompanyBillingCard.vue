@@ -10,6 +10,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import ContractAPI from 'dashboard/api/contracts';
 import { useCompaniesStore } from 'dashboard/stores/companies';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   company: { type: Object, default: () => ({}) },
@@ -47,7 +48,9 @@ const isUpdating = computed(() => uiFlags.value.updatingItem);
 // `projects_count` vem do serializer - com Projeto, a data vem sozinha de la
 // (`Project#sync_system_started_on_to_company`); sem nenhum, continua
 // editavel a mao (clientes sem Projeto, ver Company#system_started_on).
-const hasProjects = computed(() => Number(props.company?.projectsCount || 0) > 0);
+const hasProjects = computed(
+  () => Number(props.company?.projectsCount || 0) > 0
+);
 
 const hasChanges = computed(
   () =>
@@ -74,7 +77,9 @@ const contractLabel = computed(() => {
   const contract = props.company?.contract;
   if (!contract) return t('COMPANIES.DETAIL.PROFILE.CONTRACT.NONE');
 
-  return contract.displayLabel || t('COMPANIES.DETAIL.PROFILE.CONTRACT.UNNAMED');
+  return (
+    contract.displayLabel || t('COMPANIES.DETAIL.PROFILE.CONTRACT.UNNAMED')
+  );
 });
 
 const isCurrentCompany = companyId => Number(props.company?.id) === companyId;
@@ -105,7 +110,8 @@ const handleUpdateCompany = async () => {
       id: companyId,
       billingType: form.billingType || null,
       systemStartedOn: form.systemStartedOn || null,
-      billingAmount: form.billingAmount !== '' ? Number(form.billingAmount) : null,
+      billingAmount:
+        form.billingAmount !== '' ? Number(form.billingAmount) : null,
       implementationFee:
         form.implementationFee !== '' ? Number(form.implementationFee) : null,
     });
@@ -121,16 +127,23 @@ const handleUpdateCompany = async () => {
   }
 };
 
+const fetchContractsGuard = createLatestRequestGuard();
+
 const fetchContracts = async query => {
+  const token = fetchContractsGuard.next();
   try {
     const {
       data: { payload },
     } = await ContractAPI.search(query || '');
+    // Resposta de busca antiga nao pode sobrescrever a mais nova.
+    if (!fetchContractsGuard.isLatest(token)) return;
     contractOptions.value = (payload || []).map(contract => ({
       value: contract.id,
-      label: contract.displayLabel || t('COMPANIES.DETAIL.PROFILE.CONTRACT.UNNAMED'),
+      label:
+        contract.displayLabel || t('COMPANIES.DETAIL.PROFILE.CONTRACT.UNNAMED'),
     }));
   } catch {
+    if (!fetchContractsGuard.isLatest(token)) return;
     contractOptions.value = [];
   }
 };
@@ -195,8 +208,12 @@ const handleContractSelect = async value => {
       <div v-else class="flex items-center gap-2">
         <ComboBox
           :options="contractOptions"
-          :placeholder="t('COMPANIES.DETAIL.PROFILE.CONTRACT.SEARCH_PLACEHOLDER')"
-          :search-placeholder="t('COMPANIES.DETAIL.PROFILE.CONTRACT.SEARCH_PLACEHOLDER')"
+          :placeholder="
+            t('COMPANIES.DETAIL.PROFILE.CONTRACT.SEARCH_PLACEHOLDER')
+          "
+          :search-placeholder="
+            t('COMPANIES.DETAIL.PROFILE.CONTRACT.SEARCH_PLACEHOLDER')
+          "
           use-api-results
           class="w-full max-w-xs [&>div>button]:h-8"
           @open="openContractPicker"
@@ -278,7 +295,9 @@ const handleContractSelect = async value => {
           custom-input-class="h-8 !pt-1 !pb-1"
         />
         <span v-if="hasProjects" class="text-xs text-n-slate-11">
-          {{ t('COMPANIES.DETAIL.PROFILE.FIELDS.SYSTEM_STARTED_ON_FROM_PROJECT') }}
+          {{
+            t('COMPANIES.DETAIL.PROFILE.FIELDS.SYSTEM_STARTED_ON_FROM_PROJECT')
+          }}
         </span>
       </div>
     </div>

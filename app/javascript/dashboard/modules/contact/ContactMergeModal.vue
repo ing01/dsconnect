@@ -34,7 +34,11 @@ watch(
   }
 );
 
+// Resposta de busca antiga nao pode sobrescrever a mais nova.
+let contactSearchToken = 0;
 const onContactSearch = async query => {
+  contactSearchToken += 1;
+  const token = contactSearchToken;
   isSearching.value = true;
   searchResults.value = [];
 
@@ -42,13 +46,16 @@ const onContactSearch = async query => {
     const {
       data: { payload },
     } = await ContactAPI.search(query);
+    if (token !== contactSearchToken) return;
     searchResults.value = payload.filter(
       contact => contact.id !== props.primaryContact.id
     );
   } catch (error) {
-    useAlert(t('MERGE_CONTACTS.SEARCH.ERROR_MESSAGE'));
+    if (token === contactSearchToken) {
+      useAlert(t('MERGE_CONTACTS.SEARCH.ERROR_MESSAGE'));
+    }
   } finally {
-    isSearching.value = false;
+    if (token === contactSearchToken) isSearching.value = false;
   }
 };
 

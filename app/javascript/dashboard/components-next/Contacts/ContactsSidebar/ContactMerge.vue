@@ -12,6 +12,7 @@ import { CONTACTS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ContactMergeForm from 'dashboard/components-next/Contacts/ContactsForm/ContactMergeForm.vue';
+import { createLatestRequestGuard } from 'dashboard/helper/latestRequest';
 
 const props = defineProps({
   selectedContact: {
@@ -51,22 +52,28 @@ const primaryContactList = computed(
     })) ?? []
 );
 
+const contactSearchGuard = createLatestRequestGuard();
+
 const onContactSearch = debounce(
   async query => {
+    const token = contactSearchGuard.next();
     isSearching.value = true;
     searchResults.value = [];
     try {
       const {
         data: { payload },
       } = await ContactAPI.search(query);
+      // Resposta de busca antiga nao pode sobrescrever a mais nova.
+      if (!contactSearchGuard.isLatest(token)) return;
       searchResults.value = payload.filter(
         contact => contact.id !== props.selectedContact.id
       );
       isSearching.value = false;
     } catch (error) {
+      if (!contactSearchGuard.isLatest(token)) return;
       useAlert(t('CONTACTS_LAYOUT.SIDEBAR.MERGE.SEARCH_ERROR_MESSAGE'));
     } finally {
-      isSearching.value = false;
+      if (contactSearchGuard.isLatest(token)) isSearching.value = false;
     }
   },
   300,
