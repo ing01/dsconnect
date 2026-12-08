@@ -264,21 +264,34 @@ const getSidebarSectionSort = useMapGetter(
   'sidebarSortPreferences/getSectionSort'
 );
 
+// O navegador limita as chamadas simultaneas ao mesmo servidor; abrir tudo de
+// uma vez fazia a tela esperar na fila. O que aparece na primeira tela sai
+// primeiro; o resto espera o navegador ficar livre.
+const whenIdle = callback => {
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(callback, { timeout: 2000 });
+  } else {
+    setTimeout(callback, 800);
+  }
+};
+
 onMounted(() => {
   store.dispatch('labels/get');
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
   store.dispatch('tickets/fetchTriageCount');
-  // As salas do Chat Interno precisam estar carregadas para o contador do menu
-  // existir fora da tela do Chat - antes elas so eram buscadas ao abri-la, e
-  // enquanto isso o contador ficava em zero e as mensagens novas eram ignoradas.
-  store.dispatch('internalChat/setDirectory');
-  store.dispatch('internalChat/fetchRooms').catch(() => {});
   store.dispatch('teams/get');
   store.dispatch('queues/get');
-  store.dispatch('attributes/get');
-  store.dispatch('customViews/get', 'conversation');
-  store.dispatch('customViews/get', 'contact');
+  whenIdle(() => {
+    // As salas do Chat Interno precisam estar carregadas para o contador do menu
+    // existir fora da tela do Chat - antes elas so eram buscadas ao abri-la, e
+    // enquanto isso o contador ficava em zero e as mensagens novas eram ignoradas.
+    store.dispatch('internalChat/setDirectory');
+    store.dispatch('internalChat/fetchRooms').catch(() => {});
+    store.dispatch('attributes/get');
+    store.dispatch('customViews/get', 'conversation');
+    store.dispatch('customViews/get', 'contact');
+  });
 });
 
 watch([accountId, hasConversationUnreadCounts], fetchConversationUnreadCounts, {
