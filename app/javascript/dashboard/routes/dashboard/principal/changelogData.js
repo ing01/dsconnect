@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'mobile-update-prompt-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'mobile',
+    type: 'feature',
+    title: 'App avisa quando há versão nova e leva à loja',
+    description:
+      'Ao abrir o app (inclusive na tela de login), se houver uma versão mais nova aparece o aviso "Instale a nova versão" com o botão que abre a Play Store. Quando a versão instalada é antiga demais, a atualização passa a ser obrigatória. As versões ficam em Super Admin, sem precisar de deploy. Além disso, o servidor deixou de aceitar a abertura de ticket pelo cliente: quem ainda tem o app antigo recebe o pedido para instalar a nova versão.',
+  },
+  {
     id: 'mobile-client-no-self-ticket-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

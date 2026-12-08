@@ -266,52 +266,29 @@ RSpec.describe 'Client Area', type: :request do
     end
   end
 
+  # O cliente nao abre ticket sozinho: conversa pelo chat e acompanha os tickets.
+  # A rota segue respondendo, so para o app antigo receber o recado (426).
   describe 'POST /api/v1/client/tickets' do
-    # Empresa e solicitante NAO vem do formulario. Mandar outros nao muda nada -
-    # os campos nem sao lidos dos parametros.
-    it 'binds the ticket to the contact and their company, ignoring what was sent' do
-      post '/api/v1/client/tickets',
-           params: { ticket_category_id: categoria.id, title: 'Preciso de ajuda',
-                     description: 'Detalhes', priority: 'urgent',
-                     company_id: outra_empresa.id, contact_id: 999_999,
-                     assignee_id: 1, status: 'closed' },
-           headers: cabecalho(entrar), as: :json
+    it 'refuses to open a ticket, telling the app to be updated, and creates nothing' do
+      categoria
+      entrar_headers = cabecalho(entrar)
 
-      expect(response).to have_http_status(:created)
-      ticket = Ticket.find(response.parsed_body['id'])
-      expect(ticket.company_id).to eq(empresa.id)
-      expect(ticket.contact_id).to eq(cliente.id)
-      expect(ticket.assignee_id).to be_nil
-      expect(ticket.status).to eq('open')
-      # Prioridade deixou de ser escolha do cliente: quem atende define na
-      # triagem, e o ponto de partida e neutro.
-      expect(ticket.priority).to eq('medium')
+      expect do
+        post '/api/v1/client/tickets',
+             params: { ticket_category_id: categoria.id, title: 'Chamado', description: 'Detalhes' },
+             headers: entrar_headers, as: :json
+      end.not_to change(Ticket, :count)
+
+      expect(response).to have_http_status(:upgrade_required)
+      expect(response.parsed_body['code']).to eq('ticket_creation_disabled')
+      expect(response.parsed_body['error']).to include('Instale a nova versão')
     end
 
-    # A Categoria e o unico rumo que o cliente da ao chamado, e ela pertence a
-    # uma Mesa - e essa Mesa que o segura ate a triagem decidir.
-    it 'takes the Mesa from the chosen category and waits for triage' do
-      post '/api/v1/client/tickets',
-           params: { ticket_category_id: categoria.id, title: 'Chamado', description: 'Detalhes' },
-           headers: cabecalho(entrar), as: :json
+    it 'still asks for a valid session before anything' do
+      post '/api/v1/client/tickets', params: { title: 'Chamado' },
+                                     headers: cabecalho('token-que-nao-existe'), as: :json
 
-      expect(response).to have_http_status(:created), response.body
-      ticket = Ticket.find(response.parsed_body['id'])
-      esperado = team.ticket_columns.find_by(kind: 'pending') || team.ticket_columns.order(:position, :id).first
-      expect(ticket.ticket_column_id).to eq(esperado.id)
-      expect(ticket.team_id).to eq(team.id)
-      expect(ticket.pending_triage).to be(true)
-    end
-
-    # O chamado em triagem ainda nao foi aceito: aparecer no quadro da equipe
-    # seria dar por iniciado um atendimento que nao comecou.
-    it 'stays out of the agents board until triage' do
-      post '/api/v1/client/tickets',
-           params: { ticket_category_id: categoria.id, title: 'Chamado', description: 'Detalhes' },
-           headers: cabecalho(entrar), as: :json
-
-      criado = Ticket.find(response.parsed_body['id'])
-      expect(criado.ticket_column.operational_tickets).not_to include(criado)
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
@@ -410,65 +387,8 @@ RSpec.describe 'Client Area', type: :request do
 
       expect(response.parsed_body.pluck('id')).not_to include(escondida.id)
     end
-
-    # A marcacao nao e enfeite de tela: o POST recusa o que nao esta na lista.
-    # Senao um pedido montado a mao escolheria a Mesa onde o chamado entra.
-    it 'refuses to open a ticket on a category the client cannot see' do
-      escondida = team.ticket_categories.create!(name: 'Interno')
-
-      post '/api/v1/client/tickets',
-           params: { ticket_category_id: escondida.id, title: 'Chamado', description: 'Detalhes' },
-           headers: cabecalho(entrar)
-
-      expect(Ticket.last&.ticket_category_id).not_to eq(escondida.id)
-    end
   end
 
-  describe 'categoria que exige anexo' do
-    let(:arquivo) do
-      Rack::Test::UploadedFile.new(Rails.root.join('spec/assets/avatar.png'), 'image/png')
-    end
-
-    before { categoria.update!(require_attachment: true) }
-
-    def abrir(params)
-      post '/api/v1/client/tickets', params: params, headers: cabecalho(entrar)
-    end
-
-    # A recusa e ANTES de gravar: um ticket criado e so depois recusado deixaria
-    # lixo no Kanban da equipe.
-    it 'refuses to open without a file, creating nothing' do
-      expect { abrir(team_id: team.id, title: 'Erro na emissao', description: 'Detalhes') }
-        .not_to change(Ticket, :count)
-
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['code']).to eq('attachment_required')
-    end
-
-    it 'opens the ticket with the file attached, in one request' do
-      abrir(ticket_category_id: categoria.id, title: 'Erro na emissao',
-            description: 'Detalhes', attachments: [arquivo])
-
-      expect(response).to have_http_status(:created)
-      ticket = Ticket.find(response.parsed_body['id'])
-      expect(ticket.ticket_attachments.count).to eq(1)
-      expect(ticket.ticket_attachments.first.file).to be_attached
-    end
-
-    # A exigencia e da Categoria, e nao da Mesa: outra Categoria da mesma Mesa
-    # continua abrindo sem arquivo.
-    it 'leaves other categories alone' do
-      outra = team.ticket_categories.create!(name: 'Duvida', client_visible: true)
-
-      abrir(ticket_category_id: outra.id, title: 'Como faco?', description: 'Detalhes')
-
-      expect(response).to have_http_status(:created)
-    end
-  end
-
-  # A resposta do cliente entra na MESMA conversa que a equipe ja usa, com
-  # `direction: inbound`. Nao ha thread separada: o que ele escreve aparece na
-  # aba Comunicacao do agente, no lugar onde ele ja olha.
   describe 'POST /api/v1/client/tickets/:id/communications' do
     let(:arquivo) do
       Rack::Test::UploadedFile.new(Rails.root.join('spec/assets/avatar.png'), 'image/png')

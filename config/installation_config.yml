@@ -541,6 +541,28 @@
   description: 'Chave da API do Giphy (developers.giphy.com) para o banco de GIFs do Chat Interno'
   type: secret
 
+## ------ App mobile do cliente: aviso de versao nova ------ ##
+- name: MOBILE_APP_LATEST_VERSION
+  display_title: 'App mobile: versão mais nova'
+  value:
+  locked: false
+  description: 'Última versão do app publicada na loja (ex.: 1.0.140). Quem tem versão mais antiga vê o aviso "Instale a nova versão" e é levado à loja.'
+- name: MOBILE_APP_MIN_VERSION
+  display_title: 'App mobile: versão mínima'
+  value:
+  locked: false
+  description: 'Versão mais antiga que ainda funciona (ex.: 1.0.136). Abaixo dela o app obriga a atualizar antes de continuar.'
+- name: MOBILE_APP_ANDROID_STORE_URL
+  display_title: 'App mobile: link da Play Store'
+  value:
+  locked: false
+  description: 'Endereço do app na Play Store. Em branco usa o do DSConnect.'
+- name: MOBILE_APP_IOS_STORE_URL
+  display_title: 'App mobile: link da App Store'
+  value:
+  locked: false
+  description: 'Endereço do app na App Store (iPhone). Em branco, o aviso não mostra botão de loja.'
+
 ## ------ Configs added for Google OAuth ------ ##
 - name: GOOGLE_OAUTH_CLIENT_ID
   display_title: 'Google OAuth Client ID'

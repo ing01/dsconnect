@@ -5,6 +5,7 @@ import 'core/auth/auth_mode.dart';
 import 'core/auth/auth_providers.dart';
 import 'core/auth/biometric_lock.dart';
 import 'core/theme/app_theme.dart';
+import 'core/update/app_update.dart';
 import 'features/agent/agent_home_shell.dart';
 import 'features/auth/account_picker_screen.dart';
 import 'features/auth/biometric_lock_screen.dart';
@@ -44,6 +45,11 @@ class _RootGateState extends ConsumerState<_RootGate> with WidgetsBindingObserve
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Versão nova na loja? Avisa já na abertura (na tela de login, para quem não
+    // está logado) e leva à Play Store. Falha ao perguntar = sem aviso.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showAppUpdateDialogIfNeeded(context, ref.read(apiClientProvider));
+    });
   }
 
   @override
