@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'contact-phone-mask-2026-12-08',
+    date: '8 de dezembro de 2026',
+    isoDate: '2026-12-08',
+    platform: 'web',
+    type: 'fix',
+    title: 'Telefone do contato aceita espaço, hífen e parênteses',
+    description:
+      'Ao cadastrar ou editar um contato, um número como 61 4000-1111 dava erro de formato. Agora a pontuação sai sozinha, e também dá para colar o número já com +55.',
+  },
+  {
     id: 'whatsapp-reactions-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',
