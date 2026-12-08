@@ -14,7 +14,6 @@ import 'client_account_screen.dart';
 import 'client_chat_screen.dart';
 import 'client_entry_screen.dart';
 import 'client_notifications_screen.dart';
-import 'client_ticket_create_screen.dart';
 import 'client_ticket_detail_screen.dart';
 import 'client_tutorials_screen.dart';
 import 'models/client_notification.dart';
@@ -39,6 +38,7 @@ const _tabs = [
   (title: 'Notificações', icon: Icons.notifications_none),
   (title: 'Tutoriais', icon: Icons.play_circle_outline),
 ];
+const _ticketsTabIndex = 0;
 const _chatTabIndex = 1;
 const _notificationsTabIndex = 2;
 const _tutorialsTabIndex = 3;
@@ -263,14 +263,7 @@ class _ClientHomeShellState extends ConsumerState<ClientHomeShell> with WidgetsB
     }
   }
 
-  // Escolher "Abrir chamado" já é sair da entrada: se a pessoa desistir do
-  // formulário, volta para a lista de chamados e não para os botões.
-  void _openTicketFromEntry() {
-    setState(() => _showEntry = false);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ClientTicketCreateScreen()));
-  }
-
-  // As telas das abas. A lista de chamados recebe o atalho "Iniciar chat", que
+  // As telas das abas. A lista de chamados recebe o atalho "Novo chat", que
   // troca de aba aqui no shell - o Chat só é montado quando a pessoa o escolhe.
   Widget _screenFor(int index) {
     if (index == _chatTabIndex) return const ClientChatScreen();
@@ -365,8 +358,7 @@ class _ClientHomeShellState extends ConsumerState<ClientHomeShell> with WidgetsB
       return ClientEntryScreen(
         actions: [_buildMenu(biometricEnabled)],
         onTalkToTeam: () => _selectTab(_chatTabIndex),
-        onOpenTicket: _openTicketFromEntry,
-        onFullPortal: () => setState(() => _showEntry = false),
+        onMyTickets: () => _selectTab(_ticketsTabIndex),
       );
     }
 
