@@ -93,8 +93,25 @@ const companyName = computed(() => {
   );
 });
 
+// Um contato pode atuar em mais de uma Empresa: o vinculo de ticket oferece os
+// de TODAS elas, e nao so' os da principal (relato do Gustavo, 2026-12-09).
+const linkCompanies = computed(() => {
+  const companies = new Map();
+  if (companyId.value)
+    companies.set(companyId.value, {
+      id: companyId.value,
+      name: companyName.value,
+    });
+  (fullContact.value.companies || []).forEach(company => {
+    if (!companies.has(company.id)) companies.set(company.id, company);
+  });
+  return [...companies.values()];
+});
+
+// A lista completa de Empresas so' vem no contato completo, entao ele e'
+// carregado sempre (antes so' quando faltava a Empresa principal).
 const loadFullContact = () => {
-  if (contact.value.id && !contact.value.company_id)
+  if (contact.value.id)
     store.dispatch('contacts/show', { id: contact.value.id });
 };
 
@@ -460,8 +477,7 @@ onMounted(() => {
     >
       <LinkExistingTicket
         :conversation-id="conversationId"
-        :company-id="companyId"
-        :company-name="companyName"
+        :companies="linkCompanies"
         :linked-ticket-ids="linkedTicketIds"
         @close="closeModals"
         @linked="onTicketLinked"

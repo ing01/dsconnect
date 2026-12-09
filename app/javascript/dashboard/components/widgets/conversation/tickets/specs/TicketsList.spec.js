@@ -55,7 +55,7 @@ const mountPanel = async (props = {}) => {
         },
         LinkExistingTicket: {
           name: 'LinkExistingTicket',
-          props: { companyId: [Number, String], linkedTicketIds: Array },
+          props: { companies: Array, linkedTicketIds: Array },
           template: '<div class="link-form" />',
         },
       },
@@ -259,7 +259,26 @@ describe('TicketsList panel', () => {
     it('scopes the picker to the contact Empresa', async () => {
       const wrapper = await choose(await mountPanel(), 'linkAndResolve');
 
-      expect(linkForm(wrapper).props('companyId')).toBe(7);
+      expect(linkForm(wrapper).props('companies')).toMatchObject([{ id: 7 }]);
+    });
+
+    // O contato atua em mais de uma Empresa: o vinculo oferece os tickets de todas
+    // (relato do Gustavo, 2026-12-09).
+    it('oferece os tickets de todas as Empresas do contato', async () => {
+      holder.contacts.value = () => ({
+        company_id: 7,
+        companies: [
+          { id: 7, name: 'Metaldomado' },
+          { id: 12, name: 'Outra Empresa' },
+        ],
+      });
+      const wrapper = await choose(await mountPanel(), 'linkKeepOpen');
+
+      expect(
+        linkForm(wrapper)
+          .props('companies')
+          .map(company => company.id)
+      ).toEqual([7, 12]);
     });
 
     // Vinculado pela tela da Empresa: so' `company_ids` vem preenchido, e a
@@ -273,7 +292,7 @@ describe('TicketsList panel', () => {
       });
       const wrapper = await choose(await mountPanel(), 'linkKeepOpen');
 
-      expect(linkForm(wrapper).props('companyId')).toBe(9);
+      expect(linkForm(wrapper).props('companies')).toMatchObject([{ id: 9 }]);
     });
 
     it('busca o contato completo quando a conversa nao traz a Empresa principal', async () => {
@@ -283,19 +302,18 @@ describe('TicketsList panel', () => {
       expect(dispatch).toHaveBeenCalledWith('contacts/show', { id: 3 });
     });
 
-    it('nao busca o contato quando a conversa ja traz a Empresa', async () => {
+    // A lista de Empresas so' vem no contato completo.
+    it('busca o contato completo mesmo quando a conversa traz a Empresa', async () => {
       await mountPanel();
 
-      expect(dispatch).not.toHaveBeenCalledWith('contacts/show', {
-        id: 3,
-      });
+      expect(dispatch).toHaveBeenCalledWith('contacts/show', { id: 3 });
     });
 
     it('passes no Empresa when the contact has none', async () => {
       holder.chat.value = { meta: { sender: { id: 3 } } };
       const wrapper = await choose(await mountPanel(), 'linkKeepOpen');
 
-      expect(linkForm(wrapper).props('companyId')).toBeNull();
+      expect(linkForm(wrapper).props('companies')).toEqual([]);
     });
   });
 

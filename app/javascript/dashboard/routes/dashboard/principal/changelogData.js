@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'contact-remove-company-2026-12-09',
+    date: '9 de dezembro de 2026',
+    isoDate: '2026-12-09',
+    platform: 'web',
+    type: 'fix',
+    title: 'Remover a empresa do contato volta a funcionar',
+    description:
+      'Ao editar o contato e tirar a empresa, o nome antigo voltava a aparecer no painel da conversa. Agora a empresa removida some de vez.',
+  },
+  {
+    id: 'link-ticket-all-companies-2026-12-09',
+    date: '9 de dezembro de 2026',
+    isoDate: '2026-12-09',
+    platform: 'web',
+    type: 'fix',
+    title: 'Vincular ticket existente mostra as empresas do contato',
+    description:
+      'Na conversa, "Vincular existente" mostrava só os tickets da empresa principal do contato. Agora lista os tickets abertos de todas as empresas em que ele atua.',
+  },
+  {
     id: 'mobile-update-prompt-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',

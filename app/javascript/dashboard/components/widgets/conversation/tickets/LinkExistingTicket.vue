@@ -8,10 +8,9 @@ import TicketPicker from 'dashboard/routes/dashboard/tickets/components/detail/a
 
 const props = defineProps({
   conversationId: { type: [Number, String], required: true },
-  // The Empresa the conversation's contact belongs to. Only that company's
-  // tickets may be linked, so without one there is nothing to offer.
-  companyId: { type: [Number, String], default: null },
-  companyName: { type: String, default: '' },
+  // As Empresas ({ id, name }) em que o contato da conversa atua. So' os tickets
+  // delas podem ser vinculados, entao sem nenhuma nao ha o que oferecer.
+  companies: { type: Array, default: () => [] },
   // A conversation already linked to a ticket must not be offered it again -
   // the join row is unique, and re-linking would just fail.
   linkedTicketIds: { type: Array, default: () => [] },
@@ -24,7 +23,14 @@ const { t } = useI18n();
 const ticketId = ref(null);
 const isSubmitting = ref(false);
 
-const hasCompany = computed(() => !!props.companyId);
+const hasCompany = computed(() => props.companies.length > 0);
+const companyIds = computed(() => props.companies.map(company => company.id));
+const companyNames = computed(() =>
+  props.companies
+    .map(company => company.name)
+    .filter(Boolean)
+    .join(', ')
+);
 
 const link = async () => {
   if (!ticketId.value) return;
@@ -49,10 +55,10 @@ const link = async () => {
       :header-title="t('TICKET.CONVERSATION_PANEL.LINK_EXISTING')"
     />
     <div class="flex flex-col gap-4 px-8 pb-8">
-      <p v-if="companyName" class="text-sm text-n-slate-11">
+      <p v-if="companyNames" class="text-sm text-n-slate-11">
         {{
           t('TICKET.CONVERSATION_PANEL.LINK_COMPANY_SCOPE', {
-            company: companyName,
+            company: companyNames,
           })
         }}
       </p>
@@ -67,7 +73,7 @@ const link = async () => {
         v-else
         v-model="ticketId"
         open-only
-        :company-id="companyId"
+        :company-ids="companyIds"
         :exclude-ids="linkedTicketIds"
         :placeholder="t('TICKET.CONVERSATION_PANEL.SEARCH_PLACEHOLDER')"
       />
