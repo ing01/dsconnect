@@ -25,6 +25,11 @@ const FILTERED_UNREAD_COUNTS_REFRESH_RETRY_MS = 30000;
 const FILTERED_UNREAD_COUNTS_REFRESH_RETRY_JITTER_MS = 15000;
 const MENTION_UNREAD_COUNTS_REFETCH_DELAY_MS = 5000;
 const TRIAGE_COUNT_REFETCH_THROTTLE_MS = 5000;
+// O numero "Na fila" do menu: no maximo uma busca a cada 15 s por navegador.
+// Antes era uma busca por EVENTO de conversa (mensagem, atualizacao, atribuicao)
+// em cada navegador aberto - numa conta movimentada, a rota mais chamada do
+// servidor (/conversations/meta), ocupando o Rails a toa.
+const QUEUE_COUNT_REFETCH_THROTTLE_MS = 15000;
 const getFilteredUnreadCountsRefreshRetryDelay = () =>
   FILTERED_UNREAD_COUNTS_REFRESH_RETRY_MS +
   Math.random() * FILTERED_UNREAD_COUNTS_REFRESH_RETRY_JITTER_MS;
@@ -40,6 +45,7 @@ class ActionCableConnector extends BaseActionCableConnector {
     this.mentionUnreadCountsRetryTimer = null;
     this.filteredUnreadCountsRetryTimer = null;
     this.triageCountFetchTimer = null;
+    this.queueCountFetchTimer = null;
     this.events = {
       'message.created': this.onMessageCreated,
       'message.updated': this.onMessageUpdated,
@@ -334,7 +340,18 @@ class ActionCableConnector extends BaseActionCableConnector {
     // isso o numero da barra lateral so' era buscado uma vez, no login, e
     // ficava desatualizado (diferente do "Na fila" ao lado, que atualiza a
     // cada entrada/saida da fila) ate' a pessoa recarregar a pagina.
-    this.app.$store.dispatch('conversationQueueCount/get');
+    this.throttledFetchQueueCount();
+  };
+
+  // Uma busca por janela, e sempre uma ULTIMA depois da rajada (mesmo esquema da
+  // triagem): o numero nunca fica velho, so deixa de ser pedido a cada evento.
+  throttledFetchQueueCount = () => {
+    if (this.queueCountFetchTimer) return;
+
+    this.queueCountFetchTimer = setTimeout(() => {
+      this.queueCountFetchTimer = null;
+      this.app.$store.dispatch('conversationQueueCount/get');
+    }, QUEUE_COUNT_REFETCH_THROTTLE_MS);
   };
 
   onContactDelete = data => {
@@ -426,6 +443,7 @@ class ActionCableConnector extends BaseActionCableConnector {
 
     this.triageCountFetchTimer = setTimeout(() => {
       this.triageCountFetchTimer = null;
+      this.queueCountFetchTimer = null;
       this.app.$store.dispatch('tickets/fetchTriageCount').catch(() => {});
     }, TRIAGE_COUNT_REFETCH_THROTTLE_MS);
   };

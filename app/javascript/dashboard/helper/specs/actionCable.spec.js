@@ -87,6 +87,36 @@ describe('ActionCableConnector - Copilot Tests', () => {
     });
   });
 
+  describe('contador "Na fila"', () => {
+    const queueCalls = () =>
+      mockDispatch.mock.calls.filter(
+        ([action]) => action === 'conversationQueueCount/get'
+      ).length;
+
+    it('junta uma rajada de eventos de conversa numa busca so', () => {
+      vi.useFakeTimers();
+
+      actionCable.onConversationUpdated({ id: 1 });
+      actionCable.onConversationUpdated({ id: 2 });
+      actionCable.onStatusChange({ id: 3 });
+      expect(queueCalls()).toBe(0);
+
+      vi.advanceTimersByTime(15000);
+      expect(queueCalls()).toBe(1);
+    });
+
+    it('volta a buscar quando chegam eventos depois da janela', () => {
+      vi.useFakeTimers();
+
+      actionCable.onConversationUpdated({ id: 1 });
+      vi.advanceTimersByTime(15000);
+      actionCable.onConversationUpdated({ id: 1 });
+      vi.advanceTimersByTime(15000);
+
+      expect(queueCalls()).toBe(2);
+    });
+  });
+
   describe('conversation unread count event handlers', () => {
     it('should register the conversation.unread_count_changed event handler', () => {
       expect(Object.keys(actionCable.events)).toContain(

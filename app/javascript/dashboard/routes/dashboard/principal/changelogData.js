@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'less-server-load-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Sistema mais leve para o servidor',
+    description:
+      'O número "Na fila" do menu era recalculado a cada mensagem ou mudança de conversa, em cada navegador aberto, e era o que mais ocupava o servidor. Agora ele é atualizado no máximo a cada 15 segundos, e a conferência do aviso "!" de conversas esperando resposta passou para 30 segundos. As pesquisas e telas ficam mais rápidas para todos.',
+  },
+  {
     id: 'contact-remove-company-2026-12-09',
     date: '9 de dezembro de 2026',
     isoDate: '2026-12-09',
