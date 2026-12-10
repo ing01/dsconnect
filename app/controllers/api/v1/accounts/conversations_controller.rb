@@ -14,7 +14,10 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def index
     result = conversation_finder.perform
-    @conversations = result[:conversations]
+    @conversations = result[:conversations].load
+    # A ultima mensagem e as nao lidas da pagina toda de uma vez, em vez de
+    # algumas consultas por conversa.
+    ::Conversations::ListPreloader.new(@conversations).perform
     @conversations_count = result[:count]
   end
 

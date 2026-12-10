@@ -21,7 +21,7 @@ json.billing_type resource.billing_type
 json.billing_amount resource.billing_amount
 json.implementation_fee resource.implementation_fee
 json.system_started_on resource.system_started_on
-json.projects_count resource.projects.count
+json.projects_count resource.projects.size
 json.contract_id resource.contract_id
 if resource.contract.present?
   json.contract do
@@ -30,7 +30,7 @@ if resource.contract.present?
     json.display_label resource.contract.display_label
     json.contract_type resource.contract.contract_type
     json.computed_total_value resource.contract.computed_total_value
-    json.company_names resource.contract.companies.pluck(:name)
+    json.company_names resource.contract.companies.map(&:name)
   end
 else
   json.contract nil

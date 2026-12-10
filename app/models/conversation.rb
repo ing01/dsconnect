@@ -236,6 +236,13 @@ class Conversation < ApplicationRecord
     unread_messages.where(account_id: account_id).incoming.last(10)
   end
 
+  # Dados da lista ja carregados para a pagina toda (Conversations::ListPreloader).
+  attr_accessor :list_preload
+
+  def unread_incoming_count
+    list_preload ? list_preload[:unread_count] : unread_incoming_messages.count
+  end
+
   def cached_label_list_array
     (cached_label_list || '').split(',').map(&:strip)
   end

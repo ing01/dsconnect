@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'slow-routes-preload-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Telas de conversas, empresas e chat interno mais rápidas',
+    description:
+      'A lista de conversas, os tickets da empresa, a busca e a lista de empresas e as mensagens do chat interno faziam uma consulta a mais para cada item da tela. Agora tudo vem de uma vez, e essas telas abrem mais rápido mesmo com muitos itens.',
+  },
+  {
     id: 'waiting-on-me-light-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

@@ -32,9 +32,15 @@ json.meta do
 end
 
 json.id conversation.display_id
-# Uma consulta so' (antes eram duas: uma para ver se existia e outra para trazer).
-last_message = conversation.messages.where(account_id: conversation.account_id)
-                           .includes([{ attachments: [{ file_attachment: [:blob] }] }]).last
+# Na lista, a ultima mensagem ja vem carregada para a pagina toda
+# (Conversations::ListPreloader); nas outras rotas, uma consulta so'.
+list_preload = conversation.list_preload
+last_message = if list_preload
+                 list_preload[:last_message]
+               else
+                 conversation.messages.where(account_id: conversation.account_id)
+                             .includes([{ attachments: [{ file_attachment: [:blob] }] }]).last
+               end
 json.messages last_message.blank? ? [] : [last_message.push_event_data]
 
 json.account_id conversation.account_id
@@ -54,8 +60,13 @@ json.created_at conversation.created_at.to_i
 json.updated_at conversation.updated_at.to_f
 json.timestamp conversation.last_activity_at.to_i
 json.first_reply_created_at conversation.first_reply_created_at.to_i
-json.unread_count conversation.unread_incoming_messages.count
-json.last_non_activity_message conversation.messages.where(account_id: conversation.account_id).non_activity_messages.first.try(:push_event_data)
+json.unread_count conversation.unread_incoming_count
+last_non_activity_message = if list_preload
+                              list_preload[:last_non_activity_message]
+                            else
+                              conversation.messages.where(account_id: conversation.account_id).non_activity_messages.first
+                            end
+json.last_non_activity_message last_non_activity_message.try(:push_event_data)
 json.last_activity_at conversation.last_activity_at.to_i
 json.priority conversation.priority
 json.queue_id conversation.queue_id
