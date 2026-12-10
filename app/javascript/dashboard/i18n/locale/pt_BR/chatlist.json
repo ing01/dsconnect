@@ -8,6 +8,10 @@
       "TO": "Até",
       "CLEAR": "Limpar filtro de data"
     },
+    "QUEUE_FILTER": {
+      "TITLE": "Filas",
+      "CLEAR": "Limpar filtro de fila"
+    },
     "AGENT_FILTER": {
       "TITLE": "Agente",
       "ALL_AGENTS": "Todos os agentes",

@@ -120,3 +120,44 @@ describe('ChatListHeader, filtro de data dentro do funil', () => {
     wrapper.unmount();
   });
 });
+
+describe('ChatListHeader, filtro de filas', () => {
+  const queues = [
+    { id: 1, name: 'Suporte' },
+    { id: 2, name: 'Especialista' },
+    { id: 3, name: 'Comercial' },
+  ];
+
+  it('marca varias filas de uma vez', async () => {
+    const wrapper = montar({ queues, queueIds: [1] });
+
+    await wrapper.find('[data-testid="filter-menu-trigger"]').trigger('click');
+    expect(wrapper.find('[data-testid="queue-filter-1"]').element.checked).toBe(
+      true
+    );
+    await wrapper.find('[data-testid="queue-filter-2"]').trigger('change');
+
+    expect(wrapper.emitted('update:queueIds')[0]).toEqual([[1, 2]]);
+    expect(wrapper.find('[data-testid="date-filter-dot"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('desmarca e limpa o filtro', async () => {
+    const wrapper = montar({ queues, queueIds: [1, 2] });
+
+    await wrapper.find('[data-testid="filter-menu-trigger"]').trigger('click');
+    await wrapper.find('[data-testid="queue-filter-1"]').trigger('change');
+    await wrapper.find('[data-testid="queue-filter-clear"]').trigger('click');
+
+    expect(wrapper.emitted('update:queueIds')).toEqual([[[2]], [[]]]);
+    wrapper.unmount();
+  });
+
+  it('sem filas cadastradas nao mostra a secao', async () => {
+    const wrapper = montar();
+
+    await wrapper.find('[data-testid="filter-menu-trigger"]').trigger('click');
+    expect(wrapper.find('[data-testid="queue-filter"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});

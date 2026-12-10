@@ -109,6 +109,8 @@ const dateTo = ref('');
 // Filtro rapido por agente responsavel, mesma logica client-side da busca e
 // da data acima (pedido da Ingrid, 2026-11-12).
 const agentFilter = ref('');
+// Filtro rapido por fila (varias de uma vez), mesma logica client-side.
+const queueFilter = ref([]);
 const activeSortBy = ref(wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC);
 const showAdvancedFilters = ref(false);
 // chatsOnView is to store the chats that are currently visible on the screen,
@@ -127,6 +129,10 @@ const advancedFilterTypes = ref(
 
 const currentUser = useMapGetter('getCurrentUser');
 const agentsList = useMapGetter('agents/getAgents');
+const queuesList = useMapGetter('queues/getQueues');
+const activeQueues = computed(() =>
+  (queuesList.value || []).filter(queue => queue.active !== false)
+);
 const chatLists = useMapGetter('getFilteredConversations');
 const mineChatsList = useMapGetter('getMineChats');
 const allChatList = useMapGetter('getAllStatusChats');
@@ -485,6 +491,12 @@ const conversationList = computed(() => {
     const agentId = Number(agentFilter.value);
     localConversationList = localConversationList.filter(
       conversation => conversation.meta?.assignee?.id === agentId
+    );
+  }
+
+  if (queueFilter.value.length) {
+    localConversationList = localConversationList.filter(conversation =>
+      queueFilter.value.includes(conversation.queue_id)
     );
   }
 
@@ -1063,6 +1075,7 @@ onMounted(() => {
   store.dispatch('setChatStatusFilter', activeStatus.value);
   store.dispatch('setChatSortFilter', activeSortBy.value);
   resetAndFetchData();
+  if (!queuesList.value?.length) store.dispatch('queues/get');
   if (hasActiveFolders.value) {
     store.dispatch('campaigns/get');
   }
@@ -1135,6 +1148,8 @@ watch(conversationFilters, (newVal, oldVal) => {
       v-model:date-from="dateFrom"
       v-model:date-to="dateTo"
       v-model:agent-id="agentFilter"
+      v-model:queue-ids="queueFilter"
+      :queues="activeQueues"
       :agents="agentsList"
       :page-title="pageTitle"
       :has-applied-filters="hasAppliedFilters"

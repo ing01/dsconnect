@@ -8,6 +8,10 @@
       "TO": "To",
       "CLEAR": "Clear date filter"
     },
+    "QUEUE_FILTER": {
+      "TITLE": "Queues",
+      "CLEAR": "Clear queue filter"
+    },
     "AGENT_FILTER": {
       "TITLE": "Agent",
       "ALL_AGENTS": "All agents",

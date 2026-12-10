@@ -28,6 +28,10 @@ const props = defineProps({
   // - pedido da Ingrid, 2026-11-12. Mora no mesmo menu do periodo.
   agentId: { type: [String, Number], default: '' },
   agents: { type: Array, default: () => [] },
+  // Filtro rapido por fila, varias de uma vez (ex.: Suporte + Especialista),
+  // tambem so' na lista ja' carregada - pedido do Joao, 2026-12-10.
+  queueIds: { type: Array, default: () => [] },
+  queues: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits([
@@ -40,13 +44,28 @@ const emit = defineEmits([
   'update:dateFrom',
   'update:dateTo',
   'update:agentId',
+  'update:queueIds',
 ]);
 
 const hasDateFilter = computed(() => !!(props.dateFrom || props.dateTo));
 const hasAgentFilter = computed(() => !!props.agentId);
-const hasQuickFilter = computed(() => hasDateFilter.value || hasAgentFilter.value);
+const hasQueueFilter = computed(() => props.queueIds.length > 0);
+const hasQuickFilter = computed(
+  () => hasDateFilter.value || hasAgentFilter.value || hasQueueFilter.value
+);
 
 const clearAgentFilter = () => emit('update:agentId', '');
+
+const isQueueSelected = id => props.queueIds.includes(id);
+const toggleQueue = id => {
+  emit(
+    'update:queueIds',
+    isQueueSelected(id)
+      ? props.queueIds.filter(queueId => queueId !== id)
+      : [...props.queueIds, id]
+  );
+};
+const clearQueueFilter = () => emit('update:queueIds', []);
 
 // O periodo mora dentro do menu do funil (so um icone na tela). "Filtros avancados"
 // continua sendo o que o funil abria antes, agora o primeiro item do menu.
@@ -340,6 +359,43 @@ const QUICK_STATUSES = ['open', 'snoozed', 'resolved'];
               {{ $t('CHAT_LIST.DATE_FILTER.CLEAR') }}
             </button>
 
+            <template v-if="queues.length">
+              <div class="h-px bg-n-weak" />
+
+              <span class="text-xs font-medium text-n-slate-11">
+                {{ $t('CHAT_LIST.QUEUE_FILTER.TITLE') }}
+              </span>
+              <div
+                data-testid="queue-filter"
+                class="flex flex-col gap-0.5 overflow-y-auto max-h-40"
+              >
+                <label
+                  v-for="queue in queues"
+                  :key="queue.id"
+                  class="flex items-center gap-2 px-1 py-1 text-xs rounded cursor-pointer text-n-slate-12 hover:bg-n-alpha-1"
+                >
+                  <input
+                    type="checkbox"
+                    :data-testid="`queue-filter-${queue.id}`"
+                    :checked="isQueueSelected(queue.id)"
+                    class="mb-0"
+                    @change="toggleQueue(queue.id)"
+                  />
+                  <span class="truncate">{{ queue.name }}</span>
+                </label>
+              </div>
+              <button
+                v-if="hasQueueFilter"
+                type="button"
+                data-testid="queue-filter-clear"
+                class="flex items-center gap-1.5 text-xs text-start text-n-ruby-11 hover:underline"
+                @click="clearQueueFilter"
+              >
+                <Icon icon="i-lucide-circle-x" class="size-3.5" />
+                {{ $t('CHAT_LIST.QUEUE_FILTER.CLEAR') }}
+              </button>
+            </template>
+
             <div class="h-px bg-n-weak" />
 
             <span class="text-xs font-medium text-n-slate-11">
@@ -357,7 +413,11 @@ const QUICK_STATUSES = ['open', 'snoozed', 'resolved'];
                   <option value="">
                     {{ $t('CHAT_LIST.AGENT_FILTER.ALL_AGENTS') }}
                   </option>
-                  <option v-for="agent in agents" :key="agent.id" :value="agent.id">
+                  <option
+                    v-for="agent in agents"
+                    :key="agent.id"
+                    :value="agent.id"
+                  >
                     {{ agent.name }}
                   </option>
                 </select>
