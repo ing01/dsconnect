@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'conversations-list-fewer-queries-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Lista de conversas com menos consultas',
+    description:
+      'Cada conversa da lista buscava a última mensagem duas vezes e as empresas do contato uma a uma. Agora a mensagem é buscada uma vez só e as empresas de todos os contatos vêm juntas, e a lista carrega mais rápido.',
+  },
+  {
     id: 'less-server-load-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

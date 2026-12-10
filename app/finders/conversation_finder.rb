@@ -261,9 +261,17 @@ class ConversationFinder
 
   def conversations_base_query
     @conversations.includes(
-      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :queue,
+      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: contact_preloads }, :team, :queue,
       :contact_inbox, { tickets: :team }
     )
+  end
+
+  # As empresas do contato saem em cada cartao da lista; sem pre-carregar eram
+  # duas consultas a mais por conversa (company_ids e companies).
+  def contact_preloads
+    preloads = [{ avatar_attachment: [:blob] }]
+    preloads << :companies if Contact.reflect_on_association(:companies)
+    preloads
   end
 
   def conversations
