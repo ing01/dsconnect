@@ -20,6 +20,9 @@ const props = defineProps({
   // Restricts the list to one Empresa's tickets. Filtered server-side, so a
   // company with more tickets than one page still finds them.
   companyId: { type: [Number, String], default: null },
+  // Varias Empresas de uma vez (contato que atua em mais de uma). Vale no lugar
+  // de `companyId` quando vier preenchida.
+  companyIds: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
 });
 
@@ -38,9 +41,15 @@ let searchToken = 0;
 // searching runs against every ticket in the account rather than whatever the
 // Kanban happens to have loaded. Empresa and status narrow it server-side too -
 // filtering a single page in the browser would silently hide the rest.
+const allowedCompanyIds = computed(() => {
+  if (props.companyIds.length) return props.companyIds.map(String);
+  return props.companyId ? [String(props.companyId)] : [];
+});
+
 const searchParams = computed(() => {
   const params = {};
-  if (props.companyId) params.company_id = props.companyId;
+  if (allowedCompanyIds.value.length)
+    params.company_id = allowedCompanyIds.value;
   if (props.openOnly) params.status = 'open';
   return params;
 });
@@ -70,8 +79,8 @@ const options = computed(() =>
     .filter(ticket => !props.openOnly || ticket.status === 'open')
     .filter(
       ticket =>
-        !props.companyId ||
-        String(ticket.company_id) === String(props.companyId)
+        !allowedCompanyIds.value.length ||
+        allowedCompanyIds.value.includes(String(ticket.company_id))
     )
     .map(ticket => ({
       label: `#${ticket.display_id} - ${ticket.title}`,

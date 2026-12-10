@@ -178,6 +178,8 @@ const getMessageType = key => {
 const handleCompaniesUpdate = async companies => {
   selectedCompanies.value = companies;
   state.companyIds = companies.map(company => Number(company.id));
+  // Evita que um nome em texto antigo (sem vínculo) volte ao salvar.
+  state.additionalAttributes.companyName = companies[0]?.name || '';
   await emitContactUpdate();
 };
 

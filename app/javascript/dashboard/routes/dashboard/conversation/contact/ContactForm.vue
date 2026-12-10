@@ -199,6 +199,10 @@ export default {
         contactObject.company_ids = this.selectedCompanies.map(company =>
           Number(company.id)
         );
+        // Com várias empresas o nome em texto vem da lista; sem isso, um
+        // company_name antigo (sem vínculo) voltava a cada salvamento.
+        contactObject.additional_attributes.company_name =
+          this.selectedCompanies[0]?.name || '';
       }
       if (this.avatarFile) {
         contactObject.avatar = this.avatarFile;
