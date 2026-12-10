@@ -288,6 +288,7 @@ Rails.application.routes.draw do
               get :meta
               get :search
               get :unread_counts, to: 'conversations/unread_counts#index'
+              get :waiting_on_me, to: 'conversations/waiting_on_me#index'
               post :filter
             end
             scope module: :conversations do

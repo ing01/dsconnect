@@ -25,57 +25,38 @@ export const getters = {
 };
 
 // Varios eventos seguidos (ler, atribuir, mudar status, "nao lidas mudou") viram uma
-// busca so, no maximo uma a cada 30 s (era 10 s: cada busca e a lista de conversas
-// inteira, repetida por todos os navegadores abertos). O aviso acende e apaga na hora
+// busca so, no maximo uma a cada 30 s (a busca e a rota leve `waiting_on_me`). O aviso acende e apaga na hora
 // pelos proprios eventos (`applyMessage`/`markRead`); a busca so confirma. O relogio NAO reinicia a cada evento: numa conta
 // movimentada os eventos nunca param, e reiniciar adiaria a busca para sempre.
 const REFRESH_DELAY_MS = 30000;
 let refreshTimer = null;
 
-// Tipos de mensagem do servidor: 0 = do cliente, 1 = da equipe, 2 = atividade, 3 = modelo.
+// Tipos de mensagem do servidor: 0 = do cliente, 1 = da equipe, 3 = modelo.
 const INCOMING = 0;
 const OUTGOING = 1;
 const TEMPLATE = 3;
 
-// O cliente esta esperando a minha resposta? O servidor so conta a mensagem como lida quando
-// a conversa e' aberta - responder nao conta -, entao `unread_count` sozinho continuaria
-// acusando "nao lida" depois de eu responder. A ultima mensagem da conversa diz melhor:
-// se foi o cliente quem escreveu por ultimo, ele espera; se foi a equipe, ja respondemos.
-// Nota privada nao e' resposta: nao encerra a espera.
-const isWaitingForMe = (chat, readAt = {}) => {
-  if (!(Number(chat?.unread_count) > 0)) return false;
-
-  const last = chat.last_non_activity_message;
-  if (!last) return true;
-  if (!(Number(last.message_type) === INCOMING || last.private === true)) {
-    return false;
-  }
-
-  // Ja vi depois que ela chegou? Vale o que o servidor registrou e o que li aqui.
-  const arrivedAt = Number(last.created_at);
-  const seenAt = Math.max(
-    Number(chat.agent_last_seen_at) || 0,
-    Number(chat.assignee_last_seen_at) || 0,
-    Number(readAt[chat.id]) || 0
-  );
-  return !(seenAt && arrivedAt && arrivedAt <= seenAt);
+// A regra de "o cliente espera a minha resposta" (mensagem nao lida do cliente, ultima
+// mensagem do cliente ou nota privada, e que ninguem viu depois) roda no servidor, em
+// `Conversations::WaitingOnMeFinder`. Aqui so falta a leitura feita NESTE navegador,
+// que o servidor pode ainda nao ter registrado.
+const readHereAfter = (chat, readAt = {}) => {
+  const readHere = Number(readAt[chat.id]) || 0;
+  return readHere > 0 && Number(chat.last_message_at) <= readHere;
 };
 
 export const actions = {
-  // A fonte da verdade: a lista do servidor, que ja traz `unread_count` de cada
-  // conversa. Erro de rede nao derruba nada - o aviso so fica como estava.
+  // A fonte da verdade: o servidor devolve so as conversas em que o cliente espera
+  // (antes era a lista de conversas inteira, a rota mais pesada do sistema).
+  // Erro de rede nao derruba nada - o aviso so fica como estava.
   fetch: async ({ commit, state: _state = { readAt: {} } }) => {
     try {
-      const response = await ConversationAPI.get({
-        assigneeType: 'me',
-        status: 'open',
-        page: 1,
-      });
-      const chats = response?.data?.data?.payload || [];
+      const response = await ConversationAPI.waitingOnMe();
+      const chats = response?.data?.payload || [];
       commit(
         'SET_CONVERSATION_IDS',
         chats
-          .filter(chat => isWaitingForMe(chat, _state.readAt))
+          .filter(chat => !readHereAfter(chat, _state.readAt))
           .map(chat => chat.id)
       );
     } catch (error) {

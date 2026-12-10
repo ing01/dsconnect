@@ -154,6 +154,12 @@ class ConversationApi extends ApiClient {
     });
   }
 
+  // As conversas minhas em que o cliente espera resposta (aviso "!"). Rota leve:
+  // so' os numeros, em vez da lista de conversas inteira.
+  waitingOnMe() {
+    return axios.get(`${this.url}/waiting_on_me`);
+  }
+
   sendEmailTranscript({ conversationId, email }) {
     return axios.post(`${this.url}/${conversationId}/transcript`, { email });
   }

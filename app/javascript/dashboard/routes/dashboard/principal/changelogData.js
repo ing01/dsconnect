@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'waiting-on-me-light-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Aviso "!" sem pesar o servidor',
+    description:
+      'O aviso "!" de clientes esperando resposta buscava a lista de conversas inteira em cada tela aberta, e era o que mais ocupava o servidor. Agora ele usa uma consulta própria, bem mais leve, e o restante do sistema responde mais rápido.',
+  },
+  {
     id: 'conversations-list-fewer-queries-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',
