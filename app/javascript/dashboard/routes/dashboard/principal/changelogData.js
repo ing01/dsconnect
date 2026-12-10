@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'tickets-advanced-search-saved-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Gestão avançada de tickets lembra a última busca',
+    description:
+      'Ao abrir um ticket e voltar para a Gestão avançada de tickets, os filtros da última busca continuam preenchidos e a lista mostra o mesmo resultado. A busca fica guardada neste computador, separada para cada usuário. Para começar do zero, use "Limpar filtros".',
+  },
+  {
     id: 'attendant-agent-playground-timeout-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',
