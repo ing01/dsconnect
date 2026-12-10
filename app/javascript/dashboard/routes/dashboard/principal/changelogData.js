@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-playground-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'feature',
+    title: 'Testar o Agente de atendimento antes de ligar',
+    description:
+      'Em Configurações > Robôs, o Agente de atendimento ganhou o botão "Testar o agente". Você escolhe a empresa do cliente e conversa com ele como se fosse o cliente, vendo o que ele consultou na base e para qual fila passaria o atendimento. Nada é gravado: não cria conversa, não envia mensagem a cliente e não abre chamado.',
+  },
+  {
     id: 'slow-routes-preload-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

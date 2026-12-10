@@ -233,6 +233,8 @@ Rails.application.routes.draw do
             delete :avatar, on: :member
             post :reset_access_token, on: :member
             post :reset_secret, on: :member
+            post :playground, on: :member
+            post :playground_reset, on: :member
           end
           resources :conversation_flows, only: [:index, :create, :show, :update, :destroy] do
             resources :flow_steps, only: [:index, :create, :update, :destroy] do

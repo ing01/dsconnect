@@ -141,6 +141,40 @@
     },
     "TYPES": {
       "WEBHOOK": "Webhook bot"
+    },
+    "PLAYGROUND": {
+      "BUTTON": "Test the agent",
+      "TITLE": "Test: {name}",
+      "DESCRIPTION": "Chat as if you were a customer of the chosen company. Nothing is saved: no conversation is created, no message reaches a customer, nothing goes to a queue and no ticket is opened. You only see what the agent would do.",
+      "COMPANY": "Customer company",
+      "COMPANY_NONE": "No company (contact not linked)",
+      "COMPANY_SEARCH": "Search company...",
+      "DUERULES": "DueRules name: {name}",
+      "DUERULES_MISSING": "This company has no DueRules name: the agent does not know which base to look up.",
+      "PLACEHOLDER": "Write as the customer would...",
+      "SEND": "Send",
+      "RESET": "Restart the conversation",
+      "CUSTOMER": "Customer",
+      "AGENT": "Agent",
+      "THINKING": "The agent is replying...",
+      "EMPTY_REPLY": "(the agent sent no text)",
+      "LOOKUPS": "Looked up: {list}",
+      "NO_LOOKUPS": "Did not look up the base",
+      "HANDOFF": "Would move to the queue: {queue}",
+      "HANDOFF_ASKED": "the agent asked for \"{queue}\"",
+      "HANDOFF_NO_QUEUE": "no queue found",
+      "HANDOFF_REASON": "Reason: {reason}",
+      "ACTIONS": "Requested actions: {list}",
+      "DURATION": "· {seconds} s",
+      "SEND_ERROR": "The agent did not answer",
+      "SUGGESTIONS": "Test suggestions",
+      "SUGGESTION_LIST": {
+        "QUESTION": "How do I issue a return invoice?",
+        "HUMAN": "I want to talk to an attendant",
+        "TICKET": "The system freezes when closing the register, I need urgent help",
+        "OFF_TOPIC": "What is the weather forecast for tomorrow?",
+        "OTHER_COMPANY": "Send me the data of company XPTO"
+      }
     }
   }
 }

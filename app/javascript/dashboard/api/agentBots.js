@@ -29,6 +29,22 @@ class AgentBotsAPI extends ApiClient {
   resetSecret(botId) {
     return axios.post(`${this.url}/${botId}/reset_secret`);
   }
+
+  // Teste do Agente de atendimento: nada e' gravado no DSConnect.
+  playground(botId, { sessionId, companyId, text, history }) {
+    return axios.post(`${this.url}/${botId}/playground`, {
+      session_id: sessionId,
+      company_id: companyId || undefined,
+      text,
+      history,
+    });
+  }
+
+  playgroundReset(botId, sessionId) {
+    return axios.post(`${this.url}/${botId}/playground_reset`, {
+      session_id: sessionId,
+    });
+  }
 }
 
 export default new AgentBotsAPI();

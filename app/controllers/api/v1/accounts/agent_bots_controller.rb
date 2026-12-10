@@ -40,6 +40,24 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
     @agent_bot.reset_secret!
   end
 
+  # Testar o Agente de atendimento pela tela: so' conversa com o agente, nada e' gravado.
+  def playground
+    return render_not_attendant unless @agent_bot.attendant?
+
+    render json: playground_service.perform
+  rescue AttendantAgent::Client::Error => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  def playground_reset
+    return render_not_attendant unless @agent_bot.attendant?
+
+    playground_service.reset
+    head :ok
+  rescue AttendantAgent::Client::Error => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   private
 
   def agent_bot
@@ -50,6 +68,22 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   def permitted_params
     params.permit(:name, :description, :outgoing_url, :avatar, :avatar_url, :bot_type, :conversation_flow_id, :auth_token,
                   bot_config: {})
+  end
+
+  def playground_service
+    company = Current.account.companies.find_by(id: params[:company_id]) if params[:company_id].present?
+    AttendantAgent::Playground.new(
+      bot: @agent_bot, user: Current.user, session_id: params.require(:session_id),
+      company: company, text: params[:text], history: playground_history
+    )
+  end
+
+  def playground_history
+    Array(params[:history]).select { |item| item.respond_to?(:permit) }.map { |item| item.permit(:role, :text).to_h }
+  end
+
+  def render_not_attendant
+    render json: { error: I18n.t('conversations.attendant_agent.playground_not_attendant') }, status: :unprocessable_entity
   end
 
   def process_avatar_from_url
