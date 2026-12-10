@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-playground-timeout-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'fix',
+    title: 'Teste do Agente de atendimento sem "Internal Server Error"',
+    description:
+      'Respostas do agente que levavam mais de 15 segundos davam erro no teste em Configurações > Robôs. Agora o teste roda em segundo plano e a tela espera a resposta, mesmo nas mais demoradas. O campo de empresa também passou a mostrar a empresa escolhida.',
+  },
+  {
+    id: 'conversations-queue-filter-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'feature',
+    title: 'Filtrar conversas por fila',
+    description:
+      'No botão de filtro da lista de conversas (o funil), há uma nova seção "Filas". Marque uma ou várias, por exemplo Suporte e Especialista, e a lista mostra só as conversas dessas filas. O filtro vale junto com Minhas, Na fila e Todos, e com os filtros de período e agente.',
+  },
+  {
     id: 'attendant-agent-playground-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

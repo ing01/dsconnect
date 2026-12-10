@@ -235,6 +235,7 @@ Rails.application.routes.draw do
             post :reset_secret, on: :member
             post :playground, on: :member
             post :playground_reset, on: :member
+            get :playground_result, on: :member
           end
           resources :conversation_flows, only: [:index, :create, :show, :update, :destroy] do
             resources :flow_steps, only: [:index, :create, :update, :destroy] do

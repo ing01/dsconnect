@@ -20,7 +20,7 @@ class AttendantAgent::Playground
       reply: response[:reply].to_s,
       handoff: request,
       handoff_queue: (queue_summary(target_queue(request)) if request),
-      actions: Array(response[:actions]),
+      actions: hash_actions(response),
       knowledge_lookups: Array(response[:knowledgeLookups]),
       meta: response[:meta].is_a?(Hash) ? response[:meta] : {}
     }
@@ -80,8 +80,8 @@ class AttendantAgent::Playground
     handoff = response[:handoff]
     return handoff.to_h.with_indifferent_access if handoff.is_a?(Hash) && ActiveModel::Type::Boolean.new.cast(handoff[:required])
 
-    Array(response[:actions]).map { |action| action.to_h.with_indifferent_access }
-                             .find { |action| action[:type].to_s == 'handoff' && action[:status].to_s == 'pending' }
+    hash_actions(response).map(&:with_indifferent_access)
+                          .find { |action| action[:type].to_s == 'handoff' && action[:status].to_s == 'pending' }
   end
 
   # Mesma ordem do AttendantAgent::Handoff: a fila pelo nome que o agente pediu, a Fila
@@ -105,6 +105,10 @@ class AttendantAgent::Playground
   def company_queue
     queue = company.try(:default_queue)
     queue if queue&.active?
+  end
+
+  def hash_actions(response)
+    Array(response[:actions]).grep(Hash)
   end
 
   def queue_summary(queue)

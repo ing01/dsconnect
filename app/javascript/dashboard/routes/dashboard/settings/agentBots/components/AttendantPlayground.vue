@@ -101,6 +101,35 @@ const historyForApi = () =>
       text: message.content,
     }));
 
+// O servidor roda o teste em segundo plano; aqui a tela busca o resultado ate
+// ele ficar pronto. O limite cobre o tempo maximo do agente (120 s) com folga.
+const POLL_INTERVAL_MS = 1500;
+const POLL_LIMIT_MS = 150000;
+const wait = ms =>
+  new Promise(resolve => {
+    setTimeout(resolve, ms);
+  });
+
+class PlaygroundError extends Error {}
+
+const waitForResult = async (requestId, session) => {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < POLL_LIMIT_MS) {
+    // eslint-disable-next-line no-await-in-loop
+    await wait(POLL_INTERVAL_MS);
+    // Recomecou ou fechou no meio: a resposta antiga nao interessa mais.
+    if (session !== sessionId.value) return null;
+    // eslint-disable-next-line no-await-in-loop
+    const { data } = await AgentBotsAPI.playgroundResult(
+      props.bot.id,
+      requestId
+    );
+    if (data.status === 'done') return data.data;
+    if (data.status === 'error') throw new PlaygroundError(data.error);
+  }
+  throw new PlaygroundError(t('AGENT_BOTS.PLAYGROUND.SEND_ERROR'));
+};
+
 const sendMessage = async text => {
   const content = (text ?? newMessage.value).trim();
   if (!content || isLoading.value) return;
@@ -111,13 +140,18 @@ const sendMessage = async text => {
   scrollToBottom();
 
   isLoading.value = true;
+  const session = sessionId.value;
   try {
-    const { data } = await AgentBotsAPI.playground(props.bot.id, {
-      sessionId: sessionId.value,
+    const {
+      data: { request_id: requestId },
+    } = await AgentBotsAPI.playground(props.bot.id, {
+      sessionId: session,
       companyId: companyId.value,
       text: content,
       history,
     });
+    const data = await waitForResult(requestId, session);
+    if (!data) return;
     messages.value.push({
       sender: 'agent',
       content: data.reply,
@@ -128,10 +162,13 @@ const sendMessage = async text => {
       durationMs: data.meta?.durationMs,
     });
   } catch (error) {
+    if (session !== sessionId.value) return;
     messages.value.pop();
     newMessage.value = content;
     useAlert(
-      error?.response?.data?.error || t('AGENT_BOTS.PLAYGROUND.SEND_ERROR')
+      (error instanceof PlaygroundError && error.message) ||
+        error?.response?.data?.error ||
+        t('AGENT_BOTS.PLAYGROUND.SEND_ERROR')
     );
   } finally {
     isLoading.value = false;
@@ -190,6 +227,7 @@ defineExpose({ open });
           <ComboBox
             :model-value="companyId"
             :options="companyOptions"
+            :display-label="selectedCompany?.name || ''"
             :placeholder="t('AGENT_BOTS.PLAYGROUND.COMPANY_NONE')"
             :search-placeholder="t('AGENT_BOTS.PLAYGROUND.COMPANY_SEARCH')"
             use-api-results

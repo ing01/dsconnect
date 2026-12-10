@@ -41,12 +41,23 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   end
 
   # Testar o Agente de atendimento pela tela: so' conversa com o agente, nada e' gravado.
+  # Roda em segundo plano (o agente pode passar dos 15 s do rack-timeout); a tela busca
+  # o resultado em #playground_result com o request_id devolvido aqui.
   def playground
     return render_not_attendant unless @agent_bot.attendant?
 
-    render json: playground_service.perform
-  rescue AttendantAgent::Client::Error => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    request_id = SecureRandom.uuid
+    key = playground_result_key(request_id)
+    AttendantAgent::PlaygroundJob.write_result(key, { status: 'pending' })
+    AttendantAgent::PlaygroundJob.perform_later(key, @agent_bot.id, Current.user.id, playground_attributes)
+    render json: { request_id: request_id }, status: :accepted
+  end
+
+  def playground_result
+    result = AttendantAgent::PlaygroundJob.read_result(playground_result_key(params.require(:request_id)))
+    return head :not_found if result.nil?
+
+    render json: result
   end
 
   def playground_reset
@@ -71,11 +82,19 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   end
 
   def playground_service
+    AttendantAgent::Playground.new(bot: @agent_bot, user: Current.user, session_id: params.require(:session_id))
+  end
+
+  def playground_attributes
     company = Current.account.companies.find_by(id: params[:company_id]) if params[:company_id].present?
-    AttendantAgent::Playground.new(
-      bot: @agent_bot, user: Current.user, session_id: params.require(:session_id),
-      company: company, text: params[:text], history: playground_history
-    )
+    {
+      'session_id' => params.require(:session_id).to_s, 'company_id' => company&.id,
+      'text' => params[:text].to_s, 'history' => playground_history
+    }
+  end
+
+  def playground_result_key(request_id)
+    AttendantAgent::PlaygroundJob.result_key(@agent_bot.id, Current.user.id, request_id.to_s.first(64))
   end
 
   def playground_history

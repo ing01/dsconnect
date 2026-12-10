@@ -40,6 +40,14 @@ class AgentBotsAPI extends ApiClient {
     });
   }
 
+  // O teste roda em segundo plano: `playground` devolve um request_id e o
+  // resultado vem daqui ({ status: pending|done|error, data?, error? }).
+  playgroundResult(botId, requestId) {
+    return axios.get(`${this.url}/${botId}/playground_result`, {
+      params: { request_id: requestId },
+    });
+  }
+
   playgroundReset(botId, sessionId) {
     return axios.post(`${this.url}/${botId}/playground_reset`, {
       session_id: sessionId,

@@ -1,7 +1,10 @@
 require 'rails_helper'
 
 # Testar o Agente de atendimento pela tela: so' conversa com o agente, nada e' gravado.
+# O teste roda em segundo plano (o agente pode passar dos 15 s do rack-timeout).
 RSpec.describe 'Agent bots: teste do Agente de atendimento', type: :request do
+  include ActiveJob::TestHelper
+
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:agent) { create(:user, account: account, role: :agent) }
@@ -18,18 +21,38 @@ RSpec.describe 'Agent bots: teste do Agente de atendimento', type: :request do
     stub_request(:post, agent_url).to_return(status: 200, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
   end
 
+  # Pede o teste, roda o job e busca o resultado, como a tela faz.
+  def run_playground(**params)
+    post url, params: params, headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:accepted)
+    request_id = response.parsed_body['request_id']
+    expect(fetch_result(request_id)['status']).to eq('pending')
+
+    run_enqueued_playground_job
+    fetch_result(request_id)
+  end
+
+  def fetch_result(request_id)
+    get "#{url}_result", params: { request_id: request_id }, headers: admin.create_new_auth_token
+    response.parsed_body
+  end
+
+  def run_enqueued_playground_job
+    job = enqueued_jobs.find { |item| item[:job] == AttendantAgent::PlaygroundJob }
+    AttendantAgent::PlaygroundJob.perform_now(*ActiveJob::Arguments.deserialize(job[:args]))
+  end
+
   it 'manda a empresa e o historico ao agente e devolve a resposta' do
     stub = stub_agent(reply: 'Oi!', handoff: { required: false }, actions: [], knowledgeLookups: %w[perfil_da_empresa buscar_regras],
                       meta: { durationMs: 1200 })
 
-    post url, params: { session_id: 'abc', company_id: company.id, text: 'Como emito nota?',
-                        history: [{ role: 'customer', text: 'Oi' }, { role: 'assistant', text: 'Olá' }] },
-              headers: admin.create_new_auth_token, as: :json
+    result = run_playground(session_id: 'abc', company_id: company.id, text: 'Como emito nota?',
+                            history: [{ role: 'customer', text: 'Oi' }, { role: 'assistant', text: 'Olá' }])
 
-    expect(response).to have_http_status(:success)
-    expect(response.parsed_body['reply']).to eq('Oi!')
-    expect(response.parsed_body['knowledge_lookups']).to eq(%w[perfil_da_empresa buscar_regras])
-    expect(response.parsed_body['handoff']).to be_nil
+    expect(result['status']).to eq('done')
+    expect(result['data']['reply']).to eq('Oi!')
+    expect(result['data']['knowledge_lookups']).to eq(%w[perfil_da_empresa buscar_regras])
+    expect(result['data']['handoff']).to be_nil
     expect(stub.with do |request|
       body = JSON.parse(request.body)
       request.headers['Authorization'] == 'Bearer segredo' &&
@@ -40,31 +63,41 @@ RSpec.describe 'Agent bots: teste do Agente de atendimento', type: :request do
   end
 
   it 'mostra a fila do handoff sem mexer em nada' do
-    stub_agent(reply: 'Vou transferir', handoff: { required: true, queue: 'suporte', reason: 'pediu' }, actions: [])
+    stub_agent(reply: 'Vou transferir', handoff: { required: true, queue: 'suporte', reason: 'pediu' }, actions: ['texto solto'])
 
-    expect do
-      post url, params: { session_id: 'abc', text: 'Quero um atendente' }, headers: admin.create_new_auth_token, as: :json
-    end.not_to change(Conversation, :count)
+    result = nil
+    expect { result = run_playground(session_id: 'abc', text: 'Quero um atendente') }.not_to change(Conversation, :count)
 
-    expect(response.parsed_body['handoff_queue']).to eq('id' => queue.id, 'name' => 'Suporte')
-    expect(response.parsed_body['handoff']['reason']).to eq('pediu')
+    expect(result['data']['handoff_queue']).to eq('id' => queue.id, 'name' => 'Suporte')
+    expect(result['data']['handoff']['reason']).to eq('pediu')
+    expect(result['data']['actions']).to eq([])
   end
 
   it 'sem empresa nao manda company nem duerulesClient' do
     stub = stub_agent(reply: 'Qual a empresa?')
 
-    post url, params: { session_id: 'abc', text: 'Oi' }, headers: admin.create_new_auth_token, as: :json
+    run_playground(session_id: 'abc', text: 'Oi')
 
     expect(stub.with { |request| JSON.parse(request.body)['customer'].keys.exclude?('duerulesClient') }).to have_been_requested
   end
 
-  it 'erro do agente vira 422 com o motivo' do
+  it 'erro do agente volta com o motivo' do
     stub_request(:post, agent_url).to_return(status: 401, body: 'token invalido')
 
-    post url, params: { session_id: 'abc', text: 'Oi' }, headers: admin.create_new_auth_token, as: :json
+    result = run_playground(session_id: 'abc', text: 'Oi')
 
-    expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body['error']).to include('401')
+    expect(result['status']).to eq('error')
+    expect(result['error']).to include('401')
+  end
+
+  it 'o resultado de um usuario nao aparece para outro' do
+    other_admin = create(:user, account: account, role: :administrator)
+    post url, params: { session_id: 'abc', text: 'Oi' }, headers: admin.create_new_auth_token, as: :json
+    request_id = response.parsed_body['request_id']
+
+    get "#{url}_result", params: { request_id: request_id }, headers: other_admin.create_new_auth_token
+
+    expect(response).to have_http_status(:not_found)
   end
 
   it 'limpa a sessao no agente' do
