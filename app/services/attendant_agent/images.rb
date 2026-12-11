@@ -2,7 +2,9 @@
 # (POST /v1/dsconnect/chats/:chatId/images), uma por vez: a chamada de /messages que
 # vem em seguida ja' responde olhando para elas.
 #
-# Vai o link do anexo (o mesmo `data_url` da tela), que abre sem login. O agente recusa
+# Vai o link TEMPORARIO do arquivo (`blob.url`, assinado, vale 5 minutos): o agente baixa
+# a imagem na hora e sem credencial. O link permanente (`file_url`, o da tela) pede login
+# (ver ActiveStorageAttachmentAccess) e voltaria 401. O agente recusa
 # o que nao for PNG, JPEG, GIF ou WebP e o que passar de 3,5 MB, entao esses nem sao
 # enviados. Imagem que falhar nao derruba o atendimento: fica de fora e o texto da
 # mensagem avisa o agente (ver PayloadBuilder).
@@ -13,6 +15,12 @@ class AttendantAgent::Images
   LIMIT = 5
 
   pattr_initialize [:bot!, :message!]
+
+  # Link que abre sem login por alguns minutos, no host do DSConnect.
+  def self.public_link(blob)
+    ActiveStorage::Current.url_options = Rails.application.routes.default_url_options if ActiveStorage::Current.url_options.blank?
+    blob.url
+  end
 
   # Os anexos que o agente NAO recebeu, para o texto da mensagem citar.
   def perform
@@ -31,7 +39,7 @@ class AttendantAgent::Images
   end
 
   def deliver(attachment)
-    AttendantAgent::Client.new(bot).send_image(message.conversation_id.to_s, attachment.file_url)
+    AttendantAgent::Client.new(bot).send_image(message.conversation_id.to_s, self.class.public_link(attachment.file.blob))
     true
   rescue AttendantAgent::Client::Error => e
     Rails.logger.warn("[AttendantAgent] imagem #{attachment.id} da conversa #{message.conversation_id}: #{e.message}")

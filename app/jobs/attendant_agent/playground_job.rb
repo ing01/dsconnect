@@ -21,18 +21,27 @@ class AttendantAgent::PlaygroundJob < ApplicationJob
   end
 
   def perform(key, bot_id, user_id, attributes)
-    bot = AgentBot.find(bot_id)
-    user = User.find(user_id)
-    company = bot.account.companies.find_by(id: attributes['company_id']) if attributes['company_id'].present?
-    data = AttendantAgent::Playground.new(
-      bot: bot, user: user, session_id: attributes['session_id'], company: company,
-      text: attributes['text'], history: attributes['history']
-    ).perform
+    image = ActiveStorage::Blob.find_signed(attributes['image_blob_id']) if attributes['image_blob_id'].present?
+    data = playground(AgentBot.find(bot_id), User.find(user_id), attributes, image).perform
     self.class.write_result(key, { status: 'done', data: data })
   rescue AttendantAgent::Client::Error => e
     self.class.write_result(key, { status: 'error', error: e.message })
   rescue StandardError => e
     Rails.logger.error("[AttendantAgent::PlaygroundJob] #{e.class}: #{e.message}")
     self.class.write_result(key, { status: 'error', error: "erro interno (#{e.class})" })
+  ensure
+    # O agente ja' baixou a imagem (ou recusou): o arquivo do teste nao fica guardado.
+    image&.purge_later
+  end
+
+  private
+
+  def playground(bot, user, attributes, image)
+    company = bot.account.companies.find_by(id: attributes['company_id']) if attributes['company_id'].present?
+    AttendantAgent::Playground.new(
+      bot: bot, user: user, session_id: attributes['session_id'], company: company,
+      text: attributes['text'], history: attributes['history'],
+      image_url: image && AttendantAgent::Images.public_link(image)
+    )
   end
 end

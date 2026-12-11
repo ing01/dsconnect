@@ -169,6 +169,10 @@
       "HANDOFF_REASON": "Motivo: {reason}",
       "ACTIONS": "Ações pedidas: {list}",
       "DURATION": "· {seconds} s",
+      "ATTACH_IMAGE": "Anexar imagem (ou cole um print com Ctrl+V)",
+      "REMOVE_IMAGE": "Remover imagem",
+      "IMAGE_ALT": "Imagem enviada pelo cliente",
+      "IMAGE_INVALID": "A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.",
       "SEND_ERROR": "O agente não respondeu",
       "SUGGESTIONS": "Sugestões de teste",
       "SUGGESTION_LIST": {

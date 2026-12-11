@@ -463,6 +463,7 @@
       "ASSIGN": "Assign"
     },
     "CONTEXT_MENU": {
+      "ASK_COPILOT": "Ask DueBot",
       "COPY": "Copy",
       "REPLY_TO": "Reply to this message",
       "DELETE": "Delete",

@@ -123,4 +123,49 @@ RSpec.describe 'Agent bots: teste do Agente de atendimento', type: :request do
 
     expect(response).to have_http_status(:unprocessable_entity)
   end
+
+  describe 'imagem do cliente' do
+    let(:images_url) { "https://agente.test/v1/dsconnect/chats/playground-#{bot.id}-#{admin.id}-abc/images" }
+
+    # Multipart (o arquivo vai junto), como a tela manda quando ha' imagem.
+    def run_playground_with_image(file, content_type, text: '')
+      post url, params: { session_id: 'abc', text: text, image: fixture_file_upload(Rails.root.join('spec/assets', file), content_type) },
+                headers: admin.create_new_auth_token
+      response
+    end
+
+    it 'manda o link sem login da imagem antes da mensagem e depois apaga o arquivo' do
+      image_stub = stub_request(:post, images_url).to_return(status: 200, body: { ok: true, images: 1 }.to_json)
+      message_stub = stub_agent(reply: 'Vi o print.')
+
+      expect(run_playground_with_image('sample.png', 'image/png')).to have_http_status(:accepted)
+      request_id = response.parsed_body['request_id']
+      perform_enqueued_jobs { run_enqueued_playground_job }
+
+      expect(fetch_result(request_id)['data']['reply']).to eq('Vi o print.')
+      expect(image_stub.with do |request|
+        link = JSON.parse(request.body)['url']
+        link.include?('/rails/active_storage/disk/') && link.end_with?('sample.png')
+      end).to have_been_requested
+      expect(message_stub.with { |request| JSON.parse(request.body)['text'] == '' }).to have_been_requested
+      expect(ActiveStorage::Blob.count).to eq(0)
+    end
+
+    it 'recusa arquivo que nao e imagem aceita pelo agente' do
+      expect(run_playground_with_image('sample.pdf', 'application/pdf')).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('PNG')
+      expect(ActiveStorage::Blob.count).to eq(0)
+    end
+
+    it 'imagem recusada pelo agente volta como erro do teste' do
+      stub_request(:post, images_url).to_return(status: 422, body: { error: 'nao e imagem' }.to_json)
+
+      run_playground_with_image('sample.png', 'image/png')
+      request_id = response.parsed_body['request_id']
+      run_enqueued_playground_job
+
+      expect(fetch_result(request_id)['status']).to eq('error')
+      expect(WebMock).not_to have_requested(:post, agent_url)
+    end
+  end
 end

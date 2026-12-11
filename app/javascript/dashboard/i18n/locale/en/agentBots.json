@@ -169,6 +169,10 @@
       "HANDOFF_REASON": "Reason: {reason}",
       "ACTIONS": "Requested actions: {list}",
       "DURATION": "· {seconds} s",
+      "ATTACH_IMAGE": "Attach image (or paste a screenshot with Ctrl+V)",
+      "REMOVE_IMAGE": "Remove image",
+      "IMAGE_ALT": "Image sent by the customer",
+      "IMAGE_INVALID": "The image must be PNG, JPEG, GIF or WebP and up to 3.5 MB.",
       "SEND_ERROR": "The agent did not answer",
       "SUGGESTIONS": "Test suggestions",
       "SUGGESTION_LIST": {

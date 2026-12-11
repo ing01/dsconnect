@@ -48,9 +48,11 @@ const queueResults = (...results) => {
   });
 };
 
+const TEXT_INPUT = 'input:not([type="file"])';
+
 const send = async (wrapper, text) => {
-  await wrapper.find('input').setValue(text);
-  await wrapper.find('input').trigger('keydown.enter');
+  await wrapper.find(TEXT_INPUT).setValue(text);
+  await wrapper.find(TEXT_INPUT).trigger('keydown.enter');
   await vi.advanceTimersByTimeAsync(1500);
   await vi.advanceTimersByTimeAsync(1500);
   await flushPromises();
@@ -116,7 +118,7 @@ describe('AttendantPlayground', () => {
     await send(wrapper, 'Oi');
 
     expect(useAlert).toHaveBeenCalledWith('o agente respondeu HTTP 401');
-    expect(wrapper.find('input').element.value).toBe('Oi');
+    expect(wrapper.find(TEXT_INPUT).element.value).toBe('Oi');
     expect(wrapper.text()).not.toContain('Cliente');
   });
 
@@ -140,5 +142,93 @@ describe('AttendantPlayground', () => {
       firstSession
     );
     expect(AgentBotsAPI.playground.mock.calls[1][1].history).toEqual([]);
+  });
+
+  describe('imagem', () => {
+    const ok = {
+      status: 'done',
+      data: {
+        reply: 'Vi o print',
+        knowledge_lookups: [],
+        actions: [],
+        meta: {},
+      },
+    };
+
+    beforeEach(() => {
+      URL.createObjectURL = vi.fn(() => 'blob:preview');
+    });
+
+    const pickImage = async (wrapper, file) => {
+      const input = wrapper.find('[data-test="playground-image-input"]');
+      Object.defineProperty(input.element, 'files', {
+        value: [file],
+        configurable: true,
+      });
+      await input.trigger('change');
+    };
+
+    const png = (size = 10) =>
+      new File([new Uint8Array(size)], 'erro.png', { type: 'image/png' });
+
+    it('envia so a imagem, sem texto, e mostra no balao do cliente', async () => {
+      queueResults(ok, ok);
+      const wrapper = mountPlayground();
+
+      await pickImage(wrapper, png());
+      expect(wrapper.text()).toContain('erro.png');
+      await send(wrapper, '');
+
+      const [, payload] = AgentBotsAPI.playground.mock.calls[0];
+      expect(payload.image.name).toBe('erro.png');
+      expect(payload.text).toBe('');
+      expect(wrapper.find('img[src="blob:preview"]').exists()).toBe(true);
+      expect(wrapper.text()).toContain('Vi o print');
+      expect(wrapper.text()).not.toContain('erro.png');
+
+      // A imagem nao vai de novo na proxima mensagem; no historico vira [imagem].
+      await send(wrapper, 'E agora?');
+      const [, next] = AgentBotsAPI.playground.mock.calls[1];
+      expect(next.image).toBeNull();
+      expect(next.history[0]).toEqual({ role: 'customer', text: '[imagem]' });
+    });
+
+    it('cola um print com Ctrl+V', async () => {
+      const wrapper = mountPlayground();
+      const event = new Event('paste', { cancelable: true });
+      event.clipboardData = { files: [png()] };
+
+      wrapper.find(TEXT_INPUT).element.dispatchEvent(event);
+      await flushPromises();
+
+      expect(wrapper.text()).toContain('erro.png');
+    });
+
+    it('recusa arquivo grande demais ou de outro tipo', async () => {
+      const wrapper = mountPlayground();
+
+      await pickImage(wrapper, png(4 * 1024 * 1024));
+      await pickImage(
+        wrapper,
+        new File(['x'], 'nota.pdf', { type: 'application/pdf' })
+      );
+
+      expect(useAlert).toHaveBeenCalledTimes(2);
+      expect(useAlert).toHaveBeenCalledWith(
+        'A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.'
+      );
+      expect(wrapper.text()).not.toContain('nota.pdf');
+    });
+
+    it('erro do agente devolve a imagem para o campo', async () => {
+      queueResults({ status: 'error', error: 'imagem recusada' });
+      const wrapper = mountPlayground();
+
+      await pickImage(wrapper, png());
+      await send(wrapper, 'Olha isso');
+
+      expect(useAlert).toHaveBeenCalledWith('imagem recusada');
+      expect(wrapper.text()).toContain('erro.png');
+    });
   });
 });

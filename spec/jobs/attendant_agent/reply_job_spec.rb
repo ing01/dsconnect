@@ -337,7 +337,11 @@ RSpec.describe AttendantAgent::ReplyJob do
 
       described_class.perform_now(message)
 
-      expect(image_stub.with { |request| JSON.parse(request.body)['url'] == message.attachments.first.file_url }).to have_been_requested
+      # O link temporario (abre sem login), nao o permanente da tela, que pede login.
+      expect(image_stub.with do |request|
+        url = JSON.parse(request.body)['url']
+        url.include?('/rails/active_storage/disk/') && url.end_with?('sample.png')
+      end).to have_been_requested
       expect(WebMock).to(have_requested(:post, agent_url).with { |request| JSON.parse(request.body)['text'] == '' })
       expect(conversation.messages.outgoing.last.content).to eq('Vi o erro no print.')
     end

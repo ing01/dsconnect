@@ -35,6 +35,44 @@ const isLoading = ref(false);
 const companyId = ref('');
 const companyOptions = ref([]);
 const companiesById = ref({});
+const fileInputRef = ref(null);
+// Imagem do cliente (anexada ou colada com Ctrl+V): vai ao agente antes do texto.
+const imageFile = ref(null);
+const imagePreview = ref('');
+
+// Mesmas regras do agente (AttendantAgent::Images): o resto ele recusaria.
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+const IMAGE_MAX_BYTES = 3.5 * 1024 * 1024;
+
+const clearImage = () => {
+  imageFile.value = null;
+  imagePreview.value = '';
+  if (fileInputRef.value) fileInputRef.value.value = '';
+};
+
+const setImage = file => {
+  if (!file) return;
+  if (!IMAGE_TYPES.includes(file.type) || file.size > IMAGE_MAX_BYTES) {
+    useAlert(t('AGENT_BOTS.PLAYGROUND.IMAGE_INVALID'));
+    return;
+  }
+  imageFile.value = file;
+  imagePreview.value = URL.createObjectURL(file);
+};
+
+const onFileChange = event => {
+  setImage(event.target.files?.[0]);
+  if (fileInputRef.value) fileInputRef.value.value = '';
+};
+
+const onPaste = event => {
+  const file = Array.from(event.clipboardData?.files || []).find(item =>
+    item.type.startsWith('image/')
+  );
+  if (!file) return;
+  event.preventDefault();
+  setImage(file);
+};
 
 const newSessionId = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -85,6 +123,7 @@ const resetConversation = () => {
   }
   messages.value = [];
   newMessage.value = '';
+  clearImage();
   sessionId.value = newSessionId();
 };
 
@@ -98,7 +137,8 @@ const historyForApi = () =>
     .filter(message => !message.error)
     .map(message => ({
       role: message.sender === 'customer' ? 'customer' : 'assistant',
-      text: message.content,
+      // So' imagem: o agente ja' a tem no contexto do chat; aqui so' marca o turno.
+      text: message.content || (message.image ? '[imagem]' : ''),
     }));
 
 // O servidor roda o teste em segundo plano; aqui a tela busca o resultado ate
@@ -132,11 +172,18 @@ const waitForResult = async (requestId, session) => {
 
 const sendMessage = async text => {
   const content = (text ?? newMessage.value).trim();
-  if (!content || isLoading.value) return;
+  // Sugestao clicada vai sem a imagem anexada.
+  const image = text === undefined ? imageFile.value : null;
+  const preview = image ? imagePreview.value : '';
+  if ((!content && !image) || isLoading.value) return;
 
   const history = historyForApi();
-  messages.value.push({ sender: 'customer', content });
+  messages.value.push({ sender: 'customer', content, image: preview });
   newMessage.value = '';
+  if (image) {
+    imageFile.value = null;
+    imagePreview.value = '';
+  }
   scrollToBottom();
 
   isLoading.value = true;
@@ -149,6 +196,7 @@ const sendMessage = async text => {
       companyId: companyId.value,
       text: content,
       history,
+      image,
     });
     const data = await waitForResult(requestId, session);
     if (!data) return;
@@ -165,6 +213,10 @@ const sendMessage = async text => {
     if (session !== sessionId.value) return;
     messages.value.pop();
     newMessage.value = content;
+    if (image) {
+      imageFile.value = image;
+      imagePreview.value = preview;
+    }
     useAlert(
       (error instanceof PlaygroundError && error.message) ||
         error?.response?.data?.error ||
@@ -303,7 +355,14 @@ defineExpose({ open });
                 : t('AGENT_BOTS.PLAYGROUND.AGENT')
             }}
           </span>
+          <img
+            v-if="message.image"
+            :src="message.image"
+            :alt="t('AGENT_BOTS.PLAYGROUND.IMAGE_ALT')"
+            class="max-h-40 max-w-full rounded-xl border border-n-weak object-contain"
+          />
           <div
+            v-if="message.content || message.sender === 'agent'"
             class="px-3 py-2 text-sm text-n-slate-12 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl"
             :class="
               message.sender === 'customer'
@@ -359,14 +418,58 @@ defineExpose({ open });
       </div>
 
       <div
+        v-if="imagePreview"
+        class="flex items-center gap-2 self-start rounded-xl border border-n-weak p-1.5"
+      >
+        <img
+          :src="imagePreview"
+          :alt="t('AGENT_BOTS.PLAYGROUND.IMAGE_ALT')"
+          class="size-12 rounded-lg object-cover"
+        />
+        <span class="max-w-[14rem] truncate text-xs text-n-slate-11">
+          {{ imageFile?.name }}
+        </span>
+        <Button
+          v-tooltip.top="t('AGENT_BOTS.PLAYGROUND.REMOVE_IMAGE')"
+          type="button"
+          icon="i-lucide-x"
+          slate
+          ghost
+          xs
+          :aria-label="t('AGENT_BOTS.PLAYGROUND.REMOVE_IMAGE')"
+          @click="clearImage"
+        />
+      </div>
+
+      <div
         class="flex items-center gap-2 rounded-xl bg-n-background outline outline-1 outline-n-weak p-2"
       >
+        <input
+          ref="fileInputRef"
+          type="file"
+          :accept="IMAGE_TYPES.join(',')"
+          class="hidden"
+          data-test="playground-image-input"
+          @change="onFileChange"
+        />
+        <Button
+          v-tooltip.top="t('AGENT_BOTS.PLAYGROUND.ATTACH_IMAGE')"
+          type="button"
+          icon="i-lucide-image-plus"
+          slate
+          ghost
+          sm
+          :aria-label="t('AGENT_BOTS.PLAYGROUND.ATTACH_IMAGE')"
+          :disabled="isLoading"
+          @click="fileInputRef?.click()"
+        />
         <input
           v-model="newMessage"
           class="flex-1 mb-0 bg-transparent border-none text-sm text-n-slate-12 placeholder:text-n-slate-10 focus:outline-none"
           :placeholder="t('AGENT_BOTS.PLAYGROUND.PLACEHOLDER')"
           :disabled="isLoading"
           @keydown.enter.exact="handleEnter"
+          @paste="onPaste"
         />
         <Button
           type="button"
@@ -374,7 +477,7 @@ defineExpose({ open });
           ghost
           sm
           :aria-label="t('AGENT_BOTS.PLAYGROUND.SEND')"
-          :disabled="!newMessage.trim() || isLoading"
+          :disabled="(!newMessage.trim() && !imageFile) || isLoading"
           :is-loading="isLoading"
           @click="sendMessage()"
         />

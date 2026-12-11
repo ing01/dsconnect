@@ -16,4 +16,6 @@ export const BUS_EVENTS = {
   MFA_STATE_CHANGED: 'MFA_STATE_CHANGED',
   // Qualquer mudança que mexe nos números do Painel de Conversas.
   CONVERSATION_PANEL_CHANGED: 'CONVERSATION_PANEL_CHANGED',
+  // Botão direito numa mensagem > Perguntar ao DueBot: abre o painel e envia.
+  ASK_COPILOT: 'ASK_COPILOT',
 };

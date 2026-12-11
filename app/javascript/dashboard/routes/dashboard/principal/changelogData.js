@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-playground-images-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Teste do Agente de atendimento com imagem',
+    description:
+      'Em Configurações > Robôs > Testar o agente, dá para anexar uma imagem (ou colar um print com Ctrl+V) e ver o que a IA responde sobre ela. A imagem só serve ao teste e é apagada em seguida. Também corrigimos o link das imagens dos clientes enviadas à IA nas conversas: ele pedia login, e a IA não conseguia abri-las.',
+  },
+  {
+    id: 'message-ask-duebot-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Pergunte ao DueBot direto da mensagem',
+    description:
+      'Clique com o botão direito numa mensagem da conversa e escolha "Perguntar ao DueBot": o painel do DueBot abre e já envia o texto da mensagem como pergunta, com a conversa como contexto.',
+  },
+  {
     id: 'attendant-agent-holding-queue-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

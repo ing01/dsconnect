@@ -628,6 +628,7 @@ pt_BR:
       ticket_failed: 'O agente de atendimento pediu para abrir um chamado, mas não foi possível: %{error}. Abra o chamado manualmente.'
       no_team: 'o bot não tem a Mesa dos chamados configurada'
       playground_not_attendant: 'Só o Agente de atendimento pode ser testado por aqui.'
+      playground_invalid_image: 'A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.'
       unread_attachments: '[O cliente enviou um anexo que você não consegue ver: %{files}.]'
       fields:
         title: 'Título'

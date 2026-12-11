@@ -11,9 +11,11 @@ class AttendantAgent::Playground
   TEXT_LIMIT = AttendantAgent::PayloadBuilder::TEXT_LIMIT
   HISTORY_LIMIT = AttendantAgent::PayloadBuilder::HISTORY_LIMIT
 
-  pattr_initialize [:bot!, :user!, :session_id!, :company, :text, :history]
+  pattr_initialize [:bot!, :user!, :session_id!, :company, :text, :history, :image_url]
 
   def perform
+    # Como no atendimento: a imagem vai antes, e a mensagem seguinte ja' responde olhando para ela.
+    client.send_image(chat_id, image_url) if image_url.present?
     response = client.send_message(payload).with_indifferent_access
     request = handoff_request(response)
     {

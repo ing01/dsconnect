@@ -16,6 +16,10 @@ import MenuItem from '../../../components/widgets/conversation/contextMenu/menuI
 import { useTrack } from 'dashboard/composables';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ReportCaptainMessageDialog from './ReportCaptainMessageDialog.vue';
+import { useUISettings } from 'dashboard/composables/useUISettings';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 export default {
   components: {
@@ -50,9 +54,11 @@ export default {
   emits: ['open', 'close', 'replyTo'],
   setup() {
     const { getPlainText } = useMessageFormatter();
+    const { updateUISettings } = useUISettings();
 
     return {
       getPlainText,
+      updateUISettings,
     };
   },
   data() {
@@ -66,7 +72,19 @@ export default {
       getAccount: 'accounts/getAccount',
       currentAccountId: 'getCurrentAccountId',
       getUISettings: 'getUISettings',
+      isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
     }),
+    // So' aparece onde o DueBot existe (Captain ligado) e a mensagem tem texto.
+    canAskCopilot() {
+      return (
+        !!this.enabledOptions.copy &&
+        !!this.plainTextContent?.trim() &&
+        this.isFeatureEnabledonAccount(
+          this.currentAccountId,
+          FEATURE_FLAGS.CAPTAIN
+        )
+      );
+    },
     plainTextContent() {
       return this.getPlainText(this.messageContent);
     },
@@ -104,6 +122,16 @@ export default {
     async handleCopy() {
       await copyTextToClipboard(this.plainTextContent);
       useAlert(this.$t('CONTACT_PANEL.COPY_SUCCESSFUL'));
+      this.handleClose();
+    },
+    // Abre o painel do DueBot e manda o texto da mensagem como pergunta; quem
+    // envia e' o CopilotContainer (escuta o ASK_COPILOT).
+    handleAskCopilot() {
+      this.updateUISettings({
+        is_contact_sidebar_open: false,
+        is_copilot_panel_open: true,
+      });
+      emitter.emit(BUS_EVENTS.ASK_COPILOT, this.plainTextContent.trim());
       this.handleClose();
     },
     showCannedResponseModal() {
@@ -234,6 +262,15 @@ export default {
           }"
           variant="icon"
           @click.stop="handleTranslate"
+        />
+        <MenuItem
+          v-if="canAskCopilot"
+          :option="{
+            icon: 'bot',
+            label: $t('CONVERSATION.CONTEXT_MENU.ASK_COPILOT'),
+          }"
+          variant="icon"
+          @click.stop="handleAskCopilot"
         />
         <hr />
         <MenuItem

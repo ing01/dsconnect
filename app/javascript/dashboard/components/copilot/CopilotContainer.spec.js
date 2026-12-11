@@ -2,6 +2,8 @@ import { nextTick, ref } from 'vue';
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import CopilotContainer from './CopilotContainer.vue';
 import CopilotThreadsAPI from 'dashboard/api/captain/copilotThreads';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 
 const testState = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -219,5 +221,51 @@ describe('CopilotContainer', () => {
     await flushPromises();
 
     expect(copilot.props('messages')).toEqual([]);
+  });
+
+  describe('Perguntar ao DueBot (botao direito na mensagem)', () => {
+    let wrapper;
+
+    afterEach(() => {
+      wrapper?.unmount();
+      testState.refs['captainAssistants/getRecords'].value = [{ id: 7 }];
+    });
+
+    it('sends the message text as a question in the current conversation', async () => {
+      wrapper = mountComponent();
+      await flushPromises();
+
+      emitter.emit(BUS_EVENTS.ASK_COPILOT, 'Como emito a nota?');
+      await flushPromises();
+
+      const [, payload] = testState.dispatch.mock.calls.find(
+        ([action]) => action === 'copilotThreads/create'
+      );
+      expect(payload.message).toBe('Como emito a nota?');
+      expect(payload.conversation_id).toBe(1);
+      expect(payload.assistant_id).toBe(7);
+    });
+
+    it('waits for the assistants before sending', async () => {
+      testState.refs['captainAssistants/getRecords'].value = [];
+      wrapper = mountComponent();
+      await flushPromises();
+
+      emitter.emit(BUS_EVENTS.ASK_COPILOT, 'Como emito a nota?');
+      await flushPromises();
+      expect(
+        testState.dispatch.mock.calls.some(
+          ([action]) => action === 'copilotThreads/create'
+        )
+      ).toBe(false);
+
+      testState.refs['captainAssistants/getRecords'].value = [{ id: 7 }];
+      await flushPromises();
+
+      const [, payload] = testState.dispatch.mock.calls.find(
+        ([action]) => action === 'copilotThreads/create'
+      );
+      expect(payload.message).toBe('Como emito a nota?');
+    });
   });
 });

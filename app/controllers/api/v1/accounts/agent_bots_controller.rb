@@ -45,6 +45,7 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
   # o resultado em #playground_result com o request_id devolvido aqui.
   def playground
     return render_not_attendant unless @agent_bot.attendant?
+    return render_invalid_playground_image if params[:image].present? && !playground_image_valid?
 
     request_id = SecureRandom.uuid
     key = playground_result_key(request_id)
@@ -89,8 +90,27 @@ class Api::V1::Accounts::AgentBotsController < Api::V1::Accounts::BaseController
     company = Current.account.companies.find_by(id: params[:company_id]) if params[:company_id].present?
     {
       'session_id' => params.require(:session_id).to_s, 'company_id' => company&.id,
-      'text' => params[:text].to_s, 'history' => playground_history
+      'text' => params[:text].to_s, 'history' => playground_history, 'image_blob_id' => upload_playground_image&.signed_id
     }
+  end
+
+  # Imagem do teste: guardada so' para o agente baixar (o job apaga depois). Mesmas
+  # regras do atendimento de verdade (ver AttendantAgent::Images).
+  def playground_image_valid?
+    image = params[:image]
+    image.respond_to?(:content_type) && AttendantAgent::Images::CONTENT_TYPES.include?(image.content_type) &&
+      image.size <= AttendantAgent::Images::MAX_BYTES
+  end
+
+  def upload_playground_image
+    image = params[:image]
+    return if image.blank?
+
+    ActiveStorage::Blob.create_and_upload!(io: image, filename: image.original_filename, content_type: image.content_type)
+  end
+
+  def render_invalid_playground_image
+    render json: { error: I18n.t('conversations.attendant_agent.playground_invalid_image') }, status: :unprocessable_entity
   end
 
   def playground_result_key(request_id)
