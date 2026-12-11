@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-bot-first-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Conversas novas não ficam mais invisíveis com o Agente de IA',
+    description:
+      'Em algumas conversas novas o sistema escolhia um atendente do time antes de o Agente de atendimento assumir; a conversa ficava pendente, com atendente e sem bot, e não aparecia em nenhuma aba. Agora o Agente de IA assume a conversa já na criação, e ela entra em Abertas na fila de espera da IA.',
+  },
+  {
     id: 'new-inbox-auto-assignment-off-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

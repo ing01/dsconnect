@@ -69,6 +69,19 @@ RSpec.describe AttendantAgent::ReplyJob do
         expect(conversation.assignee_agent_bot).to eq(bot)
       end
 
+      it 'conversa nova nao ganha agente por rodizio do time, mesmo com distribuicao automatica ligada' do
+        team.update!(allow_auto_assign: true)
+        agent = create(:user, account: account, role: :agent)
+        create(:team_member, team: team, user: agent)
+        create(:inbox_member, inbox: inbox, user: agent)
+
+        conversation = new_conversation
+
+        expect(conversation.reload.assignee_id).to be_nil
+        expect(conversation.assignee_agent_bot).to eq(bot)
+        expect(conversation.queue_id).to eq(ai_queue.id)
+      end
+
       it 'no handoff sai dela para a fila pedida' do
         conversation = new_conversation
         message = customer_says(conversation, 'quero um atendente')
