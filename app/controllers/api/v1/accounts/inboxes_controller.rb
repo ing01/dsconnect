@@ -98,15 +98,15 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   end
 
   def destroy
-    # Excluir a caixa apaga as conversas dela. Com historico, a caixa deve ser reconfigurada, nunca excluida.
-    conversations_count = @inbox.conversations.count
-    if conversations_count.positive?
-      return render status: :unprocessable_entity,
-                    json: { error: I18n.t('messages.inbox_deletion_has_conversations', count: conversations_count) }
-    end
-
-    ::DeleteObjectJob.perform_later(@inbox, Current.user, request.ip) if @inbox.present?
-    render status: :ok, json: { message: I18n.t('messages.inbox_deletetion_response') }
+    # As conversas nunca sao apagadas junto: vao para uma caixa de arquivo antes da exclusao.
+    archive = ::Inboxes::ArchiveConversationsService.new(@inbox).perform
+    ::DeleteObjectJob.perform_later(@inbox, Current.user, request.ip)
+    message = if archive
+                I18n.t('messages.inbox_deletion_archived', archive_name: archive.name)
+              else
+                I18n.t('messages.inbox_deletetion_response')
+              end
+    render status: :ok, json: { message: message }
   end
 
   private

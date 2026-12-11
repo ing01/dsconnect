@@ -13,9 +13,9 @@ export const CHANGELOG_ENTRIES = [
     isoDate: '2026-12-11',
     platform: 'web',
     type: 'fix',
-    title: 'Caixa de entrada com conversas não pode mais ser excluída',
+    title: 'Excluir caixa de entrada não apaga mais as conversas',
     description:
-      'Excluir uma caixa de entrada apagava junto todas as conversas dela. Agora o sistema não deixa excluir uma caixa que tenha conversas e mostra quantas são. Para trocar o número ou o provedor, use a aba Configuração da caixa; o histórico fica preservado.',
+      'Excluir uma caixa de entrada apagava junto todas as conversas dela. Agora a caixa é excluída (e o número fica livre para configurar de novo), mas as conversas, mensagens e contatos vão para uma caixa com o mesmo nome e "(arquivo)" no final, onde continuam disponíveis para consulta.',
   },
   {
     id: 'inbox-delete-ticket-link-2026-12-11',

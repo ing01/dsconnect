@@ -63,8 +63,10 @@ const confirmPlaceHolderText = computed(
 
 const deleteInbox = async ({ id }) => {
   try {
-    await store.dispatch('inboxes/delete', id);
-    useAlert(t('INBOX_MGMT.DELETE.API.SUCCESS_MESSAGE'));
+    const message = await store.dispatch('inboxes/delete', id);
+    useAlert(message || t('INBOX_MGMT.DELETE.API.SUCCESS_MESSAGE'));
+    // A caixa de arquivo (com as conversas preservadas) passa a aparecer na lista.
+    store.dispatch('inboxes/get');
   } catch (error) {
     useAlert(error?.message || t('INBOX_MGMT.DELETE.API.ERROR_MESSAGE'));
   }

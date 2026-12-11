@@ -16,7 +16,7 @@ RSpec.describe DeleteObjectJob, type: :job do
           .to have_enqueued_job(described_class).with(inbox).on_queue('low')
       end
 
-      it 'pre-deletes heavy associations and then destroys the object' do
+      it 'keeps the conversations in an archive inbox and then destroys the inbox' do
         conv_ids = inbox.conversations.pluck(:id)
         ci_ids = inbox.contact_inboxes.pluck(:id)
         contact_ids = inbox.contacts.pluck(:id)
@@ -24,11 +24,10 @@ RSpec.describe DeleteObjectJob, type: :job do
 
         described_class.perform_now(inbox)
 
-        # Reload associations to ensure database state is current
-        expect(Conversation.where(id: conv_ids).reload).to be_empty
-        expect(ContactInbox.where(id: ci_ids).reload).to be_empty
-        expect(ReportingEvent.where(id: re_ids).reload).to be_empty
-        # Contacts should not be deleted for inbox destroy
+        archive = account.inboxes.find_by!(name: "#{inbox.name} (arquivo)")
+        expect(Conversation.where(id: conv_ids).pluck(:inbox_id).uniq).to eq([archive.id])
+        expect(ContactInbox.where(id: ci_ids).pluck(:inbox_id).uniq).to eq([archive.id])
+        expect(ReportingEvent.where(id: re_ids).pluck(:inbox_id).uniq).to eq([archive.id])
         expect(Contact.where(id: contact_ids).reload).not_to be_empty
         expect { inbox.reload }.to raise_error(ActiveRecord::RecordNotFound)
       end

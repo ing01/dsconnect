@@ -287,12 +287,12 @@ export const actions = {
   delete: async ({ commit }, inboxId) => {
     commit(types.default.SET_INBOXES_UI_FLAG, { isDeleting: true });
     try {
-      await InboxesAPI.delete(inboxId);
+      const response = await InboxesAPI.delete(inboxId);
       commit(types.default.DELETE_INBOXES, inboxId);
       commit(types.default.SET_INBOXES_UI_FLAG, { isDeleting: false });
+      return response?.data?.message;
     } catch (error) {
       commit(types.default.SET_INBOXES_UI_FLAG, { isDeleting: false });
-      // Mensagem do servidor (ex.: caixa com conversas nao pode ser excluida).
       const message = parseAPIErrorResponse(error);
       throw new Error(typeof message === 'string' ? message : '');
     }
