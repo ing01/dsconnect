@@ -67,7 +67,13 @@ const removeCompany = id => {
   );
 };
 
+// O ComboBox guarda a ultima opcao clicada e trata o segundo clique nela como
+// "desmarcar". Volta ao estado inicial a cada escolha para remover e adicionar
+// a mesma empresa de novo funcionar (ver ContactCompaniesField).
+const pickerKey = ref(0);
+
 const handleSelect = value => {
+  pickerKey.value += 1;
   const id = Number(value);
   const selected = options.value.find(option => option.value === id);
   if (selected) addCompany({ id, name: selected.label });
@@ -95,6 +101,7 @@ const handleSelect = value => {
       </span>
     </div>
     <ComboBox
+      :key="pickerKey"
       :options="comboboxOptions"
       :placeholder="t('CONTRACTS.FORM.COMPANIES.ADD_PLACEHOLDER')"
       :search-placeholder="t('CONTRACTS.FORM.COMPANIES.SEARCH_PLACEHOLDER')"
