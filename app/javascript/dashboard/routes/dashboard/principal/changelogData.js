@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'new-conversation-attendant-inbox-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Conversa iniciada pelo botão "Nova conversa" não some mais',
+    description:
+      'Em caixas com o Agente de atendimento ligado, a conversa aberta pelo botão "Nova conversa" ficava Pendente e não aparecia em Abertas nem na fila. Agora ela nasce Aberta: sem responsável, vai para a Fila padrão; com responsável, fica com essa pessoa. Atribuir alguém a uma conversa Pendente também passa a abri-la.',
+  },
+  {
+    id: 'contact-companies-readd-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Empresa do contato volta a ser adicionada depois de removida',
+    description:
+      'Ao editar um contato (ou um contrato), remover uma empresa e escolher a mesma de novo não fazia nada. Agora a empresa volta para a lista normalmente. Lembre de clicar em Enviar para salvar.',
+  },
+  {
     id: 'attendant-agent-images-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

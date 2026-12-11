@@ -459,6 +459,13 @@ class Conversation < ApplicationRecord
   def reset_agent_bot_when_assignee_present
     return if assignee_id.blank?
 
+    # Pendente e o estado de "com o bot". Uma pessoa foi posta na conversa e o bot
+    # sai, entao ela passa a Aberta - senao sumia de Abertas e de Na fila, com
+    # responsavel e sem ninguem ver (ex.: atribuida a mao enquanto o Agente de
+    # atendimento conversava).
+    # So na atribuicao depois de criada: quem cria ja Pendente e com responsavel
+    # (ex.: campanha) escolheu esse estado.
+    self.status = :open if persisted? && pending? && assignee_id_changed?
     self.assignee_agent_bot_id = nil
   end
 

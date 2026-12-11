@@ -21,6 +21,44 @@ RSpec.describe 'Conversations API', type: :request do
       expect(Conversation.last.additional_attributes['agent_initiated']).to be(true)
     end
 
+    # O Agente de atendimento nao atende conversa comecada por uma pessoa: ela nao
+    # pode nascer Pendente e com ele, senao some de Abertas e da fila.
+    context 'when the inbox has the attendant agent' do
+      let(:team) { create(:team, account: account) }
+      let(:queue) { ServiceQueue.create!(account: account, team: team, name: 'Suporte') }
+      let(:bot) { create(:agent_bot, account: account, bot_type: :attendant, outgoing_url: 'https://agente.test/') }
+
+      before do
+        inbox.update!(default_queue: queue)
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: bot)
+      end
+
+      def start_conversation(extra = {})
+        post "/api/v1/accounts/#{account.id}/conversations",
+             params: { contact_id: contact.id, inbox_id: inbox.id }.merge(extra),
+             headers: agent.create_new_auth_token,
+             as: :json
+        Conversation.last
+      end
+
+      it 'opens it without the agent and sends it to the default queue' do
+        conversation = start_conversation
+
+        expect(conversation).to be_open
+        expect(conversation.assignee_agent_bot).to be_nil
+        expect(conversation.queue_id).to eq(queue.id)
+        expect(conversation.team_id).to eq(team.id)
+      end
+
+      it 'opens it with the chosen person and leaves it out of the queue' do
+        conversation = start_conversation(assignee_id: agent.id)
+
+        expect(conversation).to be_open
+        expect(conversation.assignee).to eq(agent)
+        expect(conversation.queue_id).to be_nil
+      end
+    end
+
     # O cliente que ja esta sendo atendido por OUTRA pessoa nao pode ser chamado de
     # novo: ninguem fala com o mesmo cliente ao mesmo tempo.
     context 'when the contact is already being attended by another agent' do

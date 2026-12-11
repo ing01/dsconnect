@@ -459,7 +459,24 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
     return if conversation.additional_attributes['agent_initiated'].present?
 
     conversation.additional_attributes['agent_initiated'] = true
+    hand_back_from_attendant_agent(conversation)
     conversation.save!
+  end
+
+  # Caixa com o Agente de atendimento: toda conversa nova nasce Pendente e com ele
+  # (Conversation#set_active_bot_conversation). Mas ele nao atende conversa comecada
+  # por uma pessoa (Holding.candidate?), e ela ficava presa: sem fila, fora de
+  # Abertas e sem ninguem. Aqui ela segue como numa caixa sem o agente - aberta e,
+  # sem responsavel, na Fila padrao.
+  def hand_back_from_attendant_agent(conversation)
+    return unless conversation.pending? && AttendantAgent::Holding.inbox_bot(conversation.inbox)
+
+    conversation.status = :open
+    conversation.assignee_agent_bot = nil
+    return if conversation.queue_id.present? || conversation.assignee_id.present?
+
+    queue = conversation.routing_default_queue
+    conversation.assign_attributes(queue_id: queue.id, team_id: conversation.team_id || queue.team_id) if queue
   end
 
   def conversation

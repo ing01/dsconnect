@@ -53,6 +53,19 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(conversation.queue_id).to eq(support_queue.id)
     end
 
+    # Atribuida a mao enquanto o agente conversava: continuava Pendente e sumia de
+    # Abertas e de Na fila, mesmo com responsavel.
+    it 'atribuir uma pessoa abre a conversa e tira o agente' do
+      conversation = new_conversation
+      human = create(:user, account: account)
+
+      conversation.update!(assignee: human, queue: support_queue)
+
+      expect(conversation.reload).to be_open
+      expect(conversation.assignee_agent_bot).to be_nil
+      expect(AttendantAgent::Holding.candidate?(conversation)).to be(false)
+    end
+
     it 'a mensagem do cliente vai para o agente' do
       conversation = new_conversation
 
