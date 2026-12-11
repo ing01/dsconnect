@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'inbox-delete-ticket-link-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Excluir caixa de entrada com conversas ligadas a tickets',
+    description:
+      'Ao excluir uma caixa de entrada, as conversas que estavam vinculadas a tickets geravam erro na limpeza feita em segundo plano. Agora o vínculo é removido sem erro e a exclusão termina normalmente.',
+  },
+  {
     id: 'conversation-panel-with-ai-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

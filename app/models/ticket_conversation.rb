@@ -15,7 +15,11 @@ class TicketConversation < ApplicationRecord
 
   private
 
+  # A conversa (ou o ticket) pode já ter sido apagada quando o vínculo é removido
+  # em segundo plano (destroy_async ao excluir uma caixa de entrada).
   def log_activity(type)
+    return if ticket.nil? || conversation.nil?
+
     ticket.log_activity!(
       type, new_value: "##{conversation.display_id}",
       details: { 'Conversa' => "##{conversation.display_id}", 'Caixa de entrada' => conversation.inbox&.name }.compact
@@ -33,6 +37,6 @@ class TicketConversation < ApplicationRecord
   end
 
   def dispatch_conversation_updated_event
-    conversation.dispatch_conversation_updated_event
+    conversation&.dispatch_conversation_updated_event
   end
 end

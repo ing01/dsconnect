@@ -41,4 +41,18 @@ RSpec.describe TicketConversation do
       ticket_conversation.destroy
     end
   end
+
+  describe 'destroy after the conversation is gone' do
+    it 'does not raise when the conversation was already deleted (destroy_async)' do
+      ticket = create(:ticket)
+      conversation = create(:conversation, account: ticket.account)
+      ticket_conversation = create(:ticket_conversation, ticket: ticket, conversation: conversation)
+      Conversation.where(id: conversation.id).delete_all
+
+      orphan = TicketConversation.find(ticket_conversation.id)
+
+      expect { orphan.destroy! }.not_to raise_error
+      expect(TicketConversation.exists?(ticket_conversation.id)).to be(false)
+    end
+  end
 end
