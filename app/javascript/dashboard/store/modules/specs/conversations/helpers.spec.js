@@ -5,7 +5,9 @@ import {
   filterByTeam,
   filterByLabel,
   filterByUnattended,
+  isHeldByAttendantAgent,
 } from '../../conversations/helpers';
+import getters from '../../conversations/getters';
 
 const conversationList = [
   {
@@ -170,5 +172,41 @@ describe('#filterByUnattended', () => {
   });
   it('returns true if conversation type is unattended and has first reply', () => {
     expect(filterByUnattended(true, 'mentions', 123)).toEqual(true);
+  });
+});
+
+// Com o Agente de atendimento a conversa fica Pendente, mas aparece em Abertas
+// (na fila de espera da IA) - igual ao ConversationFinder#filter_by_status.
+describe('conversas com o Agente de atendimento', () => {
+  const held = {
+    status: 'pending',
+    inbox_id: 1,
+    queue_id: 9,
+    meta: {
+      assignee_type: 'AgentBot',
+      assignee: { id: 3, bot_type: 'attendant' },
+    },
+  };
+  const otherBot = {
+    ...held,
+    meta: {
+      assignee_type: 'AgentBot',
+      assignee: { id: 4, bot_type: 'webhook' },
+    },
+  };
+
+  it('entram em Abertas', () => {
+    expect(isHeldByAttendantAgent(held)).toBe(true);
+    expect(applyPageFilters(held, { status: 'open' })).toBe(true);
+  });
+
+  it('pendente de outro bot continua fora de Abertas', () => {
+    expect(isHeldByAttendantAgent(otherBot)).toBe(false);
+    expect(applyPageFilters(otherBot, { status: 'open' })).toBe(false);
+  });
+
+  it('contam como na fila', () => {
+    const state = { allConversations: [held, otherBot] };
+    expect(getters.getQueuedChats(state)({ status: 'open' })).toEqual([held]);
   });
 });

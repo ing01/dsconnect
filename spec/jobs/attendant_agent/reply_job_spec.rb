@@ -53,6 +53,42 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(conversation.queue_id).to eq(support_queue.id)
     end
 
+    context 'with fila de espera da IA configurada' do
+      let!(:ai_queue) { ServiceQueue.create!(account: account, team: team, name: 'IA & Triagem', distribution_strategy: 'round_robin') }
+
+      before { bot.update!(bot_config: bot.bot_config.merge('holding_queue_id' => ai_queue.id.to_s)) }
+
+      # Que a fila nao distribui conversa com o agente, o teste
+      # 'a distribuicao da fila nao pega conversa que ainda esta com o agente' cobre.
+      it 'conversa nova fica nessa fila, pendente e com o agente' do
+        conversation = new_conversation
+
+        expect(conversation.reload).to be_pending
+        expect(conversation.queue_id).to eq(ai_queue.id)
+        expect(conversation.assignee_id).to be_nil
+        expect(conversation.assignee_agent_bot).to eq(bot)
+      end
+
+      it 'no handoff sai dela para a fila pedida' do
+        conversation = new_conversation
+        message = customer_says(conversation, 'quero um atendente')
+        agent_answers(reply: 'Vou te passar.', handoff: { required: true, queue: 'suporte' })
+
+        described_class.perform_now(message)
+
+        expect(conversation.reload.queue_id).to eq(support_queue.id)
+        expect(conversation).to be_open
+      end
+
+      it 'conversa reaberta volta para ela' do
+        conversation = new_conversation
+        conversation.update!(assignee_agent_bot: nil, queue: support_queue, status: :pending)
+
+        expect(AttendantAgent::Holding.claim(conversation)).to eq(bot)
+        expect(conversation.reload.queue_id).to eq(ai_queue.id)
+      end
+    end
+
     # Atribuida a mao enquanto o agente conversava: continuava Pendente e sumia de
     # Abertas e de Na fila, mesmo com responsavel.
     it 'atribuir uma pessoa abre a conversa e tira o agente' do

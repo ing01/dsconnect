@@ -50,6 +50,17 @@ RSpec.describe 'Conversations API', type: :request do
         expect(conversation.team_id).to eq(team.id)
       end
 
+      it 'takes it out of the AI holding queue, which nobody answers' do
+        ai_queue = ServiceQueue.create!(account: account, team: create(:team, account: account), name: 'IA & Triagem')
+        bot.update!(bot_config: { 'holding_queue_id' => ai_queue.id.to_s })
+
+        conversation = start_conversation
+
+        expect(conversation).to be_open
+        expect(conversation.queue_id).to eq(queue.id)
+        expect(conversation.team_id).to eq(team.id)
+      end
+
       it 'opens it with the chosen person and leaves it out of the queue' do
         conversation = start_conversation(assignee_id: agent.id)
 

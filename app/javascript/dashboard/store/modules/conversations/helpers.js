@@ -10,6 +10,14 @@ export const findPendingMessageIndex = (chat, message) => {
 export const filterByStatus = (chatStatus, filterStatus) =>
   filterStatus === 'all' ? true : chatStatus === filterStatus;
 
+// Conversa com o Agente de atendimento: fica Pendente (para a fila nao
+// distribuir), mas a equipe a acompanha em Abertas, na fila de espera da IA -
+// igual ao ConversationFinder#filter_by_status.
+export const isHeldByAttendantAgent = conversation =>
+  conversation.status === 'pending' &&
+  conversation.meta?.assignee_type === 'AgentBot' &&
+  conversation.meta?.assignee?.bot_type === 'attendant';
+
 export const filterByInbox = (shouldFilter, inboxId, chatInboxId) => {
   const isOnInbox = Number(inboxId) === chatInboxId;
   return inboxId ? isOnInbox && shouldFilter : shouldFilter;
@@ -48,7 +56,9 @@ export const applyPageFilters = (conversation, filters) => {
   const team = meta.team || {};
   const { id: chatTeamId } = team;
 
-  let shouldFilter = filterByStatus(chatStatus, status);
+  let shouldFilter =
+    filterByStatus(chatStatus, status) ||
+    (status === 'open' && isHeldByAttendantAgent(conversation));
   shouldFilter = filterByInbox(shouldFilter, inboxId, chatInboxId);
   shouldFilter = filterByTeam(shouldFilter, teamId, chatTeamId);
   shouldFilter = filterByLabel(shouldFilter, labels, chatLabels);

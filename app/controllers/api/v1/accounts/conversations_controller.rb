@@ -469,14 +469,24 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   # Abertas e sem ninguem. Aqui ela segue como numa caixa sem o agente - aberta e,
   # sem responsavel, na Fila padrao.
   def hand_back_from_attendant_agent(conversation)
-    return unless conversation.pending? && AttendantAgent::Holding.inbox_bot(conversation.inbox)
+    bot = AttendantAgent::Holding.inbox_bot(conversation.inbox)
+    return unless conversation.pending? && bot
 
     conversation.status = :open
     conversation.assignee_agent_bot = nil
+    leave_holding_queue(conversation, AttendantAgent::Holding.holding_queue(bot))
     return if conversation.queue_id.present? || conversation.assignee_id.present?
 
     queue = conversation.routing_default_queue
     conversation.assign_attributes(queue_id: queue.id, team_id: conversation.team_id || queue.team_id) if queue
+  end
+
+  # A fila de espera do agente (ex.: "IA & Triagem") nao serve aqui: ninguem a atende.
+  def leave_holding_queue(conversation, holding_queue)
+    return unless holding_queue && conversation.queue_id == holding_queue.id
+
+    conversation.queue_id = nil
+    conversation.team_id = nil if conversation.team_id == holding_queue.team_id
   end
 
   def conversation

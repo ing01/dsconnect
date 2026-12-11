@@ -38,16 +38,34 @@ module AttendantAgent::Holding
     inbox_bot(conversation.inbox).present?
   end
 
+  # A fila em que a conversa fica enquanto o agente atende (bot_config
+  # `holding_queue_id`, ex.: "IA & Triagem"). Nenhuma: a conversa fica sem fila.
+  # Enquanto o agente atende a conversa e Pendente, e a distribuicao a ignora.
+  def holding_queue(bot)
+    return if bot.blank?
+
+    queue = bot.account&.queues&.find_by(id: bot.attendant_setting_id('holding_queue_id'))
+    queue if queue&.active?
+  end
+
+  # Fila (e Mesa dela) para quem o agente esta atendendo.
+  def holding_attributes(bot)
+    queue = holding_queue(bot)
+    return { queue_id: nil } if queue.blank?
+
+    { queue_id: queue.id, team_id: queue.team_id }.compact
+  end
+
   # Confirma (e, na conversa reaberta, devolve ao agente) antes de chamar. A fila que
-  # ficou gravada do atendimento anterior sai, senao a conversa apareceria "na fila"
-  # enquanto o agente ainda conversa.
+  # ficou gravada do atendimento anterior sai (vale a fila de espera do agente, se
+  # houver), senao a conversa apareceria na fila antiga enquanto o agente conversa.
   def claim(conversation)
     conversation.with_lock do
       next unless candidate?(conversation)
       next conversation.assignee_agent_bot if conversation.assignee_agent_bot.present?
 
       bot = inbox_bot(conversation.inbox)
-      conversation.update!(assignee_agent_bot: bot, queue_id: nil)
+      conversation.update!(assignee_agent_bot: bot, **holding_attributes(bot))
       bot
     end
   end

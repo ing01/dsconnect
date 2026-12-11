@@ -64,7 +64,10 @@ const ticketColumns = computed(() =>
 );
 const activeQueues = computed(() =>
   (queues.value || []).filter(
-    queue => queue.active || queue.id === formState.defaultQueueId
+    queue =>
+      queue.active ||
+      queue.id === formState.defaultQueueId ||
+      queue.id === formState.holdingQueueId
   )
 );
 watch(
@@ -477,6 +480,26 @@ defineExpose({ dialogRef });
             </select>
             <span class="text-xs text-n-slate-11">
               {{ $t('AGENT_BOTS.FORM.ATTENDANT.DEFAULT_QUEUE_HELP') }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="mb-0.5 text-sm font-medium text-n-slate-12">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.HOLDING_QUEUE') }}
+            </label>
+            <select v-model="formState.holdingQueueId">
+              <option :value="null">
+                {{ $t('AGENT_BOTS.FORM.ATTENDANT.HOLDING_QUEUE_NONE') }}
+              </option>
+              <option
+                v-for="queue in activeQueues"
+                :key="queue.id"
+                :value="queue.id"
+              >
+                {{ queue.name }}
+              </option>
+            </select>
+            <span class="text-xs text-n-slate-11">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.HOLDING_QUEUE_HELP') }}
             </span>
           </div>
           <div class="flex flex-col gap-1">

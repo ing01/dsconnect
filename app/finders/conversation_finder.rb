@@ -209,7 +209,18 @@ class ConversationFinder
   def filter_by_status
     return if params[:status] == 'all'
 
-    @conversations = @conversations.where(status: params[:status] || DEFAULT_STATUS)
+    status = params[:status] || DEFAULT_STATUS
+    @conversations = if status.to_s == 'open'
+                       @conversations.where(status: :open).or(held_by_attendant_agent)
+                     else
+                       @conversations.where(status: status)
+                     end
+  end
+
+  # A conversa com o Agente de atendimento fica Pendente (para a fila nao
+  # distribuir), mas a equipe a acompanha em Abertas, na fila de espera da IA.
+  def held_by_attendant_agent
+    @conversations.where(status: :pending, assignee_id: nil, assignee_agent_bot_id: AgentBot.attendant.select(:id))
   end
 
   def filter_by_team

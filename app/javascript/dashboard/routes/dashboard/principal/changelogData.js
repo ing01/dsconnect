@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-holding-queue-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Conversas com a IA aparecem na fila',
+    description:
+      'Em Configurações > Robôs, o Agente de atendimento ganhou o campo "Fila enquanto a IA atende" (ex.: IA & Triagem). Enquanto a IA conversa, a conversa fica nessa fila e aparece em Abertas > Na fila, sem ser distribuída a ninguém. Quando a IA chama uma pessoa, a conversa passa para a fila pedida. Para assumir antes, abra a conversa e clique em "Assumir atendimento".',
+  },
+  {
     id: 'new-conversation-attendant-inbox-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

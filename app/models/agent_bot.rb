@@ -85,6 +85,8 @@ class AgentBot < ApplicationRecord
   # Configuracao do Agente de atendimento (em `bot_config`):
   #   timeout_seconds  - quanto esperar a resposta (o agente junta mensagens por ~4s e depois consulta a IA)
   #   default_queue_id - para onde vai o chat quando o agente pede uma fila que nao existe, ou falha
+  #   holding_queue_id - fila em que o chat fica enquanto o agente atende (ex.: "IA & Triagem"), so
+  #                      para a equipe ver de onde veio; nao distribui (Queues::DistributionService)
   #   ticket_team_id / ticket_column_id - Mesa e Estagio dos chamados que o DSConnect abre pelo agente
   def attendant_timeout
     value = bot_config['timeout_seconds'].to_i

@@ -525,14 +525,20 @@ class Conversation < ApplicationRecord
   # A Fila padrao da Empresa do cliente vem antes da caixa.
   def route_to_inbox_default_queue
     return if queue_id.present? || assignee_id.present?
-    # Caixa com Agente de atendimento: a fila so' vem no handoff (AttendantAgent::Handoff).
-    return if AttendantAgent::Holding.takes_new?(self)
+    # Caixa com Agente de atendimento: enquanto ele atende, so' a fila de espera dele
+    # (se configurada); a fila de atendimento vem no handoff (AttendantAgent::Handoff).
+    return route_to_attendant_holding_queue if AttendantAgent::Holding.takes_new?(self)
 
     default_queue = routing_default_queue
     return if default_queue.blank?
 
     self.queue_id = default_queue.id
     self.team_id ||= default_queue.team_id
+  end
+
+  def route_to_attendant_holding_queue
+    bot = AttendantAgent::Holding.inbox_bot(inbox)
+    assign_attributes(AttendantAgent::Holding.holding_attributes(bot).compact)
   end
 
   # Sem nenhuma automacao ativa ninguem encaminha a conversa para a Fila, e ela

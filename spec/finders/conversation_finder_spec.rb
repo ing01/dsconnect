@@ -355,6 +355,39 @@ describe ConversationFinder do
     end
   end
 
+  # Com o Agente de atendimento a conversa fica Pendente (a fila nao distribui),
+  # mas a equipe a acompanha em Abertas, na fila de espera da IA.
+  describe 'conversations held by the attendant agent' do
+    let(:team) { create(:team, account: account) }
+    let(:ai_queue) { ServiceQueue.create!(account: account, team: team, name: 'IA & Triagem') }
+    let(:attendant) { create(:agent_bot, account: account, bot_type: :attendant, outgoing_url: 'https://agente.test/') }
+    let(:webhook_bot) { create(:agent_bot, account: account) }
+    let!(:held) do
+      create(:conversation, account: account, inbox: inbox, queue: ai_queue).tap do |conversation|
+        conversation.update!(status: :pending, assignee_agent_bot: attendant)
+      end
+    end
+    let!(:other_pending) do
+      create(:conversation, account: account, inbox: inbox).tap do |conversation|
+        conversation.update!(status: :pending, assignee_agent_bot: webhook_bot)
+      end
+    end
+
+    it 'lists and counts them in Abertas, in the queue tab' do
+      result = described_class.new(admin, { status: 'open', assignee_type: 'queue' }).perform
+
+      expect(result[:conversations].map(&:id)).to include(held.id)
+      expect(result[:conversations].map(&:id)).not_to include(other_pending.id)
+      expect(result[:count][:queue_count]).to eq 1
+    end
+
+    it 'still lists them under the pending status' do
+      ids = described_class.new(admin, { status: 'pending' }).perform[:conversations].map(&:id)
+
+      expect(ids).to include(held.id, other_pending.id)
+    end
+  end
+
   describe 'queue_ids filter' do
     let(:team) { create(:team, account: account) }
     let(:suporte) { ServiceQueue.create!(account: account, team: team, name: 'Suporte') }

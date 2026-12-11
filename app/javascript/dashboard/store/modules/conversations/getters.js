@@ -1,5 +1,10 @@
 import { MESSAGE_TYPE } from 'shared/constants/messages';
-import { applyPageFilters, applyRoleFilter, sortComparator } from './helpers';
+import {
+  applyPageFilters,
+  applyRoleFilter,
+  isHeldByAttendantAgent,
+  sortComparator,
+} from './helpers';
 import filterQueryGenerator from 'dashboard/helper/filterQueryGenerator';
 import { matchesFilters } from './helpers/filterHelpers';
 import {
@@ -115,9 +120,12 @@ const getters = {
     return _state.allConversations
       .filter(conversation => {
         // Pausada (status snoozed) nao esta esperando atendente: nao e' "na fila".
+        // Com o Agente de atendimento conta como na fila (a de espera da IA),
+        // como no servidor: la' o responsavel e' o bot, nao uma pessoa.
         const isQueued =
           !!conversation.queue_id &&
-          !conversation.meta?.assignee &&
+          (!conversation.meta?.assignee ||
+            isHeldByAttendantAgent(conversation)) &&
           conversation.status !== 'snoozed';
         const shouldFilter = applyPageFilters(conversation, activeFilters);
         return isQueued && shouldFilter;
