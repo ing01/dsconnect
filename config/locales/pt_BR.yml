@@ -69,7 +69,7 @@ pt_BR:
     login_saml_user: Esta conta usa autenticação SAML. Por favor, faça login através do provedor SAML da sua organização.
     saml_not_available: A autenticação SAML não está disponível nesta instalação.
     inbox_deletetion_response: Seu pedido de exclusão da caixa de entrada será processado dentro de algum tempo.
-    inbox_deletion_has_conversations: "Esta caixa de entrada tem %{count} conversa(s) e não pode ser excluída, porque isso apagaria o histórico. Para trocar o número ou o provedor, use a aba Configuração da caixa."
+    inbox_deletion_archived: "A caixa de entrada será excluída. As conversas foram preservadas na caixa \"%{archive_name}\"."
   data_imports:
     intercom:
       activities:

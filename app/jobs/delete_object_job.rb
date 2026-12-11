@@ -4,6 +4,8 @@ class DeleteObjectJob < ApplicationJob
   BATCH_SIZE = 5_000
 
   def perform(object, user = nil, ip = nil)
+    # Excluir uma caixa nunca apaga as conversas: elas vao para a caixa de arquivo.
+    ::Inboxes::ArchiveConversationsService.new(object).perform if object.is_a?(Inbox)
     # Pre-purge heavy associations for large objects to avoid
     # timeouts & race conditions due to destroy_async fan-out.
     purge_heavy_associations(object)

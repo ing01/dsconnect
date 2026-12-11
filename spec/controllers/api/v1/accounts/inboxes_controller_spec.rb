@@ -423,17 +423,17 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(json_response['message']).to eq('Your inbox deletion request will be processed in some time.')
       end
 
-      it 'refuses to delete an inbox that has conversations' do
-        create(:conversation, account: account, inbox: inbox)
-        expect(DeleteObjectJob).not_to receive(:perform_later)
+      it 'keeps the conversations in an archive inbox before deleting' do
+        conversation = create(:conversation, account: account, inbox: inbox)
 
         delete "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
                headers: admin.create_new_auth_token,
                as: :json
 
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.parsed_body['error']).to include('1 conversation(s)')
-        expect(inbox.reload).to be_present
+        archive = account.inboxes.find_by!(name: "#{inbox.name} (arquivo)")
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['message']).to include(archive.name)
+        expect(conversation.reload.inbox_id).to eq(archive.id)
       end
 
       it 'is unable to delete inbox of another account' do
