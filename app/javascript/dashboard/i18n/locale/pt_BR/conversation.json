@@ -421,6 +421,7 @@
       "ASSIGN": "Atribuir"
     },
     "CONTEXT_MENU": {
+      "ASK_COPILOT": "Perguntar ao DueBot",
       "COPY": "Copiar",
       "REPLY_TO": "Responder mensagem",
       "DELETE": "Excluir",

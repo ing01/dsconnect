@@ -22,6 +22,10 @@ onMounted(() => {
         {{ t('TICKET.ADVANCED_MANAGEMENT.TITLE') }}
       </h1>
     </div>
-    <TicketDetailedSearchModal :teams="teams" :show-header="false" />
+    <TicketDetailedSearchModal
+      :teams="teams"
+      :show-header="false"
+      persist-key="ticketAdvancedSearch"
+    />
   </div>
 </template>

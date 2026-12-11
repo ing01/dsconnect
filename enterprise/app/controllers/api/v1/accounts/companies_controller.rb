@@ -7,6 +7,10 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
   sort_on :contacts_count, internal_name: :order_on_contacts_count, type: :scope, scope_params: [:direction]
 
   RESULTS_PER_PAGE = 25
+  # Tudo o que o partial da empresa le. Avatar, contrato e projetos ficavam de
+  # fora e custavam umas 4 consultas por empresa em cada pagina da lista/busca.
+  LIST_INCLUDES = [:system_modules, :company_category, :company_niche, :company_sub_niche, :specialist, :default_queue,
+                   :projects, { avatar_attachment: :blob, contract: [:companies, :contract_product_groups] }].freeze
   BILLING_ATTRS = %i[billing_type billing_amount implementation_fee contract_id system_started_on].freeze
 
   before_action :ensure_companies_enabled!
@@ -102,7 +106,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAcco
         filter_by_company_sub_niche(
           filter_by_company_niche(
             filter_by_classification_level(
-              Current.account.companies.includes(:system_modules, :company_category, :company_niche, :company_sub_niche, :specialist, :default_queue)
+              Current.account.companies.includes(*LIST_INCLUDES)
             )
           )
         )

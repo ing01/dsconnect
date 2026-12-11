@@ -33,6 +33,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
         bot_config: {
           timeout_seconds: '20',
           default_queue_id: '4',
+          holding_queue_id: '9',
           ticket_team_id: 7,
           ticket_column_id: '65',
         },
@@ -42,6 +43,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
       authTokenConfigured: true,
       timeoutSeconds: '20',
       defaultQueueId: 4,
+      holdingQueueId: 9,
       ticketTeamId: 7,
       ticketColumnId: 65,
     });
@@ -53,6 +55,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
         authToken: ' abc ',
         timeoutSeconds: '15',
         defaultQueueId: 4,
+        holdingQueueId: 9,
         ticketTeamId: 7,
         ticketColumnId: 65,
       })
@@ -63,6 +66,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
       bot_config: {
         timeout_seconds: 15,
         default_queue_id: 4,
+        holding_queue_id: 9,
         ticket_team_id: 7,
         ticket_column_id: 65,
       },

@@ -18,7 +18,10 @@ class Api::V1::Accounts::ChatMessagesController < Api::V1::Accounts::BaseControl
   end
 
   def index
-    scope = @chat_channel.messages_visible_to(Current.user).includes(:user, :chat_message_reactions, :reply_to)
+    # Os anexos (com o blob) vem junto: sem isso, cada mensagem da pagina fazia
+    # mais uma consulta so' para saber se tinha anexo.
+    scope = @chat_channel.messages_visible_to(Current.user)
+                         .includes(:user, :chat_message_reactions, :reply_to, attachments_attachments: :blob)
     # Pagina para tras a partir de uma mensagem: e assim que se sobe o
     # historico sem carregar a sala inteira.
     scope = scope.where(chat_messages: { id: ...params[:before].to_i }) if params[:before].present?

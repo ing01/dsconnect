@@ -119,6 +119,9 @@ class ConversationFinder
 
   def set_queue
     @queue = current_account.queues.find(params[:queue_id]) if params[:queue_id]
+    # Varias filas de uma vez (filtro da lista de conversas). So as da conta:
+    # id de outra conta vira lista vazia, e nao some o filtro.
+    @queue_ids = current_account.queues.where(id: Array(params[:queue_ids])).pluck(:id) if params[:queue_ids].present?
   end
 
   def find_conversation_by_inbox
@@ -206,7 +209,18 @@ class ConversationFinder
   def filter_by_status
     return if params[:status] == 'all'
 
-    @conversations = @conversations.where(status: params[:status] || DEFAULT_STATUS)
+    status = params[:status] || DEFAULT_STATUS
+    @conversations = if status.to_s == 'open'
+                       @conversations.where(status: :open).or(held_by_attendant_agent)
+                     else
+                       @conversations.where(status: status)
+                     end
+  end
+
+  # A conversa com o Agente de atendimento fica Pendente (para a fila nao
+  # distribuir), mas a equipe a acompanha em Abertas, na fila de espera da IA.
+  def held_by_attendant_agent
+    @conversations.where(status: :pending, assignee_id: nil, assignee_agent_bot_id: AgentBot.attendant.select(:id))
   end
 
   def filter_by_team
@@ -216,9 +230,8 @@ class ConversationFinder
   end
 
   def filter_by_queue
-    return unless @queue
-
-    @conversations = @conversations.where(queue: @queue)
+    @conversations = @conversations.where(queue: @queue) if @queue
+    @conversations = @conversations.where(queue_id: @queue_ids) if @queue_ids
   end
 
   def filter_by_labels
@@ -261,9 +274,17 @@ class ConversationFinder
 
   def conversations_base_query
     @conversations.includes(
-      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :queue,
+      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: contact_preloads }, :team, :queue,
       :contact_inbox, { tickets: :team }
     )
+  end
+
+  # As empresas do contato saem em cada cartao da lista; sem pre-carregar eram
+  # duas consultas a mais por conversa (company_ids e companies).
+  def contact_preloads
+    preloads = [{ avatar_attachment: [:blob] }]
+    preloads << :companies if Contact.reflect_on_association(:companies)
+    preloads
   end
 
   def conversations

@@ -233,6 +233,9 @@ Rails.application.routes.draw do
             delete :avatar, on: :member
             post :reset_access_token, on: :member
             post :reset_secret, on: :member
+            post :playground, on: :member
+            post :playground_reset, on: :member
+            get :playground_result, on: :member
           end
           resources :conversation_flows, only: [:index, :create, :show, :update, :destroy] do
             resources :flow_steps, only: [:index, :create, :update, :destroy] do
@@ -288,6 +291,7 @@ Rails.application.routes.draw do
               get :meta
               get :search
               get :unread_counts, to: 'conversations/unread_counts#index'
+              get :waiting_on_me, to: 'conversations/waiting_on_me#index'
               post :filter
             end
             scope module: :conversations do

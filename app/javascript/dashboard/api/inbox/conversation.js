@@ -140,9 +140,11 @@ class ConversationApi extends ApiClient {
     teamId,
     conversationType,
     byTeam,
+    queueIds,
   }) {
     return axios.get(`${this.url}/meta`, {
       params: {
+        queue_ids: queueIds,
         inbox_id: inboxId,
         status,
         assignee_type: assigneeType,
@@ -152,6 +154,12 @@ class ConversationApi extends ApiClient {
         by_team: byTeam,
       },
     });
+  }
+
+  // As conversas minhas em que o cliente espera resposta (aviso "!"). Rota leve:
+  // so' os numeros, em vez da lista de conversas inteira.
+  waitingOnMe() {
+    return axios.get(`${this.url}/waiting_on_me`);
   }
 
   sendEmailTranscript({ conversationId, email }) {

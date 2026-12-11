@@ -53,6 +53,55 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(conversation.queue_id).to eq(support_queue.id)
     end
 
+    context 'with fila de espera da IA configurada' do
+      let!(:ai_queue) { ServiceQueue.create!(account: account, team: team, name: 'IA & Triagem', distribution_strategy: 'round_robin') }
+
+      before { bot.update!(bot_config: bot.bot_config.merge('holding_queue_id' => ai_queue.id.to_s)) }
+
+      # Que a fila nao distribui conversa com o agente, o teste
+      # 'a distribuicao da fila nao pega conversa que ainda esta com o agente' cobre.
+      it 'conversa nova fica nessa fila, pendente e com o agente' do
+        conversation = new_conversation
+
+        expect(conversation.reload).to be_pending
+        expect(conversation.queue_id).to eq(ai_queue.id)
+        expect(conversation.assignee_id).to be_nil
+        expect(conversation.assignee_agent_bot).to eq(bot)
+      end
+
+      it 'no handoff sai dela para a fila pedida' do
+        conversation = new_conversation
+        message = customer_says(conversation, 'quero um atendente')
+        agent_answers(reply: 'Vou te passar.', handoff: { required: true, queue: 'suporte' })
+
+        described_class.perform_now(message)
+
+        expect(conversation.reload.queue_id).to eq(support_queue.id)
+        expect(conversation).to be_open
+      end
+
+      it 'conversa reaberta volta para ela' do
+        conversation = new_conversation
+        conversation.update!(assignee_agent_bot: nil, queue: support_queue, status: :pending)
+
+        expect(AttendantAgent::Holding.claim(conversation)).to eq(bot)
+        expect(conversation.reload.queue_id).to eq(ai_queue.id)
+      end
+    end
+
+    # Atribuida a mao enquanto o agente conversava: continuava Pendente e sumia de
+    # Abertas e de Na fila, mesmo com responsavel.
+    it 'atribuir uma pessoa abre a conversa e tira o agente' do
+      conversation = new_conversation
+      human = create(:user, account: account)
+
+      conversation.update!(assignee: human, queue: support_queue)
+
+      expect(conversation.reload).to be_open
+      expect(conversation.assignee_agent_bot).to be_nil
+      expect(AttendantAgent::Holding.candidate?(conversation)).to be(false)
+    end
+
     it 'a mensagem do cliente vai para o agente' do
       conversation = new_conversation
 
@@ -266,5 +315,111 @@ RSpec.describe AttendantAgent::ReplyJob do
     perform_enqueued_jobs(only: AttendantAgent::ResetJob) { conversation.resolved! }
 
     expect(stub).to have_been_requested
+  end
+
+  describe 'anexos' do
+    let(:conversation) { new_conversation }
+    let(:images_url) { "https://agente.test/v1/dsconnect/chats/#{conversation.id}/images" }
+
+    def customer_sends(file, file_type, content_type, text: nil, meta: {})
+      message = build(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming,
+                                sender: contact, content: text)
+      message.attachments.new(account_id: account.id, file_type: file_type, meta: meta,
+                              file: fixture_file_upload(Rails.root.join('spec/assets', file), content_type))
+      message.save!
+      message
+    end
+
+    it 'manda o link da imagem antes da mensagem, e a mensagem sem texto vai vazia' do
+      image_stub = stub_request(:post, images_url).to_return(status: 200, body: { ok: true, images: 1 }.to_json)
+      agent_answers(reply: 'Vi o erro no print.', handoff: { required: false })
+      message = customer_sends('sample.png', :image, 'image/png')
+
+      described_class.perform_now(message)
+
+      # O link temporario (abre sem login), nao o permanente da tela, que pede login.
+      expect(image_stub.with do |request|
+        url = JSON.parse(request.body)['url']
+        url.include?('/rails/active_storage/disk/') && url.end_with?('sample.png')
+      end).to have_been_requested
+      expect(WebMock).to(have_requested(:post, agent_url).with { |request| JSON.parse(request.body)['text'] == '' })
+      expect(conversation.messages.outgoing.last.content).to eq('Vi o erro no print.')
+    end
+
+    it 'imagem recusada pelo agente nao derruba o atendimento: o texto avisa do anexo' do
+      stub_request(:post, images_url).to_return(status: 422, body: { error: 'demorou' }.to_json)
+      agent_answers(reply: 'Pode descrever o erro?', handoff: { required: false })
+      message = customer_sends('sample.png', :image, 'image/png', text: 'olha isso')
+
+      described_class.perform_now(message)
+
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        JSON.parse(request.body)['text'] == "olha isso\n[O cliente enviou um anexo que você não consegue ver: sample.png.]"
+      end)
+      expect(conversation.messages.outgoing.last.content).to eq('Pode descrever o erro?')
+    end
+
+    def agent_text
+      texts = []
+      expect(WebMock).to(have_requested(:post, agent_url).with { |request| texts << JSON.parse(request.body) })
+      texts.last
+    end
+
+    it 'audio ja transcrito vai como texto, sem aviso de anexo e sem transcrever de novo' do
+      agent_answers(reply: 'Entendi.', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg', meta: { transcribed_text: 'preciso da segunda via do boleto' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_call_original
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq('[Áudio do cliente, transcrito: preciso da segunda via do boleto]')
+      expect(Messages::AudioTranscriptionService).not_to have_received(:new)
+    end
+
+    it 'audio ainda sem transcricao e transcrito na hora, junto do texto da mensagem' do
+      agent_answers(reply: 'Entendi.', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg', text: 'oi')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: 'o caixa travou' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq("oi\n[Áudio do cliente, transcrito: o caixa travou]")
+    end
+
+    it 'audio que nao deu para transcrever cai no aviso de anexo' do
+      agent_answers(reply: 'Pode escrever?', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: '' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq('[O cliente enviou um anexo que você não consegue ver: sample.mp3.]')
+      expect(conversation.messages.outgoing.last.content).to eq('Pode escrever?')
+    end
+
+    it 'audio antigo entra no historico pela transcricao salva' do
+      customer_sends('sample.mp3', :audio, 'audio/mpeg', meta: { transcribed_text: 'meu sistema nao abre' })
+      agent_answers(reply: 'Vou verificar.', handoff: { required: false })
+      message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming,
+                                 sender: contact, content: 'e agora?')
+
+      described_class.perform_now(message)
+
+      expect(agent_text['history'].last['text']).to eq('[Áudio do cliente, transcrito: meu sistema nao abre]')
+    end
+
+    it 'anexo que nao e imagem nao vai para a rota de imagens, so o aviso no texto' do
+      agent_answers(reply: 'Nao consigo abrir PDF.', handoff: { required: false })
+      message = customer_sends('sample.pdf', :file, 'application/pdf')
+
+      described_class.perform_now(message)
+
+      expect(WebMock).not_to have_requested(:post, images_url)
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        JSON.parse(request.body)['text'].include?('sample.pdf')
+      end)
+    end
   end
 end

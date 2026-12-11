@@ -10,6 +10,7 @@ import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import AgentBotModal from './components/AgentBotModal.vue';
+import AttendantPlayground from './components/AttendantPlayground.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import {
   BaseTable,
@@ -34,6 +35,13 @@ const loading = ref({});
 const modalType = ref(MODAL_TYPES.CREATE);
 const agentBotModalRef = ref(null);
 const agentBotDeleteDialogRef = ref(null);
+const playgroundRef = ref(null);
+const playgroundBot = ref({});
+
+const openPlayground = bot => {
+  playgroundBot.value = bot;
+  playgroundRef.value?.open();
+};
 
 const tableHeaders = computed(() => {
   return [
@@ -165,8 +173,17 @@ onMounted(() => {
                 </span>
               </BaseTableCell>
 
-              <BaseTableCell align="end" class="w-24">
+              <BaseTableCell align="end" class="w-32">
                 <div class="flex gap-3 justify-end flex-shrink-0">
+                  <Button
+                    v-if="bot.bot_type === 'attendant' && !bot.system_bot"
+                    v-tooltip.top="t('AGENT_BOTS.PLAYGROUND.BUTTON')"
+                    icon="i-lucide-flask-conical"
+                    slate
+                    sm
+                    :aria-label="t('AGENT_BOTS.PLAYGROUND.BUTTON')"
+                    @click="openPlayground(bot)"
+                  />
                   <Button
                     v-if="!bot.system_bot"
                     v-tooltip.top="t('AGENT_BOTS.EDIT.BUTTON_TEXT')"
@@ -193,6 +210,8 @@ onMounted(() => {
         </template>
       </BaseTable>
     </template>
+
+    <AttendantPlayground ref="playgroundRef" :bot="playgroundBot" />
 
     <AgentBotModal
       ref="agentBotModalRef"

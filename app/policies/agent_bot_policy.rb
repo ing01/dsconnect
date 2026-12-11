@@ -30,4 +30,16 @@ class AgentBotPolicy < ApplicationPolicy
   def reset_secret?
     @account_user.administrator?
   end
+
+  def playground?
+    @account_user.administrator?
+  end
+
+  def playground_reset?
+    @account_user.administrator?
+  end
+
+  def playground_result?
+    @account_user.administrator?
+  end
 end

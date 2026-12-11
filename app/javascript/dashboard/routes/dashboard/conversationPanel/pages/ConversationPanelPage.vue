@@ -99,6 +99,12 @@ const longestSecondsNow = computed(() =>
 );
 
 const stats = computed(() => [
+  {
+    key: 'WITH_AI',
+    value: counts.value.with_ai ?? 0,
+    hint: t('CONVERSATION_PANEL.STATS.WITH_AI_HINT'),
+    icon: 'i-lucide-bot',
+  },
   { key: 'OPEN', value: counts.value.total ?? 0 },
   { key: 'UNASSIGNED', value: counts.value.unassigned ?? 0 },
   { key: 'PAUSED', value: counts.value.paused ?? 0 },
@@ -326,7 +332,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+        class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
         data-testid="panel-stats"
       >
         <div
@@ -335,7 +341,8 @@ onBeforeUnmount(() => {
           class="flex flex-col gap-0.5 px-4 py-3 border rounded-xl border-n-weak bg-n-solid-2"
           :data-testid="`panel-stat-${stat.key}`"
         >
-          <span class="text-xs text-n-slate-11">
+          <span class="flex items-center gap-1 text-xs text-n-slate-11">
+            <Icon v-if="stat.icon" :icon="stat.icon" class="size-3.5" />
             {{ t(`CONVERSATION_PANEL.STATS.${stat.key}`) }}
           </span>
           <span class="text-xl font-semibold tabular-nums text-n-slate-12">

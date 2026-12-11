@@ -18,6 +18,166 @@ export const CHANGELOG_ENTRIES = [
       'Ao excluir uma caixa de entrada, as conversas que estavam vinculadas a tickets geravam erro na limpeza feita em segundo plano. Agora o vínculo é removido sem erro e a exclusão termina normalmente.',
   },
   {
+    id: 'conversation-panel-with-ai-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Painel de Conversas mostra quem está com a IA',
+    description:
+      'O Painel de Conversas ganhou o indicador "Com a IA agora": quantos clientes estão sendo atendidos pelo Agente de atendimento neste momento. Ele atualiza sozinho e segue o filtro de fila do painel.',
+  },
+  {
+    id: 'attendant-agent-audio-transcripts-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'A IA entende os áudios do cliente',
+    description:
+      'Quando o cliente manda um áudio numa conversa com o Agente de atendimento, o DSConnect transcreve o áudio na hora e envia o texto para a IA, que responde sobre o que a pessoa disse. Os áudios anteriores da conversa também entram no histórico pela transcrição. Se não der para transcrever, a IA é avisada de que recebeu um anexo que não consegue ouvir.',
+  },
+  {
+    id: 'attendant-playground-images-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Teste do Agente de atendimento com imagem',
+    description:
+      'Em Configurações > Robôs > Testar o agente, dá para anexar uma imagem (ou colar um print com Ctrl+V) e ver o que a IA responde sobre ela. A imagem só serve ao teste e é apagada em seguida. Também corrigimos o link das imagens dos clientes enviadas à IA nas conversas: ele pedia login, e a IA não conseguia abri-las.',
+  },
+  {
+    id: 'message-ask-duebot-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Pergunte ao DueBot direto da mensagem',
+    description:
+      'Clique com o botão direito numa mensagem da conversa e escolha "Perguntar ao DueBot": o painel do DueBot abre e já envia o texto da mensagem como pergunta, com a conversa como contexto.',
+  },
+  {
+    id: 'attendant-agent-holding-queue-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Conversas com a IA aparecem na fila',
+    description:
+      'Em Configurações > Robôs, o Agente de atendimento ganhou o campo "Fila enquanto a IA atende" (ex.: IA & Triagem). Enquanto a IA conversa, a conversa fica nessa fila e aparece em Abertas > Na fila, sem ser distribuída a ninguém. Quando a IA chama uma pessoa, a conversa passa para a fila pedida. Para assumir antes, abra a conversa e clique em "Assumir atendimento".',
+  },
+  {
+    id: 'new-conversation-attendant-inbox-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Conversa iniciada pelo botão "Nova conversa" não some mais',
+    description:
+      'Em caixas com o Agente de atendimento ligado, a conversa aberta pelo botão "Nova conversa" ficava Pendente e não aparecia em Abertas nem na fila. Agora ela nasce Aberta: sem responsável, vai para a Fila padrão; com responsável, fica com essa pessoa. Atribuir alguém a uma conversa Pendente também passa a abri-la.',
+  },
+  {
+    id: 'contact-companies-readd-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Empresa do contato volta a ser adicionada depois de removida',
+    description:
+      'Ao editar um contato (ou um contrato), remover uma empresa e escolher a mesma de novo não fazia nada. Agora a empresa volta para a lista normalmente. Lembre de clicar em Enviar para salvar.',
+  },
+  {
+    id: 'attendant-agent-images-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Agente de atendimento lê as imagens do cliente',
+    description:
+      'Quando o cliente manda um print (PNG, JPEG, GIF ou WebP, até 3,5 MB), o Agente de atendimento recebe a imagem junto com a mensagem e responde olhando para ela. Outros anexos, como PDF e áudio, ele ainda não abre: o agente fica sabendo que o cliente mandou um arquivo, em vez de receber uma mensagem vazia.',
+  },
+  {
+    id: 'conversations-queue-filter-counts-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Contadores das abas seguem o filtro de fila',
+    description:
+      'Com filas marcadas no filtro da lista de conversas, os números de Minhas, Na fila e Todos passam a contar só as conversas dessas filas. Ao limpar o filtro, voltam a contar todas.',
+  },
+  {
+    id: 'tickets-advanced-search-saved-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Gestão avançada de tickets lembra a última busca',
+    description:
+      'Ao abrir um ticket e voltar para a Gestão avançada de tickets, os filtros da última busca continuam preenchidos e a lista mostra o mesmo resultado. A busca fica guardada neste computador, separada para cada usuário. Para começar do zero, use "Limpar filtros".',
+  },
+  {
+    id: 'attendant-agent-playground-timeout-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'fix',
+    title: 'Teste do Agente de atendimento sem "Internal Server Error"',
+    description:
+      'Respostas do agente que levavam mais de 15 segundos davam erro no teste em Configurações > Robôs. Agora o teste roda em segundo plano e a tela espera a resposta, mesmo nas mais demoradas. O campo de empresa também passou a mostrar a empresa escolhida.',
+  },
+  {
+    id: 'conversations-queue-filter-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'feature',
+    title: 'Filtrar conversas por fila',
+    description:
+      'No botão de filtro da lista de conversas (o funil), há uma nova seção "Filas". Marque uma ou várias, por exemplo Suporte e Especialista, e a lista mostra só as conversas dessas filas. O filtro vale junto com Minhas, Na fila e Todos, e com os filtros de período e agente.',
+  },
+  {
+    id: 'attendant-agent-playground-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'feature',
+    title: 'Testar o Agente de atendimento antes de ligar',
+    description:
+      'Em Configurações > Robôs, o Agente de atendimento ganhou o botão "Testar o agente". Você escolhe a empresa do cliente e conversa com ele como se fosse o cliente, vendo o que ele consultou na base e para qual fila passaria o atendimento. Nada é gravado: não cria conversa, não envia mensagem a cliente e não abre chamado.',
+  },
+  {
+    id: 'slow-routes-preload-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Telas de conversas, empresas e chat interno mais rápidas',
+    description:
+      'A lista de conversas, os tickets da empresa, a busca e a lista de empresas e as mensagens do chat interno faziam uma consulta a mais para cada item da tela. Agora tudo vem de uma vez, e essas telas abrem mais rápido mesmo com muitos itens.',
+  },
+  {
+    id: 'waiting-on-me-light-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Aviso "!" sem pesar o servidor',
+    description:
+      'O aviso "!" de clientes esperando resposta buscava a lista de conversas inteira em cada tela aberta, e era o que mais ocupava o servidor. Agora ele usa uma consulta própria, bem mais leve, e o restante do sistema responde mais rápido.',
+  },
+  {
+    id: 'conversations-list-fewer-queries-2026-12-10',
+    date: '10 de dezembro de 2026',
+    isoDate: '2026-12-10',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Lista de conversas com menos consultas',
+    description:
+      'Cada conversa da lista buscava a última mensagem duas vezes e as empresas do contato uma a uma. Agora a mensagem é buscada uma vez só e as empresas de todos os contatos vêm juntas, e a lista carrega mais rápido.',
+  },
+  {
     id: 'less-server-load-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

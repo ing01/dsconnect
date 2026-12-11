@@ -28,11 +28,20 @@ vi.mock('dashboard/composables/store', async () => {
       getters: {
         'ticketColumns/getBoard': id => holder.boards[id] || null,
         'ticketColumns/getCategories': id => holder.categories[id] || [],
+        getCurrentAccountId: 1,
+        getCurrentUserID: 5,
       },
     }),
     useMapGetter: () => ref([{ id: 50, name: 'Ana' }]),
   };
 });
+
+vi.mock('dashboard/stores/companyNiches', () => ({
+  useCompanyNichesStore: () => ({ getNiches: [{ id: 1 }], get: vi.fn() }),
+}));
+vi.mock('dashboard/stores/companySubNiches', () => ({
+  useCompanySubNichesStore: () => ({ getSubNiches: [{ id: 1 }], get: vi.fn() }),
+}));
 
 vi.mock('dashboard/api/companies', () => ({
   default: {
@@ -107,13 +116,14 @@ const ticketSelectStub = {
   </div>`,
 };
 
-const mountModal = async () => {
+const mountModal = async (extraProps = {}) => {
   const wrapper = mount(TicketDetailedSearchModal, {
     props: {
       teams: [
         { id: 1, name: 'Suporte' },
         { id: 2, name: 'Implantacao' },
       ],
+      ...extraProps,
     },
     global: {
       stubs: {
@@ -264,6 +274,58 @@ describe('TicketDetailedSearchModal', () => {
 
     expect(modelOf(wrapper, 'TICKET.SEARCH.STATUS')).toEqual(['open']);
     expect(modelOf(wrapper, 'TICKET.SEARCH.ASSIGNEE')).toEqual([50]);
+  });
+
+  describe('saved search', () => {
+    const KEY = 'ticketAdvancedSearch::1::5';
+    const clickSearch = wrapper =>
+      wrapper
+        .findAll('next-button-stub')
+        .find(el => el.attributes('label') === 'TICKET.SEARCH.SUBMIT')
+        .trigger('click');
+
+    beforeEach(() => window.localStorage.clear());
+
+    it('saves the applied search and brings it back on the next visit', async () => {
+      const first = await mountModal({ persistKey: 'ticketAdvancedSearch' });
+      await choose(first, 'TICKET.SEARCH.COMPANY', 7);
+      await choose(first, 'TICKET.SEARCH.STATUS', 'open');
+      await choose(first, 'TICKET.SEARCH.MESA', '1');
+      await flushPromises();
+      await choose(first, 'TICKET.SEARCH.ESTAGIO', '11');
+      await clickSearch(first);
+      first.unmount();
+
+      const saved = JSON.parse(window.localStorage.getItem(KEY));
+      expect(saved.filters.status).toEqual(['open']);
+      expect(saved.chosenCompanies).toEqual([{ value: 7, label: 'Farinha A' }]);
+
+      const again = await mountModal({ persistKey: 'ticketAdvancedSearch' });
+      expect(modelOf(again, 'TICKET.SEARCH.STATUS')).toEqual(['open']);
+      expect(modelOf(again, 'TICKET.SEARCH.COMPANY')).toEqual([7]);
+      expect(modelOf(again, 'TICKET.SEARCH.MESA')).toBe(1);
+      // A Mesa restaurada nao pode zerar o Estagio que veio junto.
+      expect(modelOf(again, 'TICKET.SEARCH.ESTAGIO')).toEqual([11]);
+      expect(holder.dispatch).toHaveBeenCalledWith(
+        'ticketColumns/fetchBoard',
+        1
+      );
+    });
+
+    it('does not keep anything without a persist key', async () => {
+      const wrapper = await mountModal();
+      await choose(wrapper, 'TICKET.SEARCH.STATUS', 'open');
+      await clickSearch(wrapper);
+
+      expect(window.localStorage.getItem(KEY)).toBeNull();
+    });
+
+    it('ignores a broken saved value', async () => {
+      window.localStorage.setItem(KEY, 'nao e json');
+      const wrapper = await mountModal({ persistKey: 'ticketAdvancedSearch' });
+
+      expect(modelOf(wrapper, 'TICKET.SEARCH.STATUS')).toEqual([]);
+    });
   });
 
   it('keeps stages and categories disabled until a Mesa is chosen', async () => {

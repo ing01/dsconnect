@@ -13,6 +13,8 @@ import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import CopilotThreadsAPI from 'dashboard/api/captain/copilotThreads';
 import CopilotMessagesAPI from 'dashboard/api/captain/copilotMessages';
+import { useEmitter } from 'dashboard/composables/emitter';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 
 defineProps({
   conversationInboxType: {
@@ -258,6 +260,29 @@ const sendMessage = async payload => {
     useAlert(error.message);
   }
 };
+
+// Botao direito numa mensagem > Perguntar ao DueBot: o painel abre e a pergunta
+// vai sozinha. Se os assistentes ainda estao carregando, espera por eles.
+const pendingQuestion = ref(null);
+
+const askQuestion = question => {
+  if (!question) return;
+  showHistory.value = false;
+  if (activeAssistant.value) {
+    sendMessage(question);
+  } else {
+    pendingQuestion.value = question;
+  }
+};
+
+useEmitter(BUS_EVENTS.ASK_COPILOT, askQuestion);
+
+watch(activeAssistant, assistant => {
+  if (!assistant || !pendingQuestion.value) return;
+  const question = pendingQuestion.value;
+  pendingQuestion.value = null;
+  sendMessage(question);
+});
 
 onMounted(() => {
   if (isEnterprise) {

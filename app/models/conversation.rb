@@ -236,6 +236,13 @@ class Conversation < ApplicationRecord
     unread_messages.where(account_id: account_id).incoming.last(10)
   end
 
+  # Dados da lista ja carregados para a pagina toda (Conversations::ListPreloader).
+  attr_accessor :list_preload
+
+  def unread_incoming_count
+    list_preload ? list_preload[:unread_count] : unread_incoming_messages.count
+  end
+
   def cached_label_list_array
     (cached_label_list || '').split(',').map(&:strip)
   end
@@ -452,6 +459,13 @@ class Conversation < ApplicationRecord
   def reset_agent_bot_when_assignee_present
     return if assignee_id.blank?
 
+    # Pendente e o estado de "com o bot". Uma pessoa foi posta na conversa e o bot
+    # sai, entao ela passa a Aberta - senao sumia de Abertas e de Na fila, com
+    # responsavel e sem ninguem ver (ex.: atribuida a mao enquanto o Agente de
+    # atendimento conversava).
+    # So na atribuicao depois de criada: quem cria ja Pendente e com responsavel
+    # (ex.: campanha) escolheu esse estado.
+    self.status = :open if persisted? && pending? && assignee_id_changed?
     self.assignee_agent_bot_id = nil
   end
 
@@ -511,14 +525,20 @@ class Conversation < ApplicationRecord
   # A Fila padrao da Empresa do cliente vem antes da caixa.
   def route_to_inbox_default_queue
     return if queue_id.present? || assignee_id.present?
-    # Caixa com Agente de atendimento: a fila so' vem no handoff (AttendantAgent::Handoff).
-    return if AttendantAgent::Holding.takes_new?(self)
+    # Caixa com Agente de atendimento: enquanto ele atende, so' a fila de espera dele
+    # (se configurada); a fila de atendimento vem no handoff (AttendantAgent::Handoff).
+    return route_to_attendant_holding_queue if AttendantAgent::Holding.takes_new?(self)
 
     default_queue = routing_default_queue
     return if default_queue.blank?
 
     self.queue_id = default_queue.id
     self.team_id ||= default_queue.team_id
+  end
+
+  def route_to_attendant_holding_queue
+    bot = AttendantAgent::Holding.inbox_bot(inbox)
+    assign_attributes(AttendantAgent::Holding.holding_attributes(bot).compact)
   end
 
   # Sem nenhuma automacao ativa ninguem encaminha a conversa para a Fila, e ela

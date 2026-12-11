@@ -11,6 +11,7 @@ import TicketSelect from './TicketSelect.vue';
 import TicketExportButton from './TicketExportButton.vue';
 import TicketBulkPanel from './TicketBulkPanel.vue';
 import ClearableDateInput from 'dashboard/components-next/input/ClearableDateInput.vue';
+import { LocalStorage } from 'shared/helpers/localStorage';
 
 const props = defineProps({
   teams: {
@@ -22,6 +23,12 @@ const props = defineProps({
   showHeader: {
     type: Boolean,
     default: true,
+  },
+  // Quando informado, a ultima busca fica guardada no navegador (por conta e
+  // usuario) e volta ao abrir a tela de novo - ex.: entrar num ticket e voltar.
+  persistKey: {
+    type: String,
+    default: '',
   },
 });
 
@@ -74,13 +81,45 @@ const emptySelection = () => ({
   dueBefore: '',
 });
 
-const draft = reactive({
+const defaultDraft = () => ({
   createdAfter: toDateInputValue(firstDayOfMonth),
   createdBefore: toDateInputValue(today),
   displayId: '',
   title: '',
   ...emptySelection(),
 });
+
+// Busca guardada no navegador. Separada por conta e usuario para quem divide o
+// computador nao herdar o filtro de outra pessoa.
+const storageKey = computed(() => {
+  if (!props.persistKey) return '';
+  const accountId = store.getters?.getCurrentAccountId;
+  const userId = store.getters?.getCurrentUserID;
+  return `${props.persistKey}::${accountId}::${userId}`;
+});
+
+const readSaved = () => {
+  if (!storageKey.value) return null;
+  const saved = LocalStorage.get(storageKey.value);
+  return saved && typeof saved === 'object' && saved.filters ? saved : null;
+};
+
+const saved = readSaved();
+
+// So aproveita os campos conhecidos: um filtro removido de uma versao anterior
+// nao volta para a busca.
+const restoredDraft = () => {
+  const base = defaultDraft();
+  if (!saved) return base;
+  Object.keys(base).forEach(key => {
+    if (key in saved.filters) base[key] = saved.filters[key];
+  });
+  return base;
+};
+
+// Montado ja com a busca guardada (e nao trocado depois), senao o watch da Mesa
+// zeraria os Estagios e as Categorias restaurados.
+const draft = reactive(restoredDraft());
 
 // Only applied (and therefore searched) once the agent clicks "Buscar" -
 // keeps every keystroke in a text field from firing a request.
@@ -91,8 +130,14 @@ const appliedFilters = ref({ ...draft });
 // assim que a proxima busca trocasse os resultados.
 const companyOptions = ref([]);
 const contactOptions = ref([]);
-const chosenCompanies = ref([]);
-const chosenContacts = ref([]);
+// Os nomes escolhidos voltam junto com a busca guardada, senao os chips
+// mostrariam so os ids ate a lista de empresas carregar.
+const chosenCompanies = ref(
+  Array.isArray(saved?.chosenCompanies) ? saved.chosenCompanies : []
+);
+const chosenContacts = ref(
+  Array.isArray(saved?.chosenContacts) ? saved.chosenContacts : []
+);
 const isSearchingCompanies = ref(false);
 const isSearchingContacts = ref(false);
 
@@ -310,9 +355,26 @@ watch(
 // Tickets marcados na lista para o painel em lote.
 const selectedIds = ref([]);
 
+const saveSearch = () => {
+  if (!storageKey.value) return;
+  try {
+    LocalStorage.set(storageKey.value, {
+      filters: appliedFilters.value,
+      // Nome de cada empresa/solicitante do filtro, venha da lista carregada ou
+      // de uma escolha anterior.
+      chosenCompanies: companyChips.value,
+      chosenContacts: contactChips.value,
+    });
+  } catch (error) {
+    // Navegador sem espaco ou com armazenamento bloqueado: a busca segue
+    // funcionando, so nao fica guardada.
+  }
+};
+
 const search = () => {
   appliedFilters.value = { ...draft };
   selectedIds.value = [];
+  saveSearch();
 };
 
 // Depois de uma operacao em lote a lista recarrega com os mesmos filtros.
@@ -338,6 +400,12 @@ onMounted(() => {
   store.dispatch('ticketComplexities/fetch');
   if (!nichesStore.getNiches.length) nichesStore.get();
   if (!subNichesStore.getSubNiches.length) subNichesStore.get();
+  // Mesa restaurada da busca guardada: o watch nao dispara para o valor
+  // inicial, entao os Estagios e as Categorias dela sao carregados aqui.
+  if (draft.teamId) {
+    store.dispatch('ticketColumns/fetchBoard', Number(draft.teamId));
+    store.dispatch('ticketColumns/fetchCategories', Number(draft.teamId));
+  }
   searchCompanies();
   searchContacts();
   search();

@@ -38,6 +38,8 @@
       "INFO_LABEL": "O que é este número?"
     },
     "STATS": {
+      "WITH_AI": "Com a IA agora",
+      "WITH_AI_HINT": "Clientes sendo atendidos pelo Agente de atendimento",
       "OPEN": "Abertas",
       "UNASSIGNED": "Sem responsável",
       "PAUSED": "Pausadas",

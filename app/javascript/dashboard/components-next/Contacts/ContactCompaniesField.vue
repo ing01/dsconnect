@@ -123,7 +123,14 @@ const createCompany = async company => {
   }
 };
 
+// O ComboBox e de escolha unica e guarda a ultima opcao clicada: clicar nela de
+// novo vira "desmarcar" (emite ''). Aqui ele so serve para adicionar, entao
+// volta ao estado inicial a cada escolha - senao, remover uma empresa e escolher
+// a mesma outra vez nao fazia nada.
+const pickerKey = ref(0);
+
 const handleSelect = value => {
+  pickerKey.value += 1;
   if (typeof value === 'string' && value.startsWith(CREATE_PREFIX)) {
     createDialogRef.value?.open({ name: value.slice(CREATE_PREFIX.length) });
     // Drop the transient "Add …" option so the button label doesn't stick to
@@ -157,6 +164,7 @@ const handleSelect = value => {
       </span>
     </div>
     <ComboBox
+      :key="pickerKey"
       :options="comboboxOptions"
       :placeholder="t('COMPANIES.SELECTOR.ADD_ANOTHER_PLACEHOLDER')"
       :search-placeholder="t('COMPANIES.SEARCH_PLACEHOLDER')"

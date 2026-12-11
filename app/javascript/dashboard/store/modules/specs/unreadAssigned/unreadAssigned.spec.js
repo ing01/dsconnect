@@ -4,7 +4,7 @@ import ConversationAPI from 'dashboard/api/inbox/conversation';
 // O aviso de "mensagem nao lida em conversa atribuida a mim": so guarda os numeros
 // das conversas, e acende/apaga conforme os eventos do tempo real e a busca.
 vi.mock('dashboard/api/inbox/conversation', () => ({
-  default: { get: vi.fn() },
+  default: { waitingOnMe: vi.fn() },
 }));
 
 const ME = 7;
@@ -44,61 +44,25 @@ describe('unreadAssigned', () => {
   });
 
   describe('fetch', () => {
-    it('so avisa quando o cliente escreveu por ultimo: depois que respondi, nao', async () => {
-      const ultima = (message_type, extra = {}) => ({
-        last_non_activity_message: { message_type, ...extra },
-      });
-      ConversationAPI.get.mockResolvedValue({
+    it('usa a rota leve e guarda as conversas que o servidor devolve', async () => {
+      ConversationAPI.waitingOnMe.mockResolvedValue({
         data: {
-          data: {
-            payload: [
-              // o cliente escreveu e eu nao respondi
-              { id: 1, unread_count: 1, ...ultima(0) },
-              // o cliente escreveu, eu respondi (o servidor ainda diz 1 nao lida)
-              { id: 2, unread_count: 1, ...ultima(1) },
-              // respondi com um modelo
-              { id: 3, unread_count: 2, ...ultima(3) },
-              // nota privada depois da mensagem do cliente: continua esperando
-              { id: 4, unread_count: 1, ...ultima(1, { private: true }) },
-              // sem ultima mensagem conhecida: confia no servidor
-              { id: 5, unread_count: 1 },
-            ],
-          },
+          payload: [
+            { id: 1, last_message_at: 1000 },
+            { id: 4, last_message_at: 1000 },
+          ],
         },
       });
       const commit = vi.fn();
 
       await actions.fetch({ commit });
 
-      expect(commit).toHaveBeenCalledWith('SET_CONVERSATION_IDS', [1, 4, 5]);
-    });
-
-    it('busca so as MINHAS conversas ABERTAS e guarda as que tem nao lida', async () => {
-      ConversationAPI.get.mockResolvedValue({
-        data: {
-          data: {
-            payload: [
-              { id: 1, unread_count: 3 },
-              { id: 2, unread_count: 0 },
-              { id: 3, unread_count: 1 },
-            ],
-          },
-        },
-      });
-      const commit = vi.fn();
-
-      await actions.fetch({ commit });
-
-      expect(ConversationAPI.get).toHaveBeenCalledWith({
-        assigneeType: 'me',
-        status: 'open',
-        page: 1,
-      });
-      expect(commit).toHaveBeenCalledWith('SET_CONVERSATION_IDS', [1, 3]);
+      expect(ConversationAPI.waitingOnMe).toHaveBeenCalled();
+      expect(commit).toHaveBeenCalledWith('SET_CONVERSATION_IDS', [1, 4]);
     });
 
     it('com erro de rede, mantem o que ja se sabia', async () => {
-      ConversationAPI.get.mockRejectedValue(new Error('offline'));
+      ConversationAPI.waitingOnMe.mockRejectedValue(new Error('offline'));
       const commit = vi.fn();
 
       await actions.fetch({ commit });
@@ -223,15 +187,12 @@ describe('unreadAssigned', () => {
   describe('o aviso concorda com o cartao da lista (conversa que eu ja li)', () => {
     const conversa = (extra = {}) => ({
       id: 437,
-      unread_count: 1,
-      agent_last_seen_at: 0,
-      assignee_last_seen_at: 0,
-      last_non_activity_message: { message_type: 0, created_at: 1000 },
+      last_message_at: 1000,
       ...extra,
     });
     const buscar = async (chats, state) => {
-      ConversationAPI.get.mockResolvedValue({
-        data: { data: { payload: chats } },
+      ConversationAPI.waitingOnMe.mockResolvedValue({
+        data: { payload: chats },
       });
       const commit = vi.fn();
       await actions.fetch({ commit, state });
@@ -244,25 +205,12 @@ describe('unreadAssigned', () => {
       expect(await buscar([conversa()], { readAt: {} })).toEqual([437]);
     });
 
-    it('o servidor registrou uma leitura minha depois da mensagem: nao acende', async () => {
-      expect(
-        await buscar([conversa({ agent_last_seen_at: 1005 })], { readAt: {} })
-      ).toEqual([]);
-      expect(
-        await buscar([conversa({ assignee_last_seen_at: 1005 })], {
-          readAt: {},
-        })
-      ).toEqual([]);
-    });
-
     it('eu li aqui depois da mensagem: a busca nao reacende (mesmo que o servidor demore)', async () => {
       expect(await buscar([conversa()], { readAt: { 437: 1010 } })).toEqual([]);
     });
 
     it('uma mensagem do cliente MAIS NOVA que a minha leitura volta a acender', async () => {
-      const nova = conversa({
-        last_non_activity_message: { message_type: 0, created_at: 1020 },
-      });
+      const nova = conversa({ last_message_at: 1020 });
 
       expect(await buscar([nova], { readAt: { 437: 1010 } })).toEqual([437]);
     });
@@ -317,7 +265,7 @@ describe('unreadAssigned', () => {
   describe('markRead e scheduleRefresh', () => {
     beforeEach(() => {
       vi.useFakeTimers();
-      ConversationAPI.get.mockReset();
+      ConversationAPI.waitingOnMe.mockReset();
     });
 
     afterEach(() => {

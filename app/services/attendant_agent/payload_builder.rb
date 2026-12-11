@@ -11,7 +11,11 @@ class AttendantAgent::PayloadBuilder
   HISTORY_LIMIT = 50
   TEXT_LIMIT = 8000
 
-  pattr_initialize [:message!]
+  # `unread_attachments`: os anexos da mensagem que o agente nao recebeu (PDF, audio,
+  # imagem grande demais...). Sem esse aviso no texto, a mensagem so' com anexo
+  # chegaria vazia e o agente ficaria calado.
+  # `audio_transcripts`: o que o cliente disse nos audios desta mensagem (AttendantAgent::Audios).
+  pattr_initialize [:message!, :unread_attachments, :audio_transcripts]
 
   delegate :conversation, to: :message
 
@@ -19,7 +23,7 @@ class AttendantAgent::PayloadBuilder
     {
       chatId: conversation.id.to_s,
       messageId: message.id.to_s,
-      text: limit(message.content, TEXT_LIMIT) || '',
+      text: limit(text, TEXT_LIMIT) || '',
       channel: limit(channel, 50),
       ticketNumber: ticket_number,
       customer: customer,
@@ -30,6 +34,22 @@ class AttendantAgent::PayloadBuilder
   end
 
   private
+
+  def text
+    files = Array(unread_attachments).map { |attachment| attachment_name(attachment) }
+    notice = I18n.t('conversations.attendant_agent.unread_attachments', files: files.join(', ')) if files.any?
+    [message.content.to_s.strip.presence, *audio_lines(audio_transcripts), notice].compact.join("\n").presence
+  end
+
+  def audio_lines(transcripts)
+    Array(transcripts).filter_map do |transcript|
+      I18n.t('conversations.attendant_agent.audio_transcript', text: transcript) if transcript.present?
+    end
+  end
+
+  def attachment_name(attachment)
+    attachment.file.attached? ? attachment.file.filename.to_s : attachment.file_type.to_s
+  end
 
   def customer
     contact = conversation.contact
@@ -72,13 +92,20 @@ class AttendantAgent::PayloadBuilder
   def history
     conversation.messages.where(message_type: %i[incoming outgoing], private: false)
                 .where('messages.id < ?', message.id)
+                .includes(:attachments)
                 .reorder(id: :desc).limit(HISTORY_LIMIT)
                 .to_a.reverse
                 .map { |item| history_item(item) }
   end
 
   def history_item(item)
-    { messageId: item.id.to_s, role: role_of(item), text: limit(item.content, TEXT_LIMIT) || '', at: item.created_at.iso8601 }
+    { messageId: item.id.to_s, role: role_of(item), text: limit(history_text(item), TEXT_LIMIT) || '', at: item.created_at.iso8601 }
+  end
+
+  # Audio antigo entra pela transcricao ja' salva (sem transcrever de novo aqui).
+  def history_text(item)
+    transcripts = item.attachments.select(&:audio?).filter_map { |attachment| AttendantAgent::Audios.saved_transcript(attachment) }
+    [item.content.to_s.strip.presence, *audio_lines(transcripts)].compact.join("\n")
   end
 
   def role_of(item)

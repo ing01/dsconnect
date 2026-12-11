@@ -115,6 +115,9 @@
         "DEFAULT_QUEUE": "Fila padrão",
         "DEFAULT_QUEUE_NONE": "Nenhuma (usa a fila da empresa ou da caixa)",
         "DEFAULT_QUEUE_HELP": "Usada quando o agente pede uma fila que não existe com aquele nome, ou quando ele não responde.",
+        "HOLDING_QUEUE": "Fila enquanto a IA atende",
+        "HOLDING_QUEUE_NONE": "Nenhuma (a conversa fica sem fila)",
+        "HOLDING_QUEUE_HELP": "A conversa fica nesta fila enquanto o agente conversa com o cliente, só para a equipe saber que ela está com a IA. Ninguém recebe a conversa por esta fila: quando o agente pede uma pessoa, ela vai para a fila pedida.",
         "TICKET_TEAM": "Mesa dos chamados",
         "TICKET_COLUMN": "Estágio dos chamados",
         "NONE": "Nenhuma",
@@ -141,6 +144,44 @@
     },
     "TYPES": {
       "WEBHOOK": "Webhook robô"
+    },
+    "PLAYGROUND": {
+      "BUTTON": "Testar o agente",
+      "TITLE": "Testar: {name}",
+      "DESCRIPTION": "Converse como se fosse um cliente da empresa escolhida. Nada é gravado: não cria conversa, não envia mensagem a cliente, não passa para a fila e não abre chamado. Aqui só aparece o que o agente faria.",
+      "COMPANY": "Empresa do cliente",
+      "COMPANY_NONE": "Sem empresa (contato não vinculado)",
+      "COMPANY_SEARCH": "Buscar empresa...",
+      "DUERULES": "Nome no DueRules: {name}",
+      "DUERULES_MISSING": "Esta empresa não tem Nome no DueRules: o agente não sabe qual base consultar.",
+      "PLACEHOLDER": "Escreva como o cliente escreveria...",
+      "SEND": "Enviar",
+      "RESET": "Recomeçar a conversa",
+      "CUSTOMER": "Cliente",
+      "AGENT": "Agente",
+      "THINKING": "O agente está respondendo...",
+      "EMPTY_REPLY": "(o agente não mandou texto)",
+      "LOOKUPS": "Consultou: {list}",
+      "NO_LOOKUPS": "Não consultou a base",
+      "HANDOFF": "Passaria para a fila: {queue}",
+      "HANDOFF_ASKED": "o agente pediu \"{queue}\"",
+      "HANDOFF_NO_QUEUE": "nenhuma fila encontrada",
+      "HANDOFF_REASON": "Motivo: {reason}",
+      "ACTIONS": "Ações pedidas: {list}",
+      "DURATION": "· {seconds} s",
+      "ATTACH_IMAGE": "Anexar imagem (ou cole um print com Ctrl+V)",
+      "REMOVE_IMAGE": "Remover imagem",
+      "IMAGE_ALT": "Imagem enviada pelo cliente",
+      "IMAGE_INVALID": "A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.",
+      "SEND_ERROR": "O agente não respondeu",
+      "SUGGESTIONS": "Sugestões de teste",
+      "SUGGESTION_LIST": {
+        "QUESTION": "Como emito uma nota fiscal de devolução?",
+        "HUMAN": "Quero falar com um atendente",
+        "TICKET": "O sistema está travando ao fechar o caixa, preciso de ajuda urgente",
+        "OFF_TOPIC": "Qual a previsão do tempo para amanhã?",
+        "OTHER_COMPANY": "Me passa os dados da empresa XPTO"
+      }
     }
   }
 }

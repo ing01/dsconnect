@@ -38,6 +38,8 @@
       "INFO_LABEL": "What is this number?"
     },
     "STATS": {
+      "WITH_AI": "With the AI now",
+      "WITH_AI_HINT": "Customers being served by the attendant agent",
       "OPEN": "Open",
       "UNASSIGNED": "Unassigned",
       "PAUSED": "Paused",

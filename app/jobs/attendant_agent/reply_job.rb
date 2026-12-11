@@ -35,8 +35,14 @@ class AttendantAgent::ReplyJob < ApplicationJob
     hand_off_after_failure(conversation, bot, e.message)
   end
 
+  # As imagens vao antes, para a resposta desta mensagem ja' considerar o print. Os
+  # audios vao como texto (transcritos), dentro da propria mensagem.
   def ask_agent(bot, message)
-    AttendantAgent::Client.new(bot).send_message(AttendantAgent::PayloadBuilder.new(message: message).perform)
+    transcripts = AttendantAgent::Audios.new(message: message).perform
+    unread = AttendantAgent::Images.new(bot: bot, message: message).perform.reject { |attachment| transcripts.key?(attachment) }
+    payload = AttendantAgent::PayloadBuilder.new(message: message, unread_attachments: unread,
+                                                 audio_transcripts: transcripts.values).perform
+    AttendantAgent::Client.new(bot).send_message(payload)
   end
 
   def hand_off_after_failure(conversation, bot, error)

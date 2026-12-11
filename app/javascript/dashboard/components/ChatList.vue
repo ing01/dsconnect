@@ -1,5 +1,13 @@
 <script setup>
-import { ref, unref, provide, computed, watch, onMounted } from 'vue';
+import {
+  ref,
+  unref,
+  provide,
+  computed,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+} from 'vue';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 import {
@@ -53,6 +61,7 @@ import {
   frontendURL,
 } from '../helper/URLHelper';
 import QueuesAPI from 'dashboard/api/queues';
+import ConversationApi from 'dashboard/api/inbox/conversation';
 import {
   isOnMentionsView,
   isOnParticipatingView,
@@ -109,6 +118,8 @@ const dateTo = ref('');
 // Filtro rapido por agente responsavel, mesma logica client-side da busca e
 // da data acima (pedido da Ingrid, 2026-11-12).
 const agentFilter = ref('');
+// Filtro rapido por fila (varias de uma vez), mesma logica client-side.
+const queueFilter = ref([]);
 const activeSortBy = ref(wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC);
 const showAdvancedFilters = ref(false);
 // chatsOnView is to store the chats that are currently visible on the screen,
@@ -127,6 +138,10 @@ const advancedFilterTypes = ref(
 
 const currentUser = useMapGetter('getCurrentUser');
 const agentsList = useMapGetter('agents/getAgents');
+const queuesList = useMapGetter('queues/getQueues');
+const activeQueues = computed(() =>
+  (queuesList.value || []).filter(queue => queue.active !== false)
+);
 const chatLists = useMapGetter('getFilteredConversations');
 const mineChatsList = useMapGetter('getMineChats');
 const allChatList = useMapGetter('getAllStatusChats');
@@ -273,6 +288,17 @@ const userPermissions = computed(() => {
   return getUserPermissions(currentUser.value, currentAccountId.value);
 });
 
+// Contadores das abas com o filtro de fila ligado. Os da store nao conhecem o
+// filtro (e sao regravados a cada pagina carregada), entao e uma contagem
+// propria no servidor, so das filas marcadas.
+const queueFilteredStats = ref(null);
+
+const tabStats = computed(() =>
+  queueFilter.value.length && queueFilteredStats.value
+    ? queueFilteredStats.value
+    : conversationStats.value
+);
+
 const assigneeTabItems = computed(() => {
   return filterItemsByPermission(
     ASSIGNEE_TYPE_TAB_PERMISSIONS,
@@ -281,7 +307,10 @@ const assigneeTabItems = computed(() => {
   ).map(({ key, count: countKey }) => ({
     key,
     name: t(`CHAT_LIST.ASSIGNEE_TYPE_TABS.${key}`),
-    count: conversationStats.value[countKey] || 0,
+    count: tabStats.value[countKey] || 0,
+    // A paginacao compara com o total sem filtro, porque a lista carregada
+    // do servidor tambem vem sem ele.
+    unfilteredCount: conversationStats.value[countKey] || 0,
   }));
 });
 
@@ -329,7 +358,7 @@ const conversationCustomAttributes = useFunctionGetter(
 const activeAssigneeTabCount = computed(() => {
   const count = assigneeTabItems.value.find(
     item => item.key === activeAssigneeTab.value
-  ).count;
+  ).unfilteredCount;
   return count;
 });
 
@@ -365,6 +394,60 @@ const conversationFilters = computed(() => {
     conversationType: props.conversationType || undefined,
   };
 });
+
+// Os mesmos recortes da contagem da store (caixa, status, etiqueta, time...),
+// mais as filas marcadas. Sem a pagina: rolar a lista nao muda os numeros.
+const queueStatsParams = computed(() => ({
+  inboxId: props.conversationInbox ? props.conversationInbox : undefined,
+  status: activeStatus.value,
+  labels: props.label ? [props.label] : undefined,
+  teamId: props.teamId || undefined,
+  conversationType: props.conversationType || undefined,
+  queueIds: [...queueFilter.value],
+}));
+
+let queueStatsToken = 0;
+const fetchQueueFilteredStats = async () => {
+  queueStatsToken += 1;
+  const token = queueStatsToken;
+  if (!queueFilter.value.length) {
+    queueFilteredStats.value = null;
+    return;
+  }
+  try {
+    const {
+      data: { meta },
+    } = await ConversationApi.meta(queueStatsParams.value);
+    // Resposta de um filtro anterior nao sobrescreve a do atual.
+    if (token !== queueStatsToken) return;
+    queueFilteredStats.value = {
+      mineCount: meta.mine_count,
+      unAssignedCount: meta.unassigned_count,
+      allCount: meta.all_count,
+      queueCount: meta.queue_count,
+    };
+  } catch (error) {
+    // Sem a contagem filtrada as abas mostram a geral, como antes.
+    if (token === queueStatsToken) queueFilteredStats.value = null;
+  }
+};
+
+watch(
+  () => JSON.stringify(queueStatsParams.value),
+  () => fetchQueueFilteredStats()
+);
+
+// Eventos em tempo real (conversa nova, atribuida...) pedem a contagem de novo.
+// Espera alguns segundos e junta varios eventos numa busca so, como a store.
+let queueStatsTimer = null;
+const scheduleQueueFilteredStats = () => {
+  if (!queueFilter.value.length || queueStatsTimer) return;
+  queueStatsTimer = setTimeout(() => {
+    queueStatsTimer = null;
+    fetchQueueFilteredStats();
+  }, 5000);
+};
+onBeforeUnmount(() => clearTimeout(queueStatsTimer));
 
 const activeTeam = computed(() => {
   if (props.teamId) {
@@ -485,6 +568,12 @@ const conversationList = computed(() => {
     const agentId = Number(agentFilter.value);
     localConversationList = localConversationList.filter(
       conversation => conversation.meta?.assignee?.id === agentId
+    );
+  }
+
+  if (queueFilter.value.length) {
+    localConversationList = localConversationList.filter(conversation =>
+      queueFilter.value.includes(conversation.queue_id)
     );
   }
 
@@ -1054,6 +1143,7 @@ function toggleSelectAll(check) {
 
 useEmitter('fetch_conversation_stats', () => {
   if (hasAppliedFiltersOrActiveFolders.value) return;
+  scheduleQueueFilteredStats();
   store.dispatch('conversationStats/get', conversationFilters.value);
 });
 
@@ -1063,6 +1153,7 @@ onMounted(() => {
   store.dispatch('setChatStatusFilter', activeStatus.value);
   store.dispatch('setChatSortFilter', activeSortBy.value);
   resetAndFetchData();
+  if (!queuesList.value?.length) store.dispatch('queues/get');
   if (hasActiveFolders.value) {
     store.dispatch('campaigns/get');
   }
@@ -1135,6 +1226,8 @@ watch(conversationFilters, (newVal, oldVal) => {
       v-model:date-from="dateFrom"
       v-model:date-to="dateTo"
       v-model:agent-id="agentFilter"
+      v-model:queue-ids="queueFilter"
+      :queues="activeQueues"
       :agents="agentsList"
       :page-title="pageTitle"
       :has-applied-filters="hasAppliedFilters"
