@@ -218,6 +218,17 @@ describe('#actions', () => {
     });
   });
 
+  describe('#delete server message', () => {
+    it('rethrows the server error message', async () => {
+      axios.delete.mockRejectedValue({
+        response: { data: { error: 'Caixa tem conversas' } },
+      });
+      await expect(actions.delete({ commit }, inboxList[0].id)).rejects.toThrow(
+        'Caixa tem conversas'
+      );
+    });
+  });
+
   describe('#deleteInboxAvatar', () => {
     it('sends correct actions if API is success', async () => {
       axios.delete.mockResolvedValue();
