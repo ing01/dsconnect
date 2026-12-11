@@ -539,6 +539,11 @@ class Conversation < ApplicationRecord
   def route_to_attendant_holding_queue
     bot = AttendantAgent::Holding.inbox_bot(inbox)
     assign_attributes(AttendantAgent::Holding.holding_attributes(bot).compact)
+    # O bot tem que constar ja aqui: a fila de espera traz o time, e trocar o time
+    # (`ensure_assignee_is_from_team`, before_save) escolhe um agente por rodizio quando a
+    # conversa ainda nao tem bot - o bot so entrava depois (`set_active_bot_conversation`,
+    # before_create), e a conversa nascia com agente, pendente e invisivel nas abas.
+    self.assignee_agent_bot = bot
   end
 
   # Sem nenhuma automacao ativa ninguem encaminha a conversa para a Fila, e ela
