@@ -6,7 +6,7 @@ import WebChannel from '../../api/channel/webChannel';
 import FBChannel from '../../api/channel/fbChannel';
 import TwilioChannel from '../../api/channel/twilioChannel';
 import WhatsappChannel from '../../api/channel/whatsappChannel';
-import { throwErrorMessage } from '../utils/api';
+import { parseAPIErrorResponse, throwErrorMessage } from '../utils/api';
 import { isSendableTemplate } from '@chatwoot/utils';
 import AnalyticsHelper from '../../helper/AnalyticsHelper';
 import camelcaseKeys from 'camelcase-keys';
@@ -292,7 +292,9 @@ export const actions = {
       commit(types.default.SET_INBOXES_UI_FLAG, { isDeleting: false });
     } catch (error) {
       commit(types.default.SET_INBOXES_UI_FLAG, { isDeleting: false });
-      throw new Error(error);
+      // Mensagem do servidor (ex.: caixa com conversas nao pode ser excluida).
+      const message = parseAPIErrorResponse(error);
+      throw new Error(typeof message === 'string' ? message : '');
     }
   },
   reauthorizeFacebookPage: async ({ commit }, params) => {

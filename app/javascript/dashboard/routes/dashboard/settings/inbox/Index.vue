@@ -66,7 +66,7 @@ const deleteInbox = async ({ id }) => {
     await store.dispatch('inboxes/delete', id);
     useAlert(t('INBOX_MGMT.DELETE.API.SUCCESS_MESSAGE'));
   } catch (error) {
-    useAlert(t('INBOX_MGMT.DELETE.API.ERROR_MESSAGE'));
+    useAlert(error?.message || t('INBOX_MGMT.DELETE.API.ERROR_MESSAGE'));
   }
 };
 const closeDelete = () => {

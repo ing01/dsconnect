@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'inbox-delete-protect-history-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Caixa de entrada com conversas não pode mais ser excluída',
+    description:
+      'Excluir uma caixa de entrada apagava junto todas as conversas dela. Agora o sistema não deixa excluir uma caixa que tenha conversas e mostra quantas são. Para trocar o número ou o provedor, use a aba Configuração da caixa; o histórico fica preservado.',
+  },
+  {
     id: 'inbox-delete-ticket-link-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',
