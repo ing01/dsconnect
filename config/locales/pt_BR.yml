@@ -630,6 +630,7 @@ pt_BR:
       playground_not_attendant: 'Só o Agente de atendimento pode ser testado por aqui.'
       playground_invalid_image: 'A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.'
       unread_attachments: '[O cliente enviou um anexo que você não consegue ver: %{files}.]'
+      audio_transcript: '[Áudio do cliente, transcrito: %{text}]'
       fields:
         title: 'Título'
         category: 'Categoria'

@@ -321,10 +321,10 @@ RSpec.describe AttendantAgent::ReplyJob do
     let(:conversation) { new_conversation }
     let(:images_url) { "https://agente.test/v1/dsconnect/chats/#{conversation.id}/images" }
 
-    def customer_sends(file, file_type, content_type, text: nil)
+    def customer_sends(file, file_type, content_type, text: nil, meta: {})
       message = build(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming,
                                 sender: contact, content: text)
-      message.attachments.new(account_id: account.id, file_type: file_type,
+      message.attachments.new(account_id: account.id, file_type: file_type, meta: meta,
                               file: fixture_file_upload(Rails.root.join('spec/assets', file), content_type))
       message.save!
       message
@@ -357,6 +357,57 @@ RSpec.describe AttendantAgent::ReplyJob do
         JSON.parse(request.body)['text'] == "olha isso\n[O cliente enviou um anexo que você não consegue ver: sample.png.]"
       end)
       expect(conversation.messages.outgoing.last.content).to eq('Pode descrever o erro?')
+    end
+
+    def agent_text
+      texts = []
+      expect(WebMock).to(have_requested(:post, agent_url).with { |request| texts << JSON.parse(request.body) })
+      texts.last
+    end
+
+    it 'audio ja transcrito vai como texto, sem aviso de anexo e sem transcrever de novo' do
+      agent_answers(reply: 'Entendi.', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg', meta: { transcribed_text: 'preciso da segunda via do boleto' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_call_original
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq('[Áudio do cliente, transcrito: preciso da segunda via do boleto]')
+      expect(Messages::AudioTranscriptionService).not_to have_received(:new)
+    end
+
+    it 'audio ainda sem transcricao e transcrito na hora, junto do texto da mensagem' do
+      agent_answers(reply: 'Entendi.', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg', text: 'oi')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: 'o caixa travou' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq("oi\n[Áudio do cliente, transcrito: o caixa travou]")
+    end
+
+    it 'audio que nao deu para transcrever cai no aviso de anexo' do
+      agent_answers(reply: 'Pode escrever?', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: '' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(message)
+
+      expect(agent_text['text']).to eq('[O cliente enviou um anexo que você não consegue ver: sample.mp3.]')
+      expect(conversation.messages.outgoing.last.content).to eq('Pode escrever?')
+    end
+
+    it 'audio antigo entra no historico pela transcricao salva' do
+      customer_sends('sample.mp3', :audio, 'audio/mpeg', meta: { transcribed_text: 'meu sistema nao abre' })
+      agent_answers(reply: 'Vou verificar.', handoff: { required: false })
+      message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming,
+                                 sender: contact, content: 'e agora?')
+
+      described_class.perform_now(message)
+
+      expect(agent_text['history'].last['text']).to eq('[Áudio do cliente, transcrito: meu sistema nao abre]')
     end
 
     it 'anexo que nao e imagem nao vai para a rota de imagens, so o aviso no texto' do

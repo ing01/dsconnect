@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-audio-transcripts-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'A IA entende os áudios do cliente',
+    description:
+      'Quando o cliente manda um áudio numa conversa com o Agente de atendimento, o DSConnect transcreve o áudio na hora e envia o texto para a IA, que responde sobre o que a pessoa disse. Os áudios anteriores da conversa também entram no histórico pela transcrição. Se não der para transcrever, a IA é avisada de que recebeu um anexo que não consegue ouvir.',
+  },
+  {
     id: 'attendant-playground-images-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

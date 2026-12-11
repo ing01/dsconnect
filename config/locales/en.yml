@@ -611,6 +611,7 @@ en:
       playground_not_attendant: 'Only the attendant agent can be tested here.'
       playground_invalid_image: 'The image must be PNG, JPEG, GIF or WebP and up to 3.5 MB.'
       unread_attachments: '[The customer sent an attachment you cannot see: %{files}.]'
+      audio_transcript: '[Customer voice message, transcribed: %{text}]'
       fields:
         title: 'Title'
         category: 'Category'
