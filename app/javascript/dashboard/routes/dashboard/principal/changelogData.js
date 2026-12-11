@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'conversation-panel-with-ai-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Painel de Conversas mostra quem está com a IA',
+    description:
+      'O Painel de Conversas ganhou o indicador "Com a IA agora": quantos clientes estão sendo atendidos pelo Agente de atendimento neste momento. Ele atualiza sozinho e segue o filtro de fila do painel.',
+  },
+  {
     id: 'attendant-agent-audio-transcripts-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

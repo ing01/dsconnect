@@ -80,9 +80,16 @@ class ConversationPanel::Builder
       green: green.to_i, orange: orange.to_i, red: red.to_i, total: total.to_i,
       unassigned: unassigned.to_i,
       paused: scope.snoozed.count,
+      with_ai: with_ai,
       longest_wait_seconds: longest&.dig(:seconds), longest_wait_conversation: longest,
       average_first_response_seconds: average_first_response
     }
+  end
+
+  # Clientes conversando com o Agente de atendimento agora (a IA segura a conversa:
+  # pendente, sem atendente, com o bot). Ficam fora das faixas, que so' contam abertas.
+  def with_ai
+    scope.pending.where(assignee_id: nil, assignee_agent_bot_id: AgentBot.attendant.select(:id)).count
   end
 
   # O cliente que mais espera NA FILA (aberta, sem atendente): quem e' e ha quanto tempo.
