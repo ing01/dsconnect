@@ -38,6 +38,7 @@ class Inboxes::ArchiveConversationsService
     account.inboxes.create!(
       name: "#{@inbox.name} (arquivo)",
       channel: channel,
+      enable_auto_assignment: false,
       timezone: @inbox.timezone.presence || 'UTC'
     )
   end

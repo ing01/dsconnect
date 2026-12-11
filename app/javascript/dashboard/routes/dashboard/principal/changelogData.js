@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'new-inbox-auto-assignment-off-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'Caixa de entrada nova nasce sem distribuição automática',
+    description:
+      'Toda caixa de entrada nova vinha com a distribuição automática ligada, e a conversa já nascia com um atendente, sem passar pelo Agente de atendimento (IA); por isso ela não aparecia em nenhuma aba. Agora a caixa nova nasce com a distribuição desligada, e ela só liga se você ativar em Colaboradores.',
+  },
+  {
     id: 'inbox-delete-protect-history-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

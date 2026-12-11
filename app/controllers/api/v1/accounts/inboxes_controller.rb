@@ -50,7 +50,10 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       @inbox = Current.account.inboxes.build(
         {
           name: inbox_name(channel),
-          channel: channel
+          channel: channel,
+          # Distribuicao automatica e opt-in: caixa nova nasce com ela desligada. Ligada, a
+          # conversa ganha atendente ao nascer e o Agente de atendimento (IA) nao a assume.
+          enable_auto_assignment: false
         }.merge(
           permitted_params.except(:channel)
         )
