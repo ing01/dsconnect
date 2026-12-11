@@ -35,8 +35,11 @@ class AttendantAgent::ReplyJob < ApplicationJob
     hand_off_after_failure(conversation, bot, e.message)
   end
 
+  # As imagens vao antes, para a resposta desta mensagem ja' considerar o print.
   def ask_agent(bot, message)
-    AttendantAgent::Client.new(bot).send_message(AttendantAgent::PayloadBuilder.new(message: message).perform)
+    unread = AttendantAgent::Images.new(bot: bot, message: message).perform
+    payload = AttendantAgent::PayloadBuilder.new(message: message, unread_attachments: unread).perform
+    AttendantAgent::Client.new(bot).send_message(payload)
   end
 
   def hand_off_after_failure(conversation, bot, error)

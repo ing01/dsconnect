@@ -267,4 +267,55 @@ RSpec.describe AttendantAgent::ReplyJob do
 
     expect(stub).to have_been_requested
   end
+
+  describe 'anexos' do
+    let(:conversation) { new_conversation }
+    let(:images_url) { "https://agente.test/v1/dsconnect/chats/#{conversation.id}/images" }
+
+    def customer_sends(file, file_type, content_type, text: nil)
+      message = build(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming,
+                                sender: contact, content: text)
+      message.attachments.new(account_id: account.id, file_type: file_type,
+                              file: fixture_file_upload(Rails.root.join('spec/assets', file), content_type))
+      message.save!
+      message
+    end
+
+    it 'manda o link da imagem antes da mensagem, e a mensagem sem texto vai vazia' do
+      image_stub = stub_request(:post, images_url).to_return(status: 200, body: { ok: true, images: 1 }.to_json)
+      agent_answers(reply: 'Vi o erro no print.', handoff: { required: false })
+      message = customer_sends('sample.png', :image, 'image/png')
+
+      described_class.perform_now(message)
+
+      expect(image_stub.with { |request| JSON.parse(request.body)['url'] == message.attachments.first.file_url }).to have_been_requested
+      expect(WebMock).to(have_requested(:post, agent_url).with { |request| JSON.parse(request.body)['text'] == '' })
+      expect(conversation.messages.outgoing.last.content).to eq('Vi o erro no print.')
+    end
+
+    it 'imagem recusada pelo agente nao derruba o atendimento: o texto avisa do anexo' do
+      stub_request(:post, images_url).to_return(status: 422, body: { error: 'demorou' }.to_json)
+      agent_answers(reply: 'Pode descrever o erro?', handoff: { required: false })
+      message = customer_sends('sample.png', :image, 'image/png', text: 'olha isso')
+
+      described_class.perform_now(message)
+
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        JSON.parse(request.body)['text'] == "olha isso\n[O cliente enviou um anexo que você não consegue ver: sample.png.]"
+      end)
+      expect(conversation.messages.outgoing.last.content).to eq('Pode descrever o erro?')
+    end
+
+    it 'anexo que nao e imagem nao vai para a rota de imagens, so o aviso no texto' do
+      agent_answers(reply: 'Nao consigo abrir PDF.', handoff: { required: false })
+      message = customer_sends('sample.pdf', :file, 'application/pdf')
+
+      described_class.perform_now(message)
+
+      expect(WebMock).not_to have_requested(:post, images_url)
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        JSON.parse(request.body)['text'].include?('sample.pdf')
+      end)
+    end
+  end
 end

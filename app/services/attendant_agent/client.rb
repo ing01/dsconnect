@@ -14,10 +14,20 @@ class AttendantAgent::Client
   end
 
   def reset_chat(chat_id)
-    post("/v1/dsconnect/chats/#{ERB::Util.url_encode(chat_id.to_s)}/reset", {})
+    post("#{chat_path(chat_id)}/reset", {})
+  end
+
+  # O agente baixa a imagem pelo link e a guarda no contexto do chat. Nao responde ao
+  # cliente: quem responde e' a proxima chamada de /messages do mesmo chat.
+  def send_image(chat_id, url)
+    post("#{chat_path(chat_id)}/images", { url: url })
   end
 
   private
+
+  def chat_path(chat_id)
+    "/v1/dsconnect/chats/#{ERB::Util.url_encode(chat_id.to_s)}"
+  end
 
   def post(path, body)
     uri = URI.parse("#{base_url}#{path}")

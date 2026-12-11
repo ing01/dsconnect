@@ -11,7 +11,10 @@ class AttendantAgent::PayloadBuilder
   HISTORY_LIMIT = 50
   TEXT_LIMIT = 8000
 
-  pattr_initialize [:message!]
+  # `unread_attachments`: os anexos da mensagem que o agente nao recebeu (PDF, audio,
+  # imagem grande demais...). Sem esse aviso no texto, a mensagem so' com anexo
+  # chegaria vazia e o agente ficaria calado.
+  pattr_initialize [:message!, :unread_attachments]
 
   delegate :conversation, to: :message
 
@@ -19,7 +22,7 @@ class AttendantAgent::PayloadBuilder
     {
       chatId: conversation.id.to_s,
       messageId: message.id.to_s,
-      text: limit(message.content, TEXT_LIMIT) || '',
+      text: limit(text, TEXT_LIMIT) || '',
       channel: limit(channel, 50),
       ticketNumber: ticket_number,
       customer: customer,
@@ -30,6 +33,18 @@ class AttendantAgent::PayloadBuilder
   end
 
   private
+
+  def text
+    files = Array(unread_attachments).map { |attachment| attachment_name(attachment) }
+    return message.content if files.empty?
+
+    notice = I18n.t('conversations.attendant_agent.unread_attachments', files: files.join(', '))
+    [message.content.to_s.strip.presence, notice].compact.join("\n")
+  end
+
+  def attachment_name(attachment)
+    attachment.file.attached? ? attachment.file.filename.to_s : attachment.file_type.to_s
+  end
 
   def customer
     contact = conversation.contact

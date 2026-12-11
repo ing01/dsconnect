@@ -609,6 +609,7 @@ en:
       ticket_failed: 'The attendant agent asked to open a ticket, but it was not possible: %{error}. Open the ticket manually.'
       no_team: 'the bot has no Mesa configured for tickets'
       playground_not_attendant: 'Only the attendant agent can be tested here.'
+      unread_attachments: '[The customer sent an attachment you cannot see: %{files}.]'
       fields:
         title: 'Title'
         category: 'Category'
