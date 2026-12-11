@@ -119,6 +119,9 @@ class ConversationFinder
 
   def set_queue
     @queue = current_account.queues.find(params[:queue_id]) if params[:queue_id]
+    # Varias filas de uma vez (filtro da lista de conversas). So as da conta:
+    # id de outra conta vira lista vazia, e nao some o filtro.
+    @queue_ids = current_account.queues.where(id: Array(params[:queue_ids])).pluck(:id) if params[:queue_ids].present?
   end
 
   def find_conversation_by_inbox
@@ -216,9 +219,8 @@ class ConversationFinder
   end
 
   def filter_by_queue
-    return unless @queue
-
-    @conversations = @conversations.where(queue: @queue)
+    @conversations = @conversations.where(queue: @queue) if @queue
+    @conversations = @conversations.where(queue_id: @queue_ids) if @queue_ids
   end
 
   def filter_by_labels

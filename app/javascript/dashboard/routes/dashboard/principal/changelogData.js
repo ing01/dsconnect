@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-images-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'feature',
+    title: 'Agente de atendimento lê as imagens do cliente',
+    description:
+      'Quando o cliente manda um print (PNG, JPEG, GIF ou WebP, até 3,5 MB), o Agente de atendimento recebe a imagem junto com a mensagem e responde olhando para ela. Outros anexos, como PDF e áudio, ele ainda não abre: o agente fica sabendo que o cliente mandou um arquivo, em vez de receber uma mensagem vazia.',
+  },
+  {
+    id: 'conversations-queue-filter-counts-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Contadores das abas seguem o filtro de fila',
+    description:
+      'Com filas marcadas no filtro da lista de conversas, os números de Minhas, Na fila e Todos passam a contar só as conversas dessas filas. Ao limpar o filtro, voltam a contar todas.',
+  },
+  {
     id: 'tickets-advanced-search-saved-2026-12-10',
     date: '10 de dezembro de 2026',
     isoDate: '2026-12-10',

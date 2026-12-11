@@ -354,4 +354,32 @@ describe ConversationFinder do
       end
     end
   end
+
+  describe 'queue_ids filter' do
+    let(:team) { create(:team, account: account) }
+    let(:suporte) { ServiceQueue.create!(account: account, team: team, name: 'Suporte') }
+    let(:especialista) { ServiceQueue.create!(account: account, team: team, name: 'Especialista') }
+    let(:comercial) { ServiceQueue.create!(account: account, team: team, name: 'Comercial') }
+
+    before do
+      create(:conversation, account: account, inbox: inbox, queue: suporte)
+      create(:conversation, account: account, inbox: inbox, queue: especialista, assignee: user_1)
+      create(:conversation, account: account, inbox: inbox, queue: comercial)
+    end
+
+    it 'counts only the conversations of the chosen queues' do
+      params = { status: 'open', queue_ids: [suporte.id.to_s, especialista.id.to_s] }
+      result = described_class.new(admin, params).perform_meta_only
+
+      expect(result[:count]).to include(all_count: 2, queue_count: 1, unassigned_count: 1)
+    end
+
+    it 'counts nothing for a queue of another account' do
+      other_account = create(:account)
+      other = ServiceQueue.create!(account: other_account, team: create(:team, account: other_account), name: 'Outra')
+      result = described_class.new(admin, { status: 'open', queue_ids: [other.id] }).perform_meta_only
+
+      expect(result[:count][:all_count]).to eq 0
+    end
+  end
 end

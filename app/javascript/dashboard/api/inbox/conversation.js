@@ -140,9 +140,11 @@ class ConversationApi extends ApiClient {
     teamId,
     conversationType,
     byTeam,
+    queueIds,
   }) {
     return axios.get(`${this.url}/meta`, {
       params: {
+        queue_ids: queueIds,
         inbox_id: inboxId,
         status,
         assignee_type: assigneeType,
