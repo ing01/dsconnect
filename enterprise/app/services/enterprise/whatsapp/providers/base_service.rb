@@ -13,9 +13,15 @@ module Enterprise::Whatsapp::Providers::BaseService
 
   private
 
+  # O erro da Meta vem como objeto ({ code, error_user_msg, ... }); provedores nao
+  # oficiais (ex.: UAZAPI) mandam so' um texto ({ "error": "..." }). Antes, o texto
+  # quebrava aqui (NoMethodError em String#dig): o envio morria sem marcar a mensagem
+  # como falha e sem guardar o motivo.
   def parsed_error(response)
     parsed_response = response.parsed_response
     error = parsed_response.is_a?(Hash) ? parsed_response['error'] || {} : {}
+    return { message: error.to_s }.compact_blank.presence unless error.is_a?(Hash)
+
     {
       code: error['code'],
       title: error['error_user_title'].presence || error['title'],

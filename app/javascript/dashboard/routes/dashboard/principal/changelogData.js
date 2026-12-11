@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-uazapi-send-errors-2026-12-11',
+    date: '11 de dezembro de 2026',
+    isoDate: '2026-12-11',
+    platform: 'web',
+    type: 'fix',
+    title: 'WhatsApp (UAZAPI): clientes com número sem o 9 voltam a receber',
+    description:
+      'Em caixas de WhatsApp pela UAZAPI, clientes cujo número no WhatsApp é de formato antigo (sem o 9 do celular, ou com ele) não recebiam as respostas: a mensagem ficava como "enviada" e nunca chegava. Agora o DSConnect tenta a outra forma do número e entrega. Quando o envio é recusado de verdade, a mensagem aparece como falha, com o motivo, e dá para reenviar.',
+  },
+  {
     id: 'attendant-bot-first-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

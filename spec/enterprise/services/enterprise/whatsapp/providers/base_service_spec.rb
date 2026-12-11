@@ -16,4 +16,14 @@ RSpec.describe Whatsapp::Providers::BaseService do
 
     expect(service.send(:parsed_error, response)).to include(message: 'Business eligibility check failed')
   end
+
+  it 'aceita o erro como texto simples, como o da UAZAPI' do
+    response = Struct.new(:parsed_response).new({ 'error' => 'WhatsApp disconnected' })
+
+    expect(service.send(:parsed_error, response)).to eq(message: 'WhatsApp disconnected')
+  end
+
+  it 'nao quebra quando a resposta nao e um objeto' do
+    expect(service.send(:parsed_error, Struct.new(:parsed_response).new('Bad Gateway'))).to be_nil
+  end
 end

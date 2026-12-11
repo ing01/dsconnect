@@ -18,6 +18,7 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
 
   def send_message(phone_number, message)
     @message = message
+    @working_number = nil
     if message.attachments.present?
       send_attachment_message(phone_number, message)
     else
@@ -107,13 +108,55 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
   def send_text_message(phone_number, message)
     body_text = outgoing_content_with_agent_name(message)
 
-    response = HTTParty.post(
-      "#{base_url}/send/text",
-      headers: api_headers,
-      body: { number: phone_number, text: body_text, delay: typing_ms_for(body_text) }.to_json
-    )
+    delay = typing_ms_for(body_text)
+    deliver_with_number_fallback(phone_number, message) do |number|
+      HTTParty.post("#{base_url}/send/text", headers: api_headers,
+                                             body: { number: number, text: body_text, delay: delay }.to_json)
+    end
+  end
+
+  # O contato e' guardado com o 9 do celular (55 DDD 9 XXXX-XXXX, ver
+  # resolve_phone_for_inbox), mas muita conta antiga do WhatsApp so' existe SEM o 9
+  # (ou o contrario): a UAZAPI recusa com "the number ... is not on WhatsApp" e a
+  # mensagem nunca saia. Nesse caso tenta a outra forma do numero; se der certo, passa a
+  # usar essa no endereco do contato nesta caixa (o telefone do contato nao muda).
+  def deliver_with_number_fallback(phone_number, message)
+    response = yield(@working_number || phone_number)
+    alternate = alternate_brazil_number(@working_number || phone_number)
+    if alternate && number_not_on_whatsapp?(response)
+      retry_response = yield(alternate)
+      if retry_response.success?
+        @working_number = alternate
+        remember_working_number(message, alternate)
+        response = retry_response
+      end
+    end
 
     process_response(response, message)
+  end
+
+  def number_not_on_whatsapp?(response)
+    !response.success? && error_message(response).match?(/not on whatsapp/i)
+  end
+
+  # 55 + DDD + 9 + 8 digitos <-> 55 + DDD + 8 digitos. Outros numeros: sem alternativa.
+  def alternate_brazil_number(number)
+    digits = number.to_s.gsub(/\D/, '')
+    return unless digits.start_with?('55')
+
+    case digits.length
+    when 13 then "#{digits[0, 4]}#{digits[5..]}" if digits[4] == '9'
+    when 12 then "#{digits[0, 4]}9#{digits[4..]}"
+    end
+  end
+
+  # Mensagens seguintes ja saem direto pelo numero que existe. A chegada de mensagens continua
+  # achando este contato (resolve_phone_for_inbox confere as duas formas).
+  def remember_working_number(message, number)
+    contact_inbox = message.conversation.contact_inbox
+    contact_inbox.update!(source_id: number) if contact_inbox.source_id != number
+  rescue StandardError => e
+    Rails.logger.warn("[UAZAPI] nao guardou o numero #{number} do contato: #{e.class}: #{e.message}")
   end
 
   # Cada chamada a /send/media leva UM arquivo - mesmo loop dos outros
@@ -136,13 +179,9 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     body[:docName] = attachment.file.filename.to_s if type == 'document'
     body[:delay] = typing_ms_for(caption_text.to_s) if caption
 
-    response = HTTParty.post(
-      "#{base_url}/send/media",
-      headers: api_headers,
-      body: body.to_json
-    )
-
-    process_response(response, message)
+    deliver_with_number_fallback(phone_number, message) do |number|
+      HTTParty.post("#{base_url}/send/media", headers: api_headers, body: body.merge(number: number).to_json)
+    end
   end
 
   # O arquivo vai DENTRO da requisicao, em base64, e nao como link pra UAZAPI
@@ -198,10 +237,12 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
 
   # Erros da UAZAPI vem como {"error": "..."} (401/400) ou, nos envios
   # recusados pelo WhatsApp, com `error_key` (ex: WHATSAPP_REACHOUT_TIMELOCK).
+  # Sem nenhum texto (resposta nao-JSON e sem frase de status, como em HTTP/2), cai no
+  # codigo HTTP: erro vazio deixaria a mensagem "enviada" sem ter saido.
   def error_message(response)
     parsed = response.parsed_response
-    return response.message unless parsed.is_a?(Hash)
+    detail = parsed['error'].presence || parsed['message'].presence || parsed['error_key'].presence if parsed.is_a?(Hash)
 
-    parsed['error'].presence || parsed['message'].presence || parsed['error_key'].presence || response.message
+    detail || response.message.presence || "HTTP #{response.code}"
   end
 end
