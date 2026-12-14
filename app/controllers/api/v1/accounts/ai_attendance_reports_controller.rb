@@ -12,6 +12,7 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
     render json: {
       payload: rows.slice((page - 1) * PER_PAGE, PER_PAGE).to_a.map { |row| row.except(:sort_at, :last_message_id) },
       summary: builder.summary,
+      themes: builder.themes,
       meta: { count: rows.size, page: page, per_page: PER_PAGE, without_summary: builder.request_summaries }
     }
   end
@@ -22,7 +23,8 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
     conversation = Current.account.conversations.find_by!(display_id: params[:id])
     return head :not_found unless conversation.messages.exists?(sender_type: 'AgentBot', sender_id: AgentBot.attendant.select(:id))
 
-    render json: AiAttendanceReport::Transcript.new(conversation: conversation).perform
+    transcript = AiAttendanceReport::Transcript.new(conversation: conversation).perform
+    render json: transcript.merge(AiAttendanceReport::Record.payload(conversation))
   end
 
   def export

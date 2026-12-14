@@ -584,6 +584,7 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear Issues",
       "TICKETS": "Tickets",
+      "ATTENDANCE_RECORD": "Service record",
       "AUTOMATION_FLOW_RUNS": "Automation (diagnostics)",
       "SHOPIFY_ORDERS": "Shopify Orders",
       "SHARED_FILES": "Attachments"

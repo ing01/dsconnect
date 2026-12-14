@@ -1,6 +1,6 @@
-# O arquivo dos "Atendimentos da IA" com as conversas completas. E' montado em segundo
-# plano (DataExports::GenerateJob): com muitas conversas passa do tempo limite de uma
-# requisicao. Qualquer falha vira "falhou" no pedido, com a mensagem que a tela mostra.
+# O arquivo dos "Atendimentos da IA", com ou sem as conversas completas. E' montado em
+# segundo plano (DataExports::GenerateJob): com muitas conversas passa do tempo limite de
+# uma requisicao. Qualquer falha vira "falhou" no pedido, com a mensagem que a tela mostra.
 class AiAttendanceReport::ExportGenerator
   TYPES = { 'pdf' => 'application/pdf', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }.freeze
 
@@ -34,9 +34,15 @@ class AiAttendanceReport::ExportGenerator
   end
 
   def render
-    return AiAttendanceReport::XlsxBuilder.new(builder: builder, include_messages: true).render if file_format == 'xlsx'
+    return AiAttendanceReport::XlsxBuilder.new(builder: builder, include_messages: include_messages?).render if file_format == 'xlsx'
 
-    AiAttendanceReport::PdfBuilder.new(builder: builder, generated_by: data_export.requested_by_name, include_messages: true).render
+    AiAttendanceReport::PdfBuilder.new(
+      builder: builder, generated_by: data_export.requested_by_name, include_messages: include_messages?
+    ).render
+  end
+
+  def include_messages?
+    ActiveModel::Type::Boolean.new.cast(data_export.filters['include_messages']) == true
   end
 
   def file_format

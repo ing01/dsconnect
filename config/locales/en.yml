@@ -616,6 +616,15 @@ en:
       playground_invalid_image: 'The image must be PNG, JPEG, GIF or WebP and up to 3.5 MB.'
       unread_attachments: '[The customer sent an attachment you cannot see: %{files}.]'
       audio_transcript: '[Customer voice message, transcribed: %{text}]'
+      record:
+        title: 'Service record (AI summary)'
+        pedido: 'Reason for contact'
+        detalhes: 'Details'
+        feito: 'What was done'
+        situacao: 'Current state'
+        resolucao: 'Resolution'
+        pendencias: 'Pending items'
+        repasse: 'Handoff'
       fields:
         title: 'Title'
         category: 'Category'

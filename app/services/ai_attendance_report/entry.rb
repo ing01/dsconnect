@@ -88,9 +88,20 @@ class AiAttendanceReport::Entry
     texts.find { |text| text.length > 15 } || texts.first
   end
 
-  # Ate' onde o resumo gravado vale.
+  # Ate' onde a ficha gravada vale. A nota da propria ficha nao conta.
   def last_message_id
-    messages.map(&:id).max
+    messages.reject { |message| AiAttendanceReport::Record.note?(message) }.map(&:id).max
+  end
+
+  def customer_messages
+    messages.count(&:incoming?)
+  end
+
+  # Do comeco ate' a ultima mensagem, em minutos.
+  def duration_minutes
+    last = messages.map(&:created_at).max
+    minutes = last ? ((last - started_at) / 60).round : 0
+    minutes if minutes.positive?
   end
 
   private

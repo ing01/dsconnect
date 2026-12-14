@@ -1,10 +1,17 @@
 require 'rails_helper'
 
 RSpec.describe AiAttendanceReport::Builder do
+  include ActiveJob::TestHelper
+
   let(:account) { create(:account) }
   let(:inbox) { create(:inbox, account: account) }
   let(:bot) { create(:agent_bot, account: account, bot_type: :attendant, outgoing_url: 'http://agente.test') }
   let(:conversation) { create(:conversation, account: account, inbox: inbox) }
+  let(:record) do
+    { assunto: 'Nota rejeitada', tema: 'Nota fiscal', pedido: 'Emitir a nota fiscal', detalhes: 'Rejeição 539',
+      feito: ['IA orientou tentar de novo'], situacao: 'Aguardando o cliente', resolucao: '', pendencias: 'Testar',
+      resumo: 'O cliente não conseguiu emitir.' }
+  end
 
   def message(type, content, **attributes)
     create(:message, account: account, inbox: inbox, conversation: conversation, message_type: type, content: content, **attributes)
@@ -38,21 +45,51 @@ RSpec.describe AiAttendanceReport::Builder do
                            resolution: 'Reinicie o serviço de emissão e tente transmitir a nota de novo.')
   end
 
-  it 'saves the AI summary on the conversation and shows it until a new message arrives' do
-    message(:incoming, 'Não consigo emitir a nota')
-    reply = message(:outgoing, 'Tente de novo.', sender: bot)
-    summarizer = instance_double(AiAttendanceReport::SummaryService,
-                                 perform: { pedido: 'Emitir a nota fiscal', resolucao: 'Orientado a tentar de novo.' })
+  def stub_ai(data = record)
+    summarizer = instance_double(AiAttendanceReport::SummaryService, perform: data)
     allow(AiAttendanceReport::SummaryService).to receive(:new).and_return(summarizer)
-
-    AiAttendanceReport::SummarizeJob.perform_now(conversation.reload, 1.day.ago, reply.id)
-
-    expect(row).to include(subject: 'Emitir a nota fiscal', resolution: 'Orientado a tentar de novo.', summarized: true)
-    message(:incoming, 'continua dando erro')
-    expect(row).to include(summarized: false)
   end
 
-  it 'asks for the missing summaries' do
+  it 'saves the record on the conversation and keeps it until a new one is made' do
+    message(:incoming, 'Não consigo emitir a nota')
+    message(:outgoing, 'Tente de novo.', sender: bot)
+    stub_ai
+
+    AiAttendanceReport::SummarizeJob.perform_now(conversation.reload)
+
+    expect(row).to include(subject: 'Emitir a nota fiscal', headline: 'Nota rejeitada', theme: 'Nota fiscal',
+                           done: '• IA orientou tentar de novo', pending: 'Testar', resolution: nil, summarized: true)
+    expect(conversation.reload.additional_attributes.to_h.keys).not_to include('attendance_record')
+    message(:incoming, 'continua dando erro')
+    expect(row).to include(summarized: false, subject: 'Emitir a nota fiscal')
+  end
+
+  it 'leaves the record in a private note at the handoff, without making it outdated' do
+    message(:incoming, 'Não consigo emitir a nota')
+    conversation.reload.update!(status: :pending, assignee_agent_bot: bot)
+    stub_ai
+
+    perform_enqueued_jobs(only: AiAttendanceReport::SummarizeJob) do
+      AttendantAgent::Handoff.new(conversation: conversation.reload, bot: bot, reason: 'precisa do cadastro fiscal').perform
+    end
+
+    note = conversation.messages.reorder(:id).last
+    expect(note).to have_attributes(private: true, sender: bot)
+    expect(note.content).to include('Emitir a nota fiscal', '- IA orientou tentar de novo', 'precisa do cadastro fiscal')
+    expect(row).to include(summarized: true, outcome: :handed_off, handoff_reason: 'precisa do cadastro fiscal')
+    expect(AiAttendanceReport::Record.payload(conversation.reload)).to include(outdated: false)
+  end
+
+  it 'closes the record when an AI conversation is resolved' do
+    create(:agent_bot_inbox, inbox: inbox, agent_bot: bot, account: account)
+    message(:incoming, 'Não consigo emitir a nota')
+    message(:outgoing, 'Tente de novo.', sender: bot)
+
+    expect { AttendantAgent::EventRouter.conversation_resolved(conversation.reload) }
+      .to have_enqueued_job(AiAttendanceReport::SummarizeJob)
+  end
+
+  it 'asks for the missing records' do
     message(:incoming, 'Não consigo emitir a nota')
     message(:outgoing, 'Tente de novo.', sender: bot)
 
@@ -61,14 +98,16 @@ RSpec.describe AiAttendanceReport::Builder do
   end
 
   it 'sends the conversation to the AI and reads the answer' do
-    message(:incoming, 'Não consigo emitir a nota')
-    message(:outgoing, 'Tente de novo.', sender: bot)
-    service = AiAttendanceReport::SummaryService.new(account: account, messages: conversation.messages.reorder(:id).to_a)
-    allow(service).to receive(:make_api_call).and_return({ message: { 'pedido' => 'Emitir nota', 'resolucao' => 'Tentar de novo' } })
+    message(:incoming, 'Não consigo emitir a nota', created_at: Time.utc(2026, 12, 14, 13, 5))
+    message(:outgoing, 'Tente de novo.', sender: bot, created_at: Time.utc(2026, 12, 14, 13, 6))
+    service = AiAttendanceReport::SummaryService.new(account: account, messages: AiAttendanceReport::Record.messages(conversation))
+    answer = record.stringify_keys.merge('tema' => 'Assunto inventado')
+    allow(service).to receive(:make_api_call).and_return({ message: answer })
 
-    expect(service.perform).to eq(pedido: 'Emitir nota', resolucao: 'Tentar de novo')
+    expect(service.perform).to include(pedido: 'Emitir a nota fiscal', feito: ['IA orientou tentar de novo'], tema: nil)
     expect(service).to have_received(:make_api_call) do |arguments|
-      expect(arguments[:messages].last[:content]).to eq("Cliente: Não consigo emitir a nota\nIA: Tente de novo.")
+      expect(arguments[:messages].last[:content])
+        .to eq("[14/12 10:05] Cliente: Não consigo emitir a nota\n[14/12 10:06] IA: Tente de novo.")
     end
   end
 end

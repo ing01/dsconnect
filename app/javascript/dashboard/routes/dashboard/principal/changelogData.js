@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendance-record-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Ficha do atendimento em cada conversa',
+    description:
+      'A IA agora registra o motivo do contato, os detalhes, o que foi feito, como está, a resolução e as pendências. A ficha aparece na lateral da conversa e em uma nota interna quando o robô passa para a fila. O relatório Atendimentos da IA ficou detalhado com esses dados e com os assuntos mais frequentes.',
+  },
+  {
     id: 'ai-attendance-report-summaries-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

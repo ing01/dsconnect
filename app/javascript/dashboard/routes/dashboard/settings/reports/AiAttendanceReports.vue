@@ -100,6 +100,9 @@ const defaultFilters = () => {
 const filters = ref(defaultFilters());
 const rows = ref([]);
 const summary = ref(null);
+const themes = ref([]);
+// Linhas com a ficha inteira aberta.
+const expanded = ref(new Set());
 const meta = ref({ count: 0, page: 1, per_page: 25 });
 const isLoading = ref(false);
 const exporting = ref('');
@@ -123,6 +126,8 @@ const load = async (page = 1) => {
     const { data } = await AiAttendanceReportsAPI.fetch({ ...params(), page });
     rows.value = data.payload;
     summary.value = data.summary;
+    themes.value = data.themes || [];
+    expanded.value = new Set();
     meta.value = data.meta;
   } catch (error) {
     useAlert(error?.response?.data?.error || t('AI_ATTENDANCE_REPORTS.ERROR'));
@@ -139,18 +144,6 @@ const selectOutcome = outcome => {
 const clear = () => {
   filters.value = defaultFilters();
   load();
-};
-
-// A mensagem do servidor (ex.: conversas demais) chega como arquivo, porque o
-// pedido esperava um.
-const exportError = async error => {
-  try {
-    const parsed = JSON.parse(await error.response.data.text());
-    if (parsed.error) return parsed.error;
-  } catch (parseError) {
-    // cai no aviso genérico
-  }
-  return t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR');
 };
 
 // Sair da tela para de consultar.
@@ -174,15 +167,12 @@ const waitForExport = async (id, attempt = 0) => {
   return waitForExport(id, attempt + 1);
 };
 
+// O arquivo é sempre montado em segundo plano: detalhado, passa do tempo limite.
 const fetchFile = async format => {
-  if (!includeMessages.value) {
-    return AiAttendanceReportsAPI.exportFile(format, params());
-  }
-
-  const { data } = await AiAttendanceReportsAPI.requestFullExport(
-    format,
-    params()
-  );
+  const { data } = await AiAttendanceReportsAPI.requestFullExport(format, {
+    ...params(),
+    include_messages: includeMessages.value,
+  });
   useAlert(t('AI_ATTENDANCE_REPORTS.PREPARING'));
   if (!(await waitForExport(data.id))) return null;
 
@@ -203,7 +193,9 @@ const exportFile = async format => {
       response.headers?.['content-disposition']
     );
   } catch (error) {
-    useAlert(await exportError(error));
+    useAlert(
+      error?.response?.data?.error || t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR')
+    );
   } finally {
     exporting.value = '';
   }
@@ -214,6 +206,34 @@ const percent = card => {
   if (!total || !card.key) return '';
 
   return `${Math.round((summary.value[card.key] * 100) / total)}%`;
+};
+
+const toggleDetails = id => {
+  const next = new Set(expanded.value);
+  if (!next.delete(id)) next.add(id);
+  expanded.value = next;
+};
+
+const hasDetails = row =>
+  Boolean(row.details || row.steps?.length || row.overview);
+
+// Fechada, a conversa mostra o essencial; aberta, a ficha inteira.
+const fieldsOf = row => {
+  const isOpen = expanded.value.has(row.id);
+  return [
+    ['SUBJECT', row.subject],
+    ['DETAILS', isOpen && row.details],
+    ['DONE', isOpen && row.done],
+    ['SITUATION', row.situation],
+    ['RESOLUTION', row.resolution],
+    ['PENDING', row.pending],
+    ['OVERVIEW', isOpen && row.overview],
+    ['SIGNAL', row.signal],
+    ['REASON', row.handoff_reason],
+    ['QUEUE', row.queue],
+    ['ASSIGNEE', row.assignee],
+    ['TICKET', row.ticket],
+  ].filter(([, value]) => value);
 };
 
 const conversationLink = row =>
@@ -365,6 +385,21 @@ onMounted(() => {
       </button>
     </div>
 
+    <div
+      v-if="themes.length"
+      class="flex flex-wrap items-center gap-2 text-xs text-n-slate-11"
+      data-testid="ai-themes"
+    >
+      <span class="font-medium">{{ t('AI_ATTENDANCE_REPORTS.THEMES') }}</span>
+      <span
+        v-for="[theme, count] in themes"
+        :key="theme"
+        class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-n-slate-12"
+      >
+        {{ theme }} · {{ count }}
+      </span>
+    </div>
+
     <p
       v-if="meta.without_summary"
       class="m-0 text-xs text-n-slate-11"
@@ -429,29 +464,50 @@ onMounted(() => {
             {{ t('AI_ATTENDANCE_REPORTS.CARDS.NOT_UNDERSTOOD') }}
           </span>
         </div>
-        <dl class="grid gap-x-3 gap-y-1 m-0 text-sm md:grid-cols-[10rem_1fr]">
-          <template
-            v-for="field in [
-              ['SUBJECT', row.subject],
-              ['SIGNAL', row.signal],
-              ['REASON', row.handoff_reason],
-              ['QUEUE', row.queue],
-              ['ASSIGNEE', row.assignee],
-              ['RESOLUTION', row.resolution],
-              ['TICKET', row.ticket],
-            ]"
-            :key="field[0]"
+        <div
+          v-if="row.headline"
+          class="flex flex-wrap items-center gap-2 text-sm"
+        >
+          <span class="font-medium break-words text-n-slate-12">
+            {{ row.headline }}
+          </span>
+          <span
+            v-if="row.theme"
+            class="px-2 py-0.5 text-xs rounded-md bg-n-alpha-2 text-n-slate-11"
           >
-            <template v-if="field[1]">
-              <dt class="text-n-slate-11">
-                {{ t(`AI_ATTENDANCE_REPORTS.FIELDS.${field[0]}`) }}
-              </dt>
-              <dd class="m-0 break-words text-n-slate-12 line-clamp-3">
-                {{ field[1] }}
-              </dd>
-            </template>
+            {{ row.theme }}
+          </span>
+          <span v-if="row.duration" class="text-xs text-n-slate-11">
+            {{ t('AI_ATTENDANCE_REPORTS.DURATION', { value: row.duration }) }}
+          </span>
+        </div>
+        <dl class="grid gap-x-3 gap-y-1 m-0 text-sm md:grid-cols-[10rem_1fr]">
+          <template v-for="[label, value] in fieldsOf(row)" :key="label">
+            <dt class="text-n-slate-11">
+              {{ t(`AI_ATTENDANCE_REPORTS.FIELDS.${label}`) }}
+            </dt>
+            <dd
+              class="m-0 break-words whitespace-pre-line text-n-slate-12"
+              :class="{ 'line-clamp-3': !expanded.has(row.id) }"
+            >
+              {{ value }}
+            </dd>
           </template>
         </dl>
+        <Button
+          v-if="hasDetails(row)"
+          link
+          xs
+          type="button"
+          class="self-start"
+          :label="
+            expanded.has(row.id)
+              ? t('AI_ATTENDANCE_REPORTS.LESS')
+              : t('AI_ATTENDANCE_REPORTS.MORE')
+          "
+          data-testid="ai-details"
+          @click="toggleDetails(row.id)"
+        />
       </article>
     </div>
 

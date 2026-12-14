@@ -86,7 +86,8 @@ RSpec.describe AiAttendanceReport::Builder do
     sheet = Roo::Excelx.new(StringIO.new(xlsx)).sheet('Conversas')
 
     expect(sheet.row(2)).to include('=HYPERLINK("http://x") 😀 — “teste”')
-    expect(sheet.formula(2, 9)).to be_nil
+    column = AiAttendanceReport::Builder::COLUMNS.index { |key, _| key == :subject } + 1
+    expect(sheet.formula(2, column)).to be_nil
     expect(pdf).to start_with('%PDF')
   end
 

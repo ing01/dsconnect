@@ -317,6 +317,8 @@ Rails.application.routes.draw do
               # Mensagens das conversas anteriores do mesmo cliente (historico
               # dentro da conversa nova).
               resource :contact_history, only: [:show]
+              # Ficha do atendimento (motivo, o que foi feito, resolucao) gerada pela IA.
+              resource :attendance_record, only: [:show, :create]
               # "Resumo do cliente": contato, empresa, tickets e conversas anteriores.
               if ChatwootApp.enterprise?
                 resource :customer_briefing, only: [:show] do

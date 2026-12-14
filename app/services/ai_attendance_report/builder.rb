@@ -14,11 +14,14 @@ class AiAttendanceReport::Builder
 
   # chave da linha => rotulo da coluna (a ordem e a da planilha).
   COLUMNS = [
-    [:display_id, 'Conversa'], [:started_at, 'Início'], [:contact, 'Cliente'], [:company, 'Empresa'],
-    [:inbox, 'Caixa de entrada'], [:outcome_label, 'Situação'], [:not_understood_label, 'Não entendeu'],
-    [:signal, 'Por que não entendeu'], [:subject, 'O que o cliente pediu'], [:handoff_reason, 'Motivo do repasse'],
-    [:queue, 'Fila'], [:assignee, 'Atendente'], [:replies, 'Respostas da IA'], [:resolution, 'Resolução'],
-    [:priority, 'Prioridade'], [:ticket, 'Chamado'], [:status, 'Status da conversa']
+    [:display_id, 'Conversa'], [:started_at, 'Início'], [:duration, 'Duração'], [:contact, 'Cliente'],
+    [:company, 'Empresa'], [:inbox, 'Caixa de entrada'], [:outcome_label, 'Situação'], [:theme, 'Tema'],
+    [:headline, 'Assunto'], [:subject, 'Motivo do contato'], [:details, 'Detalhes informados'],
+    [:done, 'O que foi feito'], [:situation, 'Como está'], [:resolution, 'Resolução'], [:pending, 'Pendências'],
+    [:overview, 'Resumo'], [:handoff_reason, 'Motivo do repasse'], [:queue, 'Fila'], [:assignee, 'Atendente'],
+    [:not_understood_label, 'Não entendeu'], [:signal, 'Por que não entendeu'],
+    [:customer_messages, 'Mensagens do cliente'], [:replies, 'Respostas da IA'], [:priority, 'Prioridade'],
+    [:ticket, 'Chamado'], [:status, 'Status da conversa']
   ].freeze
 
   OUTCOMES = {
@@ -75,6 +78,11 @@ class AiAttendanceReport::Builder
     "#{from&.strftime('%d/%m/%Y') || 'início'} a #{to&.strftime('%d/%m/%Y') || 'hoje'}"
   end
 
+  # Os assuntos que mais aparecem: [[tema, quantidade], ...].
+  def themes
+    all_rows.filter_map { |row| row[:theme] }.tally.sort_by { |theme, count| [-count, theme] }
+  end
+
   # Pede a IA o resumo das conversas que ainda nao tem. Devolve quantas faltam.
   def request_summaries
     missing = all_rows.reject { |row| row[:summarized] }
@@ -98,7 +106,7 @@ class AiAttendanceReport::Builder
     return unless Rails.cache.write(key, true, unless_exist: true, expires_in: 10.minutes)
 
     conversation = account.conversations.find(row[:id])
-    AiAttendanceReport::SummarizeJob.perform_later(conversation, row[:sort_at] - 1.hour, row[:last_message_id])
+    AiAttendanceReport::SummarizeJob.perform_later(conversation)
   end
 
   def all_rows
@@ -141,28 +149,48 @@ class AiAttendanceReport::Builder
            .group_by(&:conversation_id)
   end
 
+  # A ficha antiga (chegou mensagem depois) continua valendo ate' a nova ficar pronta.
   def row_for(entry)
-    summary = AiAttendanceReport::SummaryStore.read(entry.conversation, entry.last_message_id)
+    record = AiAttendanceReport::Record.read(entry.conversation)
     conversation_fields(entry.conversation)
-      .merge(story_fields(entry, summary), outcome_fields(entry, summary), doubt_fields(entry))
+      .merge(story_fields(entry, record), record_fields(record), outcome_fields(entry, record), doubt_fields(entry))
   end
 
-  # O que o cliente pediu e como terminou: o resumo da IA e, enquanto ele nao existe, o
+  # O que o cliente pediu e como terminou: a ficha da IA e, enquanto ela nao existe, o
   # que da para tirar das mensagens.
-  def story_fields(entry, summary)
-    request = summary ? summary['pedido'].presence : entry.subject
-    resolution = summary ? summary['resolucao'].presence : entry.main_reply
+  def story_fields(entry, record)
+    request = record ? record['pedido'].presence : entry.subject
+    resolution = record ? record['resolucao'].presence : entry.main_reply&.truncate(500)
     {
-      started_at: local_time(entry.started_at), sort_at: entry.started_at,
-      subject: request&.truncate(500), resolution: resolution&.truncate(500),
-      summarized: !summary.nil?, last_message_id: entry.last_message_id,
-      handoff_reason: entry.handoff_reason, queue: entry.queue_name, replies: entry.replies.size
+      started_at: local_time(entry.started_at), sort_at: entry.started_at, duration: duration_label(entry.duration_minutes),
+      subject: request, resolution: resolution,
+      summarized: AiAttendanceReport::Record.current?(record, entry.last_message_id), last_message_id: entry.last_message_id,
+      handoff_reason: entry.handoff_reason, queue: entry.queue_name,
+      customer_messages: entry.customer_messages, replies: entry.replies.size
     }
   end
 
+  def record_fields(record)
+    data = record.to_h
+    steps = Array(data['feito'])
+    {
+      theme: data['tema'].presence, headline: data['assunto'].presence, details: data['detalhes'].presence,
+      steps: steps, done: steps.map { |step| "• #{step}" }.join("\n").presence,
+      situation: data['situacao'].presence, pending: data['pendencias'].presence, overview: data['resumo'].presence
+    }
+  end
+
+  def duration_label(minutes)
+    return if minutes.nil?
+    return "#{minutes} min" if minutes < 60
+    return "#{minutes / 60} h #{minutes % 60} min" if minutes < 24 * 60
+
+    "#{minutes / (24 * 60)} d #{(minutes % (24 * 60)) / 60} h"
+  end
+
   # "Resolvida" sem pedido nenhum (so' oi/obrigada) nao e' resolucao.
-  def outcome_fields(entry, summary)
-    request = summary ? summary['pedido'].presence : entry.subject
+  def outcome_fields(entry, record)
+    request = record ? record['pedido'].presence : entry.subject
     outcome = entry.outcome == :resolved && request.blank? ? :no_request : entry.outcome
     { outcome: outcome, outcome_label: OUTCOMES.fetch(outcome) }
   end

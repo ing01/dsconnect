@@ -17,7 +17,6 @@ vi.mock('dashboard/helper/downloadHelper', () => ({ downloadBlob: vi.fn() }));
 vi.mock('dashboard/api/aiAttendanceReports', () => ({
   default: {
     fetch: vi.fn(),
-    exportFile: vi.fn(),
     conversation: vi.fn(),
     requestFullExport: vi.fn(),
     fullExportStatus: vi.fn(),
@@ -77,7 +76,13 @@ describe('AiAttendanceReports', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     AiAttendanceReportsAPI.fetch.mockResolvedValue(response);
-    AiAttendanceReportsAPI.exportFile.mockResolvedValue({
+    AiAttendanceReportsAPI.requestFullExport.mockResolvedValue({
+      data: { id: 7, status: 'pending' },
+    });
+    AiAttendanceReportsAPI.fullExportStatus.mockResolvedValue({
+      data: { status: 'completed' },
+    });
+    AiAttendanceReportsAPI.downloadFullExport.mockResolvedValue({
       data: new Blob(),
       headers: {},
     });
@@ -120,15 +125,8 @@ describe('AiAttendanceReports', () => {
   });
 
   it('builds the full conversations file in the background', async () => {
-    AiAttendanceReportsAPI.requestFullExport.mockResolvedValue({
-      data: { id: 7, status: 'pending' },
-    });
-    AiAttendanceReportsAPI.fullExportStatus
-      .mockResolvedValueOnce({ data: { status: 'processing' } })
-      .mockResolvedValue({ data: { status: 'completed' } });
-    AiAttendanceReportsAPI.downloadFullExport.mockResolvedValue({
-      data: new Blob(),
-      headers: {},
+    AiAttendanceReportsAPI.fullExportStatus.mockResolvedValueOnce({
+      data: { status: 'processing' },
     });
     const wrapper = await mountPage();
     vi.useFakeTimers();
@@ -140,11 +138,34 @@ describe('AiAttendanceReports', () => {
 
     expect(AiAttendanceReportsAPI.requestFullExport).toHaveBeenCalledWith(
       'xlsx',
-      expect.any(Object)
+      expect.objectContaining({ include_messages: true })
     );
-    expect(AiAttendanceReportsAPI.exportFile).not.toHaveBeenCalled();
     expect(AiAttendanceReportsAPI.downloadFullExport).toHaveBeenCalledWith(7);
     expect(downloadBlob).toHaveBeenCalled();
+  });
+
+  it('shows the whole record when asked', async () => {
+    AiAttendanceReportsAPI.fetch.mockResolvedValue({
+      data: {
+        ...response.data,
+        themes: [['Nota fiscal', 1]],
+        payload: [
+          {
+            ...response.data.payload[0],
+            steps: ['IA orientou'],
+            done: '• IA orientou',
+          },
+        ],
+      },
+    });
+    const wrapper = await mountPage();
+
+    expect(wrapper.get('[data-testid="ai-themes"]').text()).toContain(
+      'Nota fiscal'
+    );
+    expect(wrapper.text()).not.toContain('IA orientou');
+    await wrapper.get('[data-testid="ai-details"]').trigger('click');
+    expect(wrapper.text()).toContain('IA orientou');
   });
 
   it('filters by the clicked card and exports with the same filter', async () => {
@@ -154,15 +175,20 @@ describe('AiAttendanceReports', () => {
       .get('[data-testid="ai-card-not_understood"]')
       .trigger('click');
     await flushPromises();
+    vi.useFakeTimers();
     await wrapper.get('[data-testid="ai-export-pdf"]').trigger('click');
-    await flushPromises();
+    await vi.advanceTimersByTimeAsync(3000);
+    vi.useRealTimers();
 
     expect(AiAttendanceReportsAPI.fetch).toHaveBeenLastCalledWith(
       expect.objectContaining({ outcome: 'not_understood' })
     );
-    expect(AiAttendanceReportsAPI.exportFile).toHaveBeenCalledWith(
+    expect(AiAttendanceReportsAPI.requestFullExport).toHaveBeenCalledWith(
       'pdf',
-      expect.objectContaining({ outcome: 'not_understood' })
+      expect.objectContaining({
+        outcome: 'not_understood',
+        include_messages: false,
+      })
     );
     expect(downloadBlob).toHaveBeenCalledWith(
       expect.any(Blob),

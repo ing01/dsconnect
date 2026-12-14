@@ -19,7 +19,7 @@ class DataExport < ApplicationRecord
     'conversations' => %w[created_from created_to status inbox_id],
     'projects' => %w[created_from created_to status],
     'team' => [],
-    AI_REPORT_KIND => %w[from to inbox_id outcome file_format]
+    AI_REPORT_KIND => %w[from to inbox_id outcome file_format include_messages]
   }.freeze
   ID_FILTERS = %w[team_id inbox_id].freeze
   DATE_FILTERS = %w[created_from created_to].freeze

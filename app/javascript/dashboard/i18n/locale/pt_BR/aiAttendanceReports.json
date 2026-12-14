@@ -26,13 +26,18 @@
       "NO_REQUEST": "Sem solicitação"
     },
     "FIELDS": {
-      "SUBJECT": "Cliente pediu",
+      "SUBJECT": "Motivo do contato",
       "SIGNAL": "Por que não entendeu",
       "REASON": "Motivo do repasse",
       "QUEUE": "Fila",
       "ASSIGNEE": "Atendente",
       "TICKET": "Chamado",
-      "RESOLUTION": "Resolução"
+      "RESOLUTION": "Resolução",
+      "DETAILS": "Detalhes",
+      "DONE": "O que foi feito",
+      "SITUATION": "Como está",
+      "PENDING": "Pendências",
+      "OVERVIEW": "Resumo"
     },
     "PAGE_OF": "Página {page} de {pages} ({count} conversas)",
     "PREVIOUS": "Anterior",
@@ -49,7 +54,29 @@
       "AUTO": "Automática"
     },
     "INCLUDE_MESSAGES": "Incluir as conversas completas",
-    "PREPARING": "Gerando o arquivo com as conversas completas. Fique nesta tela: o download começa sozinho.",
-    "SUMMARIZING": "{count} conversas ainda sem o resumo da IA. Clique em Aplicar daqui a pouco para atualizar."
+    "PREPARING": "Gerando o arquivo. Fique nesta tela: o download começa sozinho.",
+    "SUMMARIZING": "{count} conversas com a ficha da IA ainda por gerar ou atualizar. Clique em Aplicar daqui a pouco.",
+    "THEMES": "Assuntos mais frequentes",
+    "MORE": "Ver detalhes",
+    "LESS": "Ocultar detalhes",
+    "DURATION": "Duração: {value}"
+  },
+  "ATTENDANCE_RECORD": {
+    "EMPTY": "Ainda não há ficha deste atendimento.",
+    "OUTDATED": "Chegaram mensagens depois desta ficha.",
+    "GENERATE": "Gerar ficha",
+    "UPDATE": "Atualizar ficha",
+    "ERROR": "Não foi possível gerar a ficha. Confira se a IA está ativa em Integrações.",
+    "FIELDS": {
+      "PEDIDO": "Motivo do contato",
+      "DETALHES": "Detalhes",
+      "FEITO": "O que foi feito",
+      "SITUACAO": "Como está",
+      "RESOLUCAO": "Resolução",
+      "PENDENCIAS": "Pendências",
+      "RESUMO": "Resumo",
+      "FILA": "Fila",
+      "REPASSE": "Motivo do repasse"
+    }
   }
 }

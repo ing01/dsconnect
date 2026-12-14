@@ -11,7 +11,7 @@ class Api::V1::Accounts::AiAttendanceExportsController < Api::V1::Accounts::Base
   def create
     export = exports.create!(
       user: Current.user,
-      filters: params.permit(:from, :to, :inbox_id, :outcome, :file_format).to_h
+      filters: params.permit(:from, :to, :inbox_id, :outcome, :file_format, :include_messages).to_h
     )
     DataExports::GenerateJob.set(queue: :medium).perform_later(export.id)
     render json: payload(export), status: :accepted

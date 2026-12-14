@@ -15,7 +15,13 @@ module AttendantAgent::EventRouter
 
   def conversation_resolved(conversation)
     bot = AttendantAgent::Holding.inbox_bot(conversation.inbox)
-    AttendantAgent::ResetJob.perform_later(bot, conversation.id) if bot
+    return unless bot
+
+    AttendantAgent::ResetJob.perform_later(bot, conversation.id)
+    # A ficha do que a IA atendeu fecha com a resolucao, inclusive o que a equipe fez.
+    return unless conversation.messages.exists?(sender_type: 'AgentBot', sender_id: bot.id)
+
+    AiAttendanceReport::SummarizeJob.set(wait: 30.seconds).perform_later(conversation)
   end
 
   def human_reply?(message)

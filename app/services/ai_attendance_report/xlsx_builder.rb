@@ -8,7 +8,8 @@ class AiAttendanceReport::XlsxBuilder
   WIDTHS = {
     display_id: 11, started_at: 17, contact: 24, company: 24, inbox: 20, outcome_label: 21, not_understood_label: 14,
     signal: 45, subject: 55, handoff_reason: 45, queue: 16, assignee: 20, replies: 10, resolution: 60,
-    priority: 11, ticket: 34, status: 14
+    priority: 11, ticket: 34, status: 14, duration: 12, theme: 20, headline: 34, details: 60, done: 70,
+    situation: 45, pending: 45, overview: 80, customer_messages: 12
   }.freeze
 
   MESSAGE_HEADERS = %w[Conversa Cliente Data Autor Mensagem].freeze
@@ -49,6 +50,7 @@ class AiAttendanceReport::XlsxBuilder
       sheet.add_row([])
       sheet.add_row(%w[Indicador Quantidade], style: styles[:header])
       summary_lines(summary).each { |line| sheet.add_row(line, style: styles[:cell]) }
+      themes_block(sheet, styles)
       reasons_block(sheet, styles)
       sheet.column_widths(70, 14)
     end
@@ -58,6 +60,14 @@ class AiAttendanceReport::XlsxBuilder
     [['Conversas atendidas pela IA', summary[:total]]] +
       AiAttendanceReport::Builder::OUTCOMES.map { |key, label| [label, summary[key]] } +
       [['Com sinal de que a IA não entendeu', summary[:not_understood]]]
+  end
+
+  def themes_block(sheet, styles)
+    return if builder.themes.empty?
+
+    sheet.add_row([])
+    sheet.add_row(%w[Tema Quantidade], style: styles[:header])
+    builder.themes.each { |line| sheet.add_row(line, style: styles[:cell]) }
   end
 
   def reasons_block(sheet, styles)

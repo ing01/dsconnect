@@ -26,13 +26,18 @@
       "NO_REQUEST": "No request"
     },
     "FIELDS": {
-      "SUBJECT": "Customer asked",
+      "SUBJECT": "Reason for contact",
       "SIGNAL": "Why it did not understand",
       "REASON": "Handoff reason",
       "QUEUE": "Queue",
       "ASSIGNEE": "Agent",
       "TICKET": "Ticket",
-      "RESOLUTION": "Resolution"
+      "RESOLUTION": "Resolution",
+      "DETAILS": "Details",
+      "DONE": "What was done",
+      "SITUATION": "Current state",
+      "PENDING": "Pending items",
+      "OVERVIEW": "Summary"
     },
     "PAGE_OF": "Page {page} of {pages} ({count} conversations)",
     "PREVIOUS": "Previous",
@@ -49,7 +54,29 @@
       "AUTO": "Automatic"
     },
     "INCLUDE_MESSAGES": "Include full conversations",
-    "PREPARING": "Building the file with the full conversations. Stay on this page: the download starts by itself.",
-    "SUMMARIZING": "{count} conversations still without the AI summary. Click Apply in a moment to refresh."
+    "PREPARING": "Generating the file. Stay on this screen: the download starts on its own.",
+    "SUMMARIZING": "{count} conversations still need their AI record generated or updated. Click Apply in a moment.",
+    "THEMES": "Most frequent topics",
+    "MORE": "Show details",
+    "LESS": "Hide details",
+    "DURATION": "Duration: {value}"
+  },
+  "ATTENDANCE_RECORD": {
+    "EMPTY": "There is no record for this service yet.",
+    "OUTDATED": "New messages arrived after this record.",
+    "GENERATE": "Generate record",
+    "UPDATE": "Update record",
+    "ERROR": "Could not generate the record. Check that AI is enabled in Integrations.",
+    "FIELDS": {
+      "PEDIDO": "Reason for contact",
+      "DETALHES": "Details",
+      "FEITO": "What was done",
+      "SITUACAO": "Current state",
+      "RESOLUCAO": "Resolution",
+      "PENDENCIAS": "Pending items",
+      "RESUMO": "Summary",
+      "FILA": "Queue",
+      "REPASSE": "Handoff reason"
+    }
   }
 }

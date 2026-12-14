@@ -1,9 +1,12 @@
 require 'prawn'
 require 'prawn/table'
 
-# O PDF dos "Atendimentos da IA": capa com os indicadores, grafico do desfecho, motivos de
-# repasse e uma secao por situacao, com o que interessa revisar em cada uma.
+# O PDF dos "Atendimentos da IA": capa com os indicadores, grafico do desfecho, assuntos e
+# motivos de repasse, e a ficha de cada atendimento, agrupada por situacao.
 class AiAttendanceReport::PdfBuilder
+  include AiAttendanceReport::PdfFicha
+  include AiAttendanceReport::PdfTranscripts
+
   NAVY = '1F2A44'.freeze
   GRAY = '6B7280'.freeze
   LINE = 'E5E7EB'.freeze
@@ -14,16 +17,10 @@ class AiAttendanceReport::PdfBuilder
                   taken_over: 'Assumidas pela equipe', with_ai: 'Com a IA agora',
                   no_request: 'Sem solicitação' }.freeze
 
-  # [titulo, filtro das linhas, cor, titulo da ultima coluna, texto da ultima coluna]
+  # [situacao, titulo] das fichas, na ordem em que interessa revisar.
   SECTIONS = [
-    ['A IA não entendeu', ->(row) { row[:not_understood] }, :not_understood, 'Sinal', ->(row) { row[:signal] }],
-    ['Passadas ao suporte', ->(row) { row[:outcome] == :handed_off }, :handed_off, 'Motivo',
-     ->(row) { [row[:handoff_reason] || 'Motivo não informado', row[:queue] && "Fila: #{row[:queue]}"].compact.join("\n") }],
-    ['Resolvidas pela IA', ->(row) { row[:outcome] == :resolved }, :resolved, 'Resolução', ->(row) { row[:resolution] }],
-    ['Assumidas pela equipe', ->(row) { row[:outcome] == :taken_over }, :taken_over, 'Atendente', ->(row) { row[:assignee] }],
-    ['Com a IA agora', ->(row) { row[:outcome] == :with_ai }, :with_ai, 'Até aqui', ->(row) { row[:resolution] }],
-    ['Sem solicitação (só cumprimento ou agradecimento)', ->(row) { row[:outcome] == :no_request }, :no_request,
-     'Resposta da IA', ->(row) { row[:resolution] }]
+    [:handed_off, 'Passadas ao suporte'], [:resolved, 'Resolvidas pela IA'],
+    [:taken_over, 'Assumidas pela equipe'], [:with_ai, 'Com a IA agora']
   ].freeze
 
   # As fontes embutidas do PDF cobrem so' Windows-1252; emoji e afins derrubariam o arquivo.
@@ -36,6 +33,7 @@ class AiAttendanceReport::PdfBuilder
     header(pdf)
     cards(pdf)
     outcome_bar(pdf)
+    themes(pdf)
     reasons(pdf)
     sections(pdf)
     conversations(pdf) if include_messages
@@ -128,50 +126,46 @@ class AiAttendanceReport::PdfBuilder
     end
   end
 
+  def themes(pdf)
+    list = builder.themes
+    return if list.empty?
+
+    pdf.text 'Assuntos mais frequentes', size: 11, style: :bold, color: NAVY
+    pdf.move_down 6
+    pdf.text printable(list.map { |theme, count| "#{theme}: #{count}" }.join('   •   ')), size: 9
+    pdf.move_down 14
+  end
+
   def sections(pdf)
     rows = builder.rows
     return empty_notice(pdf) if rows.empty?
 
-    SECTIONS.each do |title, filter, color, last_header, last_value|
-      list = rows.select(&filter)
-      next if list.empty?
-
-      section_title(pdf, "#{title} (#{list.size})", COLORS[color])
-      data = list.map { |row| table_row(row, last_value.call(row)) }
-      section_table(pdf, [['Conversa', 'Início', 'Cliente', 'O que o cliente pediu', last_header]] + data, COLORS[color])
-    end
+    doubts(pdf, rows.select { |row| row[:not_understood] })
+    SECTIONS.each { |outcome, title| fichas(pdf, rows.select { |row| row[:outcome] == outcome }, title, COLORS[outcome]) }
+    greetings(pdf, rows.select { |row| row[:outcome] == :no_request })
   end
 
-  # Anexo ao fim: cada conversa inteira, mensagem a mensagem.
-  def conversations(pdf)
-    list = builder.transcripts
+  def fichas(pdf, list, title, color)
     return if list.empty?
 
-    pdf.start_new_page
-    pdf.text 'Conversas completas', size: 16, style: :bold, color: NAVY
-    list.each { |transcript| conversation(pdf, transcript) }
+    section_title(pdf, "#{title} (#{list.size})", color)
+    list.each { |row| ficha(pdf, row, color) }
   end
 
-  def conversation(pdf, transcript)
-    pdf.start_new_page if pdf.cursor < 80
-    pdf.move_down 14
-    pdf.text printable("##{transcript[:display_id]} - #{transcript[:contact]}"), size: 11, style: :bold, color: NAVY
-    pdf.stroke_color LINE
-    pdf.stroke_horizontal_rule
-    transcript[:messages].each { |message| chat_message(pdf, message) }
+  def doubts(pdf, list)
+    return if list.empty?
+
+    section_title(pdf, "A IA não entendeu (#{list.size})", COLORS[:not_understood])
+    data = list.map { |row| table_row(row, row[:signal]) }
+    section_table(pdf, [%w[Conversa Início Cliente Sinal]] + data, COLORS[:not_understood])
   end
 
-  def chat_message(pdf, message)
-    pdf.move_down 6
-    author = AiAttendanceReport::Transcript.author(message)
-    pdf.text printable("#{author} · #{message[:created_at]}"), size: 7.5, style: :bold, color: author_color(message)
-    pdf.text printable(AiAttendanceReport::Transcript.body(message)), size: 8.5, leading: 1
-  end
+  def greetings(pdf, list)
+    return if list.empty?
 
-  def author_color(message)
-    return COLORS[:taken_over] if message[:private]
-
-    { 'ai' => COLORS[:handed_off], 'agent' => COLORS[:resolved] }.fetch(message[:role], GRAY)
+    section_title(pdf, "Sem solicitação (só cumprimento ou agradecimento) (#{list.size})", COLORS[:no_request])
+    data = list.map { |row| table_row(row, row[:resolution]) }
+    section_table(pdf, [['Conversa', 'Início', 'Cliente', 'Resposta da IA']] + data, COLORS[:no_request])
   end
 
   def empty_notice(pdf)
@@ -188,13 +182,12 @@ class AiAttendanceReport::PdfBuilder
 
   def table_row(row, last)
     client = [row[:contact], row[:company]].compact.join("\n")
-    ["##{row[:display_id]}", row[:started_at], cell(client, 70), cell(row[:subject], 220), cell(last, 300)]
+    ["##{row[:display_id]}", row[:started_at], cell(client, 90), cell(last, 400)]
   end
 
   def section_table(pdf, data, color)
-    fixed = [48, 62, 120]
-    free = pdf.bounds.width - fixed.sum
-    pdf.table(data, header: true, column_widths: fixed + [free * 0.42, free * 0.58],
+    fixed = [48, 62, 170]
+    pdf.table(data, header: true, column_widths: fixed + [pdf.bounds.width - fixed.sum],
                     cell_style: { size: 7.5, padding: [4, 5], borders: [:bottom], border_color: LINE }) do |table|
       table.row(0).font_style = :bold
       table.row(0).text_color = color

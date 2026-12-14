@@ -15,9 +15,9 @@ RSpec.describe 'AI Attendance Exports API', type: :request do
                      message_type: :outgoing, content: 'Olá', sender: bot)
   end
 
-  def request_export(format, user = admin)
+  def request_export(format, user = admin, **extra)
     perform_enqueued_jobs(only: DataExports::GenerateJob) do
-      post url, params: { file_format: format }, headers: user.create_new_auth_token, as: :json
+      post url, params: { file_format: format, **extra }, headers: user.create_new_auth_token, as: :json
     end
     response.parsed_body['id']
   end
@@ -53,7 +53,7 @@ RSpec.describe 'AI Attendance Exports API', type: :request do
 
   it 'reports the limit instead of failing silently' do
     stub_const('AiAttendanceReport::Builder::MAX_TRANSCRIPTS', 0)
-    id = request_export('pdf')
+    id = request_export('pdf', include_messages: true)
 
     get "#{url}/#{id}", headers: admin.create_new_auth_token
 

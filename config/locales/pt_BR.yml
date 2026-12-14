@@ -635,6 +635,15 @@ pt_BR:
       playground_invalid_image: 'A imagem precisa ser PNG, JPEG, GIF ou WebP e ter até 3,5 MB.'
       unread_attachments: '[O cliente enviou um anexo que você não consegue ver: %{files}.]'
       audio_transcript: '[Áudio do cliente, transcrito: %{text}]'
+      record:
+        title: 'Ficha do atendimento (resumo da IA)'
+        pedido: 'Motivo do contato'
+        detalhes: 'Detalhes'
+        feito: 'O que foi feito'
+        situacao: 'Como está'
+        resolucao: 'Resolução'
+        pendencias: 'Pendências'
+        repasse: 'Repasse'
       fields:
         title: 'Título'
         category: 'Categoria'

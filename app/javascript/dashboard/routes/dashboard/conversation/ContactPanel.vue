@@ -24,6 +24,7 @@ import LinearIssuesList from 'dashboard/components/widgets/conversation/linear/I
 import LinearSetupCTA from 'dashboard/components/widgets/conversation/linear/LinearSetupCTA.vue';
 import TicketsList from 'dashboard/components/widgets/conversation/tickets/TicketsList.vue';
 import AutomationFlowRunsPanel from 'dashboard/components/widgets/conversation/AutomationFlowRunsPanel.vue';
+import AttendanceRecordPanel from 'dashboard/components/widgets/conversation/AttendanceRecordPanel.vue';
 
 const props = defineProps({
   conversationId: {
@@ -253,6 +254,22 @@ onMounted(() => {
               <ShopifyOrdersList :contact-id="contactId" />
             </AccordionItem>
           </div>
+          <div v-else-if="element.name === 'attendance_record'">
+            <AccordionItem
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.ATTENDANCE_RECORD')"
+              :is-open="isContactSidebarItemOpen('is_attendance_record_open')"
+              compact
+              @toggle="
+                value =>
+                  toggleSidebarUIState('is_attendance_record_open', value)
+              "
+            >
+              <AttendanceRecordPanel
+                v-if="isContactSidebarItemOpen('is_attendance_record_open')"
+                :conversation-id="conversationId"
+              />
+            </AccordionItem>
+          </div>
           <div v-else-if="element.name === 'tickets'">
             <AccordionItem
               :title="$t('CONVERSATION_SIDEBAR.ACCORDION.TICKETS')"
@@ -260,13 +277,18 @@ onMounted(() => {
               compact
               @toggle="value => toggleSidebarUIState('is_tickets_open', value)"
             >
-              <TicketsList :conversation-id="conversationId" :anchored="false" />
+              <TicketsList
+                :conversation-id="conversationId"
+                :anchored="false"
+              />
             </AccordionItem>
           </div>
           <div v-else-if="element.name === 'automation_flow_runs'">
             <AccordionItem
               :title="$t('CONVERSATION_SIDEBAR.ACCORDION.AUTOMATION_FLOW_RUNS')"
-              :is-open="isContactSidebarItemOpen('is_automation_flow_runs_open')"
+              :is-open="
+                isContactSidebarItemOpen('is_automation_flow_runs_open')
+              "
               compact
               @toggle="
                 value =>

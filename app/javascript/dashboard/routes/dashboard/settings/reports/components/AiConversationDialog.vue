@@ -10,6 +10,7 @@ import { useAlert } from 'dashboard/composables';
 import AiAttendanceReportsAPI from 'dashboard/api/aiAttendanceReports';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import AttendanceRecordView from 'dashboard/components/widgets/conversation/AttendanceRecordView.vue';
 
 const { t } = useI18n();
 
@@ -73,6 +74,15 @@ defineExpose({ open });
       class="flex flex-col gap-2 overflow-y-auto max-h-[60vh] min-w-0"
       data-testid="ai-conversation"
     >
+      <div
+        v-if="conversation.record"
+        class="p-3 border rounded-xl border-n-weak bg-n-solid-1 shrink-0"
+      >
+        <AttendanceRecordView
+          :record="conversation.record"
+          :handoff="conversation.handoff"
+        />
+      </div>
       <template v-for="message in conversation.messages" :key="message.id">
         <p
           v-if="message.role === 'activity'"
