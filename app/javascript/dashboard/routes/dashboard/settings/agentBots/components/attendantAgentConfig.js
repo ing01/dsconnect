@@ -30,6 +30,7 @@ export const attendantConfigFromBot = (bot = {}) => {
     holdingQueueId: asId(config.holding_queue_id),
     ticketTeamId: asId(config.ticket_team_id),
     ticketColumnId: asId(config.ticket_column_id),
+    handoffColumnId: asId(config.handoff_column_id),
   };
 };
 
@@ -46,6 +47,7 @@ export const attendantPayload = form => {
       holding_queue_id: asId(form.holdingQueueId),
       ticket_team_id: asId(form.ticketTeamId),
       ticket_column_id: form.ticketTeamId ? asId(form.ticketColumnId) : null,
+      handoff_column_id: form.ticketTeamId ? asId(form.handoffColumnId) : null,
     },
   };
   const token = (form.authToken || '').trim();

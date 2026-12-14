@@ -87,6 +87,7 @@ class AgentBot < ApplicationRecord
   #   default_queue_id - para onde vai o chat quando o agente pede uma fila que nao existe, ou falha
   #   holding_queue_id - fila em que o chat fica enquanto o agente atende (ex.: "IA & Triagem"), so
   #                      para a equipe ver de onde veio; nao distribui (Queues::DistributionService)
+  #   handoff_column_id - Estagio (da mesma Mesa) para onde o chamado vai quando o agente pede uma pessoa
   #   ticket_team_id / ticket_column_id - Mesa e Estagio dos chamados que o DSConnect abre pelo agente
   def attendant_timeout
     value = bot_config['timeout_seconds'].to_i

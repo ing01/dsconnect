@@ -36,6 +36,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
           holding_queue_id: '9',
           ticket_team_id: 7,
           ticket_column_id: '65',
+          handoff_column_id: '2',
         },
       })
     ).toEqual({
@@ -46,6 +47,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
       holdingQueueId: 9,
       ticketTeamId: 7,
       ticketColumnId: 65,
+      handoffColumnId: 2,
     });
   });
 
@@ -58,6 +60,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
         holdingQueueId: 9,
         ticketTeamId: 7,
         ticketColumnId: 65,
+        handoffColumnId: 2,
       })
     );
 
@@ -69,6 +72,7 @@ describe('Agente de atendimento: configuracao do bot', () => {
         holding_queue_id: 9,
         ticket_team_id: 7,
         ticket_column_id: 65,
+        handoff_column_id: 2,
       },
     });
     expect(attendantPayload(form({ authToken: '' }))).not.toHaveProperty(

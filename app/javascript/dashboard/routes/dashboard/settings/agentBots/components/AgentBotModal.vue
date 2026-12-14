@@ -538,6 +538,29 @@ defineExpose({ dialogRef });
               {{ $t('AGENT_BOTS.FORM.ATTENDANT.TICKET_HELP') }}
             </span>
           </div>
+          <div class="flex flex-col gap-1">
+            <label class="mb-0.5 text-sm font-medium text-n-slate-12">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.HANDOFF_COLUMN') }}
+            </label>
+            <select
+              v-model="formState.handoffColumnId"
+              :disabled="!formState.ticketTeamId"
+            >
+              <option :value="null">
+                {{ $t('AGENT_BOTS.FORM.ATTENDANT.HANDOFF_COLUMN_NONE') }}
+              </option>
+              <option
+                v-for="column in ticketColumns"
+                :key="column.id"
+                :value="column.id"
+              >
+                {{ column.name }}
+              </option>
+            </select>
+            <span class="text-xs text-n-slate-11">
+              {{ $t('AGENT_BOTS.FORM.ATTENDANT.HANDOFF_COLUMN_HELP') }}
+            </span>
+          </div>
         </div>
 
         <div v-if="formState.botType === 'flow'" class="flex flex-col gap-1">

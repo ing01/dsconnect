@@ -1,4 +1,5 @@
 # O que o DSConnect faz com a resposta do Agente de atendimento:
+#   classification           - prioridade e complexidade (ver AttendantAgent::Classification).
 #   reply (texto)            - envia ao cliente, como mensagem do bot. Vazio/nulo: nao envia nada
 #                              (normal quando o cliente mandou varias mensagens seguidas).
 #   actions[type=ticket]     - liga o chamado ja aberto ao chat, ou abre o que ficou pendente.
@@ -18,10 +19,16 @@ class AttendantAgent::ResponseHandler
     post_reply(data[:reply]) if held
     ticket_actions = AttendantAgent::TicketActions.new(conversation: conversation, bot: bot)
     actions.select { |action| action[:type].to_s == 'ticket' }.each { |action| ticket_actions.apply(action) }
-    handoff(data, actions) if held
+    classify_and_handoff(data, actions) if held
   end
 
   private
+
+  # A classificacao vem antes: quem pegar a conversa ja' a encontra classificada.
+  def classify_and_handoff(data, actions)
+    AttendantAgent::Classification.new(conversation: conversation, data: data[:classification]).apply
+    handoff(data, actions)
+  end
 
   def post_reply(reply)
     text = reply.is_a?(Hash) ? reply['text'] : reply

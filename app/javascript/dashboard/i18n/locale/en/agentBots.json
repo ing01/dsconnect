@@ -120,6 +120,9 @@
         "HOLDING_QUEUE_HELP": "The conversation stays in this queue while the agent talks to the customer, only so the team knows it is with the AI. Nobody receives the conversation through this queue: when the agent asks for a person, it moves to the requested queue.",
         "TICKET_TEAM": "Tickets Mesa",
         "TICKET_COLUMN": "Tickets stage",
+        "HANDOFF_COLUMN": "Stage when handing over to support",
+        "HANDOFF_COLUMN_NONE": "Do not move the ticket",
+        "HANDOFF_COLUMN_HELP": "When the agent asks for a person, the ticket of this conversation moves to this stage (e.g. Waiting in queue). A ticket that already has an assignee is not moved.",
         "NONE": "None",
         "FIRST_COLUMN": "First stage of the Mesa",
         "TICKET_HELP": "Where DSConnect opens the ticket when the agent could not open it."

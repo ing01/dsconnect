@@ -120,6 +120,9 @@
         "HOLDING_QUEUE_HELP": "A conversa fica nesta fila enquanto o agente conversa com o cliente, só para a equipe saber que ela está com a IA. Ninguém recebe a conversa por esta fila: quando o agente pede uma pessoa, ela vai para a fila pedida.",
         "TICKET_TEAM": "Mesa dos chamados",
         "TICKET_COLUMN": "Estágio dos chamados",
+        "HANDOFF_COLUMN": "Estágio ao passar para o suporte",
+        "HANDOFF_COLUMN_NONE": "Não mover o chamado",
+        "HANDOFF_COLUMN_HELP": "Quando o agente pede uma pessoa, o chamado do atendimento vai para este estágio (ex.: Em fila de atendimento). Chamado que já tem responsável não é movido.",
         "NONE": "Nenhuma",
         "FIRST_COLUMN": "Primeiro estágio da Mesa",
         "TICKET_HELP": "Onde o DSConnect abre o chamado quando o agente não conseguiu abrir."

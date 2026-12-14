@@ -62,7 +62,7 @@ class AttendantAgent::ReplyJob < ApplicationJob
   def ask_agent(bot, message, transcripts)
     unread = AttendantAgent::Images.new(bot: bot, message: message).perform.reject { |attachment| transcripts.key?(attachment) }
     payload = AttendantAgent::PayloadBuilder.new(message: message, unread_attachments: unread,
-                                                 audio_transcripts: transcripts.values).perform
+                                                 audio_transcripts: transcripts.values, bot: bot).perform
     AttendantAgent::Client.new(bot).send_message(payload)
   end
 

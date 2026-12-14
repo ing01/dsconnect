@@ -16,6 +16,11 @@ class AttendantAgent::TicketActions
 
   delegate :account, to: :conversation
 
+  # O chamado deste atendimento: o aberto mais recente ligado a conversa.
+  def self.current_ticket(conversation)
+    conversation.tickets.open.reorder(created_at: :desc).first
+  end
+
   def apply(action)
     case action[:status].to_s
     when 'created' then link(find_ticket(action))

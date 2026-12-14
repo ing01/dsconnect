@@ -15,7 +15,8 @@ class AttendantAgent::PayloadBuilder
   # imagem grande demais...). Sem esse aviso no texto, a mensagem so' com anexo
   # chegaria vazia e o agente ficaria calado.
   # `audio_transcripts`: o que o cliente disse nos audios desta mensagem (AttendantAgent::Audios).
-  pattr_initialize [:message!, :unread_attachments, :audio_transcripts]
+  # `bot`: define quais complexidades o agente pode escolher (as da Mesa dos chamados dele).
+  pattr_initialize [:message!, :unread_attachments, :audio_transcripts, :bot]
 
   delegate :conversation, to: :message
 
@@ -28,8 +29,12 @@ class AttendantAgent::PayloadBuilder
       ticketNumber: ticket_number,
       customer: customer,
       history: history,
-      # Aceito e ignorado pelo agente: so' para quem le o log dele.
-      metadata: { displayId: conversation.display_id, inbox: conversation.inbox&.name, attachments: attachments }
+      # Fora do contrato validado do agente, que aceita qualquer coisa aqui: `complexities`
+      # e' a lista de onde ele tira o `classification.complexityId`.
+      metadata: {
+        displayId: conversation.display_id, inbox: conversation.inbox&.name, attachments: attachments,
+        complexities: complexities
+      }
     }.compact
   end
 
@@ -85,6 +90,13 @@ class AttendantAgent::PayloadBuilder
 
   def attachments
     message.attachments.map { |attachment| { type: attachment.file_type, url: attachment.file_url } }
+  end
+
+  def complexities
+    team_id = bot&.attendant_setting_id('ticket_team_id')
+    list = conversation.account.ticket_complexities.active
+    list = list.available_for_team(team_id) if team_id
+    list.ordered.map { |complexity| { id: complexity.id, name: complexity.name } }
   end
 
   # As ultimas mensagens antes desta, da mais antiga para a mais nova. Notas internas

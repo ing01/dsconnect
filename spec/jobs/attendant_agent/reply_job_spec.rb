@@ -330,6 +330,78 @@ RSpec.describe AttendantAgent::ReplyJob do
     expect(stub).to have_been_requested
   end
 
+  describe 'classificacao e estagios do chamado' do
+    let(:conversation) { new_conversation }
+    let!(:complexity) do
+      account.ticket_complexities.create!(name: 'Analise longa').tap { |item| item.replace_teams!([team.id]) }
+    end
+    let(:ticket) do
+      create(:ticket, account: account, ticket_column: column, priority: 'medium', assignee: nil).tap do |item|
+        TicketConversation.create!(ticket: item, conversation: conversation, account: account)
+      end
+    end
+
+    before { bot.update!(bot_config: bot.bot_config.merge('handoff_column_id' => queue_column.id.to_s)) }
+
+    def queue_column
+      @queue_column ||= create(:ticket_column, team: team, name: 'Em fila de atendimento')
+    end
+
+    def answer_and_run(body)
+      ticket
+      agent_answers({ reply: 'Ok.', handoff: { required: false } }.merge(body))
+      described_class.perform_now(customer_says(conversation, 'o caixa travou'))
+    end
+
+    it 'grava a prioridade na conversa e prioridade e complexidade no chamado' do
+      answer_and_run(classification: { priority: 'high', complexityId: complexity.id })
+
+      expect(conversation.reload.priority).to eq('high')
+      expect(ticket.reload.priority).to eq('high')
+      expect(ticket.ticket_complexity).to eq(complexity)
+    end
+
+    it 'sem classificacao, ou com valor invalido, nada muda' do
+      answer_and_run(classification: { priority: 'altissima', complexityId: 0 })
+
+      expect(conversation.reload.priority).to be_nil
+      expect(ticket.reload.priority).to eq('medium')
+      expect(ticket.ticket_complexity).to be_nil
+    end
+
+    it 'no handoff o chamado vai para o estagio de fila, ja classificado' do
+      answer_and_run(handoff: { required: true, queue: 'suporte' }, classification: { priority: 'baixa' })
+
+      expect(ticket.reload.ticket_column_id).to eq(queue_column.id)
+      expect(ticket.priority).to eq('low')
+      expect(conversation.reload).to be_open
+    end
+
+    it 'sem handoff o chamado fica onde esta' do
+      answer_and_run({})
+
+      expect(ticket.reload.ticket_column_id).to eq(column.id)
+    end
+
+    it 'chamado que ja tem responsavel nao e movido no handoff' do
+      ticket.update!(assignee: create(:user, account: account))
+
+      answer_and_run(handoff: { required: true, queue: 'suporte' })
+
+      expect(ticket.reload.ticket_column_id).to eq(column.id)
+    end
+
+    it 'manda ao agente as complexidades da Mesa dos chamados' do
+      account.ticket_complexities.create!(name: 'De outra Mesa')
+
+      answer_and_run({})
+
+      expect(WebMock).to(have_requested(:post, agent_url).with do |request|
+        JSON.parse(request.body)['metadata']['complexities'] == [{ 'id' => complexity.id, 'name' => 'Analise longa' }]
+      end)
+    end
+  end
+
   describe 'anexos' do
     let(:conversation) { new_conversation }
     let(:images_url) { "https://agente.test/v1/dsconnect/chats/#{conversation.id}/images" }

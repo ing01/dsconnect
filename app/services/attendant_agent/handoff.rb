@@ -41,7 +41,23 @@ class AttendantAgent::Handoff
     conversation.dispatch_bot_handoff_event
     # Mesma fila de antes nao dispara a distribuicao sozinha (ela olha a troca de fila).
     ::Queues::AutoAssignJob.perform_later(conversation) if queue && !conversation.saved_change_to_queue_id? && conversation.assignee_id.blank?
+    move_ticket_to_queue_stage
     post_note(queue)
+  end
+
+  # O chamado do atendimento vai para o "Estagio ao passar para o suporte" do robo. Chamado
+  # que ja tem responsavel nao e' mexido: alguem esta trabalhando nele. Uma exigencia do
+  # estagio que o chamado nao cumpra nao pode travar o handoff.
+  def move_ticket_to_queue_stage
+    ticket = AttendantAgent::TicketActions.current_ticket(conversation)
+    return if ticket.blank? || ticket.assignee_id.present?
+
+    column = ticket.team.ticket_columns.find_by(id: bot.attendant_setting_id('handoff_column_id'))
+    return if column.blank? || ticket.ticket_column_id == column.id
+
+    ticket.move_to!(ticket_column: column, position: (column.tickets.maximum(:position) || -1) + 1)
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e, account: conversation.account).capture_exception
   end
 
   def target_queue

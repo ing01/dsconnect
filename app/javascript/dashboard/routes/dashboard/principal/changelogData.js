@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-classification-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Agente de atendimento: prioridade, complexidade e estágio de fila',
+    description:
+      'O DSConnect passa a gravar a prioridade e a complexidade analisadas pela IA na conversa e no chamado (a parte da IA depende de atualização do agente). Em Configurações > Robôs há o novo campo "Estágio ao passar para o suporte": quando a IA chama uma pessoa, o chamado sem responsável vai para esse estágio.',
+  },
+  {
     id: 'ticket-assignee-from-conversation-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',
