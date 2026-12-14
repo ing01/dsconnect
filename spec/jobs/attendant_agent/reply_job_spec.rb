@@ -155,6 +155,18 @@ RSpec.describe AttendantAgent::ReplyJob do
       expect(conversation.reload).to be_pending
     end
 
+    it 'com a fila atrasada, so a mensagem mais nova chama o agente' do
+      first = customer_says(conversation, 'meu sistema travou')
+      last = customer_says(conversation, 'ajuda')
+      agent_answers(reply: 'Vou verificar.', handoff: { required: false })
+
+      described_class.perform_now(first)
+      expect(WebMock).not_to have_requested(:post, agent_url)
+
+      described_class.perform_now(last)
+      expect(WebMock).to have_requested(:post, agent_url).once
+    end
+
     it 'resposta vazia nao manda nada e a conversa continua com o agente' do
       message = customer_says(conversation, 'oi')
       agent_answers(reply: nil, handoff: { required: false })
@@ -514,6 +526,21 @@ RSpec.describe AttendantAgent::ReplyJob do
       described_class.perform_now(message)
 
       expect(agent_text['history'].last['text']).to eq('[Áudio do cliente, transcrito: meu sistema nao abre]')
+    end
+
+    it 'os anexos das mensagens puladas vao junto com a mais nova' do
+      image_stub = stub_request(:post, images_url).to_return(status: 200, body: { ok: true }.to_json)
+      agent_answers(reply: 'Vi.', handoff: { required: false })
+      customer_sends('sample.png', :image, 'image/png')
+      customer_sends('sample.mp3', :audio, 'audio/mpeg')
+      customer_sends('sample.pdf', :file, 'application/pdf')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: '' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(customer_says(conversation, 'e ai?'))
+
+      expect(image_stub).to have_been_requested.once
+      expect(agent_text['text']).to start_with('e ai?').and include('sample.mp3', 'sample.pdf')
     end
 
     it 'anexo que nao e imagem nao vai para a rota de imagens, so o aviso no texto' do

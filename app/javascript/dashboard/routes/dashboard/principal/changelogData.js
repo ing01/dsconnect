@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendant-agent-single-reply-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'A IA não responde várias vezes seguidas quando há atraso',
+    description:
+      'Se o cliente mandou várias mensagens antes de a IA conseguir responder, agora ela responde uma vez só, considerando todas, inclusive as imagens e os áudios enviados.',
+  },
+  {
     id: 'attendance-record-queue-fix-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',
