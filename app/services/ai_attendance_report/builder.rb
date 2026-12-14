@@ -29,8 +29,8 @@ class AiAttendanceReport::Builder
     taken_over: 'Assumida pela equipe', with_ai: 'Com a IA agora', no_request: 'Sem solicitação'
   }.freeze
 
-  # Quantos resumos pedir a cada abertura do relatorio.
-  SUMMARIES_PER_VIEW = 200
+  # Quantas fichas pedir a cada abertura do relatorio (geradas uma por vez).
+  SUMMARIES_PER_VIEW = 100
 
   STATUSES = { 'open' => 'Aberta', 'pending' => 'Pendente', 'snoozed' => 'Adiada', 'resolved' => 'Resolvida' }.freeze
   PRIORITIES = { 'low' => 'Baixa', 'medium' => 'Média', 'high' => 'Alta', 'urgent' => 'Urgente' }.freeze
@@ -86,7 +86,7 @@ class AiAttendanceReport::Builder
   # Pede a IA o resumo das conversas que ainda nao tem. Devolve quantas faltam.
   def request_summaries
     missing = all_rows.reject { |row| row[:summarized] }
-    missing.first(SUMMARIES_PER_VIEW).each { |row| enqueue_summary(row) }
+    AiAttendanceReport::BackfillJob.start(account, missing.first(SUMMARIES_PER_VIEW).pluck(:id))
     missing.size
   end
 
@@ -99,15 +99,6 @@ class AiAttendanceReport::Builder
   end
 
   private
-
-  def enqueue_summary(row)
-    # Abrir o relatorio de novo nao repete o pedido que ainda esta na fila.
-    key = "ai_report_summary:#{row[:id]}:#{row[:last_message_id]}"
-    return unless Rails.cache.write(key, true, unless_exist: true, expires_in: 10.minutes)
-
-    conversation = account.conversations.find(row[:id])
-    AiAttendanceReport::SummarizeJob.perform_later(conversation)
-  end
 
   def all_rows
     @all_rows ||= build_rows

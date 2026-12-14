@@ -27,11 +27,12 @@ module Llm::Config
       InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_MODEL')&.value.presence || DEFAULT_MODEL
     end
 
-    def with_api_key(api_key, api_base: nil)
+    def with_api_key(api_key, api_base: nil, **options)
       initialize!
       context = RubyLLM.context do |config|
         config.openai_api_key = api_key
         config.openai_api_base = api_base
+        options.each { |name, value| config.public_send("#{name}=", value) }
       end
 
       yield context

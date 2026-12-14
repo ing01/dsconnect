@@ -59,6 +59,12 @@ class AiAttendanceReport::SummaryService < Captain::BaseTaskService
     true
   end
 
+  # O padrao (5 minutos e 3 novas tentativas) prendia um trabalhador por quase meia hora.
+  # A ficha nao e' urgente: falhou, fica para a proxima.
+  def llm_options
+    { request_timeout: 60, max_retries: 0 }
+  end
+
   def event_name
     'ai_attendance_summary'
   end

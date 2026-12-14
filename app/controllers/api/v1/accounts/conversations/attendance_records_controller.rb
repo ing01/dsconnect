@@ -6,7 +6,7 @@ class Api::V1::Accounts::Conversations::AttendanceRecordsController < Api::V1::A
   end
 
   def create
-    AiAttendanceReport::SummarizeJob.set(queue: :medium).perform_later(@conversation, force: true)
+    AiAttendanceReport::SummarizeJob.set(queue: :default).perform_later(@conversation, force: true)
     head :accepted
   end
 end

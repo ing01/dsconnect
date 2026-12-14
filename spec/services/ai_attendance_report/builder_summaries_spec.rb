@@ -89,12 +89,28 @@ RSpec.describe AiAttendanceReport::Builder do
       .to have_enqueued_job(AiAttendanceReport::SummarizeJob)
   end
 
-  it 'asks for the missing records' do
+  it 'asks for the missing records in a single chain per account' do
     message(:incoming, 'Não consigo emitir a nota')
     message(:outgoing, 'Tente de novo.', sender: bot)
+    Redis::Alfred.delete(AiAttendanceReport::BackfillJob.lock_key(account.id))
+    builder = described_class.new(account: account, params: {})
 
-    expect { described_class.new(account: account, params: {}).request_summaries }
-      .to have_enqueued_job(AiAttendanceReport::SummarizeJob)
+    expect { 2.times { builder.request_summaries } }.to have_enqueued_job(AiAttendanceReport::BackfillJob).once.on_queue('deferred')
+  end
+
+  it 'makes one record at a time and stops when the AI keeps failing' do
+    message(:incoming, 'Não consigo emitir a nota')
+    stub_ai(nil)
+
+    expect { AiAttendanceReport::BackfillJob.perform_now(account.id, [conversation.id, 0]) }
+      .to have_enqueued_job(AiAttendanceReport::BackfillJob).with(account.id, [0], 1)
+    expect { AiAttendanceReport::BackfillJob.perform_now(account.id, [conversation.id, 0], 2) }
+      .not_to have_enqueued_job(AiAttendanceReport::BackfillJob)
+  end
+
+  it 'does not let a hanging AI call hold a worker' do
+    expect(Llm::Config.with_api_key('chave', request_timeout: 60, max_retries: 0, &:config))
+      .to have_attributes(request_timeout: 60, max_retries: 0)
   end
 
   it 'sends the conversation to the AI and reads the answer' do

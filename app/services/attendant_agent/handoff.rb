@@ -45,7 +45,7 @@ class AttendantAgent::Handoff
     move_ticket_to_queue_stage
     post_note(queue)
     # A ficha do atendimento vai em seguida, em outra nota (a IA leva alguns segundos).
-    AiAttendanceReport::SummarizeJob.set(queue: :medium).perform_later(conversation, post_note: true)
+    AiAttendanceReport::SummarizeJob.set(queue: :default).perform_later(conversation, post_note: true)
   end
 
   # O chamado do atendimento vai para o "Estagio ao passar para o suporte" do robo. Chamado

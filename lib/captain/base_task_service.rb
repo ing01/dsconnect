@@ -75,7 +75,7 @@ class Captain::BaseTaskService
   def execute_ruby_llm_request(model:, messages:, schema: nil, tools: [])
     credential = llm_credential
 
-    Llm::Config.with_api_key(credential[:api_key], api_base: api_base) do |context|
+    Llm::Config.with_api_key(credential[:api_key], api_base: api_base, **llm_options) do |context|
       chat = build_chat(context, model: model, messages: messages, schema: schema, tools: tools)
 
       conversation_messages = messages.reject { |m| m[:role] == 'system' }
@@ -87,6 +87,11 @@ class Captain::BaseTaskService
   rescue StandardError => e
     capture_llm_exception(e, credential: credential)
     { error: e.message, request_messages: messages }
+  end
+
+  # Ajustes do ruby_llm so' para esta tarefa (ex.: `request_timeout`).
+  def llm_options
+    {}
   end
 
   def build_chat(context, model:, messages:, schema: nil, tools: [])

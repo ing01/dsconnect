@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attendance-record-queue-fix-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'Atribuição e transcrição de áudio voltam a ser imediatas',
+    description:
+      'Os resumos do relatório Atendimentos da IA ocupavam o processamento em segundo plano e atrasavam a atribuição de conversas e a transcrição dos áudios. Agora eles são gerados um por vez, sem atrapalhar o atendimento.',
+  },
+  {
     id: 'attendance-record-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',
