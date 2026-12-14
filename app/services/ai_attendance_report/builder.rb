@@ -6,8 +6,11 @@
 class AiAttendanceReport::Builder
   MAX_ROWS = 5_000
   BATCH_SIZE = 200
+  # Exportar as conversas completas custa bem mais: o teto e' menor.
+  MAX_TRANSCRIPTS = 500
 
   class TooManyRows < StandardError; end
+  class TooManyTranscripts < StandardError; end
 
   # chave da linha => rotulo da coluna (a ordem e a da planilha).
   COLUMNS = [
@@ -35,6 +38,15 @@ class AiAttendanceReport::Builder
     return all_rows.select { |row| row[:not_understood] } if wanted == 'not_understood'
 
     all_rows.select { |row| row[:outcome].to_s == wanted }
+  end
+
+  # As conversas completas das linhas do filtro, na mesma ordem.
+  def transcripts
+    ids = rows.pluck(:id)
+    raise TooManyTranscripts if ids.size > MAX_TRANSCRIPTS
+
+    found = account.conversations.where(id: ids).includes(:contact).index_by(&:id)
+    ids.filter_map { |id| found[id] && AiAttendanceReport::Transcript.new(conversation: found[id]).perform }
   end
 
   # Os totais sao sempre do periodo inteiro: nao mudam ao filtrar por desfecho.

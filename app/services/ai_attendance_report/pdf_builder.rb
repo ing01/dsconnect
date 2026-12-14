@@ -25,7 +25,7 @@ class AiAttendanceReport::PdfBuilder
   # As fontes embutidas do PDF cobrem so' Windows-1252; emoji e afins derrubariam o arquivo.
   SUBSTITUTIONS = { '‘' => "'", '’' => "'", '“' => '"', '”' => '"', '–' => '-', '—' => '-', '…' => '...' }.freeze
 
-  pattr_initialize [:builder!, :generated_by!]
+  pattr_initialize [:builder!, :generated_by!, :include_messages]
 
   def render
     pdf = Prawn::Document.new(page_size: 'A4', page_layout: :landscape, margin: 30)
@@ -34,6 +34,7 @@ class AiAttendanceReport::PdfBuilder
     outcome_bar(pdf)
     reasons(pdf)
     sections(pdf)
+    conversations(pdf) if include_messages
     pdf.number_pages('<page> / <total>', at: [pdf.bounds.right - 60, -12], size: 7, color: GRAY)
     pdf.render
   end
@@ -135,6 +136,38 @@ class AiAttendanceReport::PdfBuilder
       data = list.map { |row| table_row(row, last_value.call(row)) }
       section_table(pdf, [['Conversa', 'Início', 'Cliente', 'O que o cliente pediu', last_header]] + data, COLORS[color])
     end
+  end
+
+  # Anexo ao fim: cada conversa inteira, mensagem a mensagem.
+  def conversations(pdf)
+    list = builder.transcripts
+    return if list.empty?
+
+    pdf.start_new_page
+    pdf.text 'Conversas completas', size: 16, style: :bold, color: NAVY
+    list.each { |transcript| conversation(pdf, transcript) }
+  end
+
+  def conversation(pdf, transcript)
+    pdf.start_new_page if pdf.cursor < 80
+    pdf.move_down 14
+    pdf.text printable("##{transcript[:display_id]} - #{transcript[:contact]}"), size: 11, style: :bold, color: NAVY
+    pdf.stroke_color LINE
+    pdf.stroke_horizontal_rule
+    transcript[:messages].each { |message| chat_message(pdf, message) }
+  end
+
+  def chat_message(pdf, message)
+    pdf.move_down 6
+    author = AiAttendanceReport::Transcript.author(message)
+    pdf.text printable("#{author} · #{message[:created_at]}"), size: 7.5, style: :bold, color: author_color(message)
+    pdf.text printable(AiAttendanceReport::Transcript.body(message)), size: 8.5, leading: 1
+  end
+
+  def author_color(message)
+    return COLORS[:taken_over] if message[:private]
+
+    { 'ai' => COLORS[:handed_off], 'agent' => COLORS[:resolved] }.fetch(message[:role], GRAY)
   end
 
   def empty_notice(pdf)

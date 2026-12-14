@@ -27,6 +27,17 @@ RSpec.describe 'AI Attendance Reports API', type: :request do
     expect(response.parsed_body['payload'].first).not_to have_key('sort_at')
   end
 
+  it 'returns the whole conversation only when the AI attended it' do
+    attended = account.conversations.first
+    other = create(:conversation, account: account)
+
+    get "#{url}/#{attended.display_id}", headers: admin.create_new_auth_token
+    expect(response.parsed_body['messages'].pluck('role', 'content')).to include(%w[ai Olá])
+
+    get "#{url}/#{other.display_id}", headers: admin.create_new_auth_token
+    expect(response).to have_http_status(:not_found)
+  end
+
   it 'exports the spreadsheet and the PDF' do
     get "#{url}/export", params: { format_type: 'xlsx' }, headers: admin.create_new_auth_token
     expect(response.headers['Content-Disposition']).to include('atendimentos-ia-', '.xlsx')

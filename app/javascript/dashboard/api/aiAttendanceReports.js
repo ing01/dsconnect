@@ -13,6 +13,11 @@ class AiAttendanceReportsAPI extends ApiClient {
     return axios.get(this.url, { params });
   }
 
+  // A conversa inteira, pelo número dela.
+  conversation(displayId) {
+    return axios.get(`${this.url}/${displayId}`);
+  }
+
   exportFile(format, params = {}) {
     return axios.get(`${this.url}/export`, {
       params: { ...params, format_type: format },

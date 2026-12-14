@@ -35,6 +35,18 @@
     },
     "PAGE_OF": "Página {page} de {pages} ({count} conversas)",
     "PREVIOUS": "Anterior",
-    "NEXT": "Próxima"
+    "NEXT": "Próxima",
+    "CONVERSATION": {
+      "VIEW": "Ver conversa",
+      "CLOSE": "Fechar",
+      "OPEN_FULL": "Abrir na tela de conversas",
+      "PRIVATE": "nota interna",
+      "CUSTOMER": "Cliente",
+      "AI": "IA",
+      "AGENT": "Equipe",
+      "ERROR": "Não foi possível carregar a conversa.",
+      "AUTO": "Automática"
+    },
+    "INCLUDE_MESSAGES": "Incluir as conversas completas"
   }
 }

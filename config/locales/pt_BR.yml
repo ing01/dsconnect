@@ -352,6 +352,7 @@ pt_BR:
         in_progress: Esta Mesa já possui um estágio "Em atendimento".
     ai_attendance_report:
       too_many_rows: Este período tem mais de %{limit} atendimentos da IA. Restrinja o período ou os filtros.
+      too_many_transcripts: Para exportar as conversas completas, o limite é de %{limit}. Restrinja o período ou os filtros.
     chat_detail_report:
       too_many_rows: Este período tem mais de %{limit} chats. Restrinja o período ou os filtros.
     data_export:

@@ -90,6 +90,29 @@ RSpec.describe AiAttendanceReport::Builder do
     expect(pdf).to start_with('%PDF')
   end
 
+  it 'adds the full conversations to both files when asked' do
+    conversation = ai_conversation
+    message(conversation, :incoming, '=SOMA(1) A nota foi rejeitada')
+    bot_reply(conversation, 'Vou verificar.')
+    bot_reply(conversation, 'Motivo: erro na nota', private: true)
+    builder = described_class.new(account: account, params: {})
+
+    xlsx = AiAttendanceReport::XlsxBuilder.new(builder: builder, include_messages: true).render
+    sheet = Roo::Excelx.new(StringIO.new(xlsx)).sheet('Mensagens')
+    pdf = AiAttendanceReport::PdfBuilder.new(builder: builder, generated_by: 'Ana', include_messages: true).render
+
+    expect(sheet.column(5)).to include('=SOMA(1) A nota foi rejeitada', 'Vou verificar.', 'Motivo: erro na nota')
+    expect(sheet.column(4)).to include("IA - #{bot.name} (nota interna)")
+    expect(pdf.bytesize).to be > AiAttendanceReport::PdfBuilder.new(builder: builder, generated_by: 'Ana').render.bytesize
+  end
+
+  it 'refuses too many full conversations' do
+    bot_reply(ai_conversation, 'Olá')
+    stub_const('AiAttendanceReport::Builder::MAX_TRANSCRIPTS', 0)
+
+    expect { described_class.new(account: account, params: {}).transcripts }.to raise_error(described_class::TooManyTranscripts)
+  end
+
   it 'builds the PDF when there is nothing to show' do
     pdf = AiAttendanceReport::PdfBuilder.new(builder: described_class.new(account: account, params: {}), generated_by: 'Ana').render
 

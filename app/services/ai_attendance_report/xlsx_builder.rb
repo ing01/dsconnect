@@ -11,7 +11,11 @@ class AiAttendanceReport::XlsxBuilder
     priority: 11, ticket: 34, status: 14
   }.freeze
 
-  pattr_initialize [:builder!]
+  MESSAGE_HEADERS = %w[Conversa Cliente Data Autor Mensagem].freeze
+  # O Excel nao aceita mais que isso numa celula.
+  CELL_LIMIT = 32_000
+
+  pattr_initialize [:builder!, :include_messages]
 
   def render
     package = Axlsx::Package.new
@@ -19,6 +23,7 @@ class AiAttendanceReport::XlsxBuilder
     styles = build_styles(workbook)
     summary_sheet(workbook, styles)
     conversations_sheet(workbook, styles)
+    messages_sheet(workbook, styles) if include_messages
     package.to_stream.read
   end
 
@@ -73,6 +78,25 @@ class AiAttendanceReport::XlsxBuilder
       sheet.auto_filter = "A1:#{Axlsx.col_ref(headers.size - 1)}#{sheet.rows.size}"
       freeze_header(sheet)
       sheet.column_widths(*(keys.map { |key| WIDTHS.fetch(key) } + [22, 40]))
+    end
+  end
+
+  # Uma linha por mensagem: da para filtrar pela conversa.
+  def messages_sheet(workbook, styles)
+    workbook.add_worksheet(name: 'Mensagens') do |sheet|
+      sheet.add_row(MESSAGE_HEADERS, style: styles[:header])
+      builder.transcripts.each { |transcript| add_messages(sheet, styles, transcript) }
+      sheet.auto_filter = "A1:E#{sheet.rows.size}"
+      freeze_header(sheet)
+      sheet.column_widths(11, 24, 17, 30, 110)
+    end
+  end
+
+  def add_messages(sheet, styles, transcript)
+    transcript[:messages].each do |message|
+      body = AiAttendanceReport::Transcript.body(message).truncate(CELL_LIMIT)
+      values = [transcript[:display_id], transcript[:contact], message[:created_at], AiAttendanceReport::Transcript.author(message), body]
+      sheet.add_row(values, style: styles[:cell], escape_formulas: true)
     end
   end
 

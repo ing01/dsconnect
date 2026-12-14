@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ai-attendance-report-conversation-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Atendimentos da IA: ver a conversa inteira',
+    description:
+      'No relatório Atendimentos da IA, o botão "Ver conversa" abre a conversa completa ali mesmo, com as respostas da IA, as notas internas, imagens e áudios com a transcrição. Marcando "Incluir as conversas completas", o PDF e o Excel levam também todas as mensagens.',
+  },
+  {
+    id: 'ai-attendance-report-layout-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'Atendimentos da IA com layout ajustado',
+    description:
+      'Os filtros ficaram alinhados, os nomes dos cartões aparecem por inteiro, cada cartão mostra a porcentagem sobre o total e cada situação tem sua cor.',
+  },
+  {
     id: 'priority-activity-bot-name-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

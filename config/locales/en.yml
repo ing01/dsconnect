@@ -334,6 +334,7 @@ en:
         in_progress: This service desk already has an Em atendimento stage.
     ai_attendance_report:
       too_many_rows: This period has more than %{limit} AI conversations. Narrow the period or the filters.
+      too_many_transcripts: Full conversations can be exported for up to %{limit}. Narrow the period or the filters.
     chat_detail_report:
       too_many_rows: This period has more than %{limit} chats. Narrow the period or the filters.
     data_export:

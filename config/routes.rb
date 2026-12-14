@@ -172,7 +172,7 @@ Rails.application.routes.draw do
           end
           # Atendimentos da IA: o que o Agente de atendimento resolveu, repassou ou nao
           # entendeu, com exportacao em Excel e PDF. So leitura.
-          resources :ai_attendance_reports, only: [:index] do
+          resources :ai_attendance_reports, only: [:index, :show] do
             get :export, on: :collection
           end
           resources :agents, only: [:index, :create, :update, :destroy] do

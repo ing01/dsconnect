@@ -35,6 +35,18 @@
     },
     "PAGE_OF": "Page {page} of {pages} ({count} conversations)",
     "PREVIOUS": "Previous",
-    "NEXT": "Next"
+    "NEXT": "Next",
+    "CONVERSATION": {
+      "VIEW": "View conversation",
+      "CLOSE": "Close",
+      "OPEN_FULL": "Open in conversations",
+      "PRIVATE": "private note",
+      "CUSTOMER": "Customer",
+      "AI": "AI",
+      "AGENT": "Team",
+      "ERROR": "Could not load the conversation.",
+      "AUTO": "Automatic"
+    },
+    "INCLUDE_MESSAGES": "Include full conversations"
   }
 }

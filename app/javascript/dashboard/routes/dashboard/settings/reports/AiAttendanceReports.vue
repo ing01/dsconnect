@@ -16,6 +16,7 @@ import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import AiAttendanceReportsAPI from 'dashboard/api/aiAttendanceReports';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import AiConversationDialog from './components/AiConversationDialog.vue';
 
 const { t } = useI18n();
 const store = useStore();
@@ -23,14 +24,53 @@ const store = useStore();
 const inboxes = useMapGetter('inboxes/getInboxes');
 const accountId = useMapGetter('getCurrentAccountId');
 
+// `color` e `badge` identificam cada desfecho nos cartões e nas conversas.
 const CARDS = [
-  { key: '', summary: 'total', label: 'TOTAL', color: 'text-n-slate-12' },
-  { key: 'resolved', label: 'RESOLVED', color: 'text-n-teal-11' },
-  { key: 'handed_off', label: 'HANDED_OFF', color: 'text-n-blue-11' },
-  { key: 'taken_over', label: 'TAKEN_OVER', color: 'text-n-amber-11' },
-  { key: 'with_ai', label: 'WITH_AI', color: 'text-n-slate-11' },
-  { key: 'not_understood', label: 'NOT_UNDERSTOOD', color: 'text-n-ruby-11' },
+  {
+    key: '',
+    summary: 'total',
+    label: 'TOTAL',
+    icon: 'i-lucide-messages-square',
+    color: 'text-n-slate-12',
+  },
+  {
+    key: 'resolved',
+    label: 'RESOLVED',
+    icon: 'i-lucide-circle-check',
+    color: 'text-n-teal-11',
+    badge: 'bg-n-teal-3 text-n-teal-11',
+  },
+  {
+    key: 'handed_off',
+    label: 'HANDED_OFF',
+    icon: 'i-lucide-headset',
+    color: 'text-n-blue-11',
+    badge: 'bg-n-blue-3 text-n-blue-11',
+  },
+  {
+    key: 'taken_over',
+    label: 'TAKEN_OVER',
+    icon: 'i-lucide-user-check',
+    color: 'text-n-amber-11',
+    badge: 'bg-n-amber-3 text-n-amber-11',
+  },
+  {
+    key: 'with_ai',
+    label: 'WITH_AI',
+    icon: 'i-lucide-bot',
+    color: 'text-n-slate-11',
+    badge: 'bg-n-alpha-2 text-n-slate-12',
+  },
+  {
+    key: 'not_understood',
+    label: 'NOT_UNDERSTOOD',
+    icon: 'i-lucide-circle-help',
+    color: 'text-n-ruby-11',
+  },
 ];
+
+const badgeOf = outcome =>
+  CARDS.find(card => card.key === outcome)?.badge || 'bg-n-alpha-2';
 
 const pad = value => String(value).padStart(2, '0');
 const isoDate = date =>
@@ -52,6 +92,8 @@ const summary = ref(null);
 const meta = ref({ count: 0, page: 1, per_page: 25 });
 const isLoading = ref(false);
 const exporting = ref('');
+const includeMessages = ref(false);
+const conversationDialog = ref(null);
 
 const params = () => ({
   from: filters.value.from || undefined,
@@ -88,28 +130,53 @@ const clear = () => {
   load();
 };
 
+// A mensagem do servidor (ex.: conversas demais) chega como arquivo, porque o
+// pedido esperava um.
+const exportError = async error => {
+  try {
+    const parsed = JSON.parse(await error.response.data.text());
+    if (parsed.error) return parsed.error;
+  } catch (parseError) {
+    // cai no aviso genérico
+  }
+  return t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR');
+};
+
 const exportFile = async format => {
   if (exporting.value) return;
 
   exporting.value = format;
   try {
-    const response = await AiAttendanceReportsAPI.exportFile(format, params());
+    const response = await AiAttendanceReportsAPI.exportFile(format, {
+      ...params(),
+      include_messages: includeMessages.value || undefined,
+    });
     downloadBlob(
       response.data,
       `atendimentos-ia.${format}`,
       response.headers?.['content-disposition']
     );
   } catch (error) {
-    useAlert(t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR'));
+    useAlert(await exportError(error));
   } finally {
     exporting.value = '';
   }
+};
+
+const percent = card => {
+  const total = summary.value?.total;
+  if (!total || !card.key) return '';
+
+  return `${Math.round((summary.value[card.key] * 100) / total)}%`;
 };
 
 const conversationLink = row =>
   frontendURL(
     conversationUrl({ accountId: accountId.value, id: row.display_id })
   );
+
+const openConversation = row =>
+  conversationDialog.value.open(row, conversationLink(row));
 
 onMounted(() => {
   store.dispatch('inboxes/get');
@@ -120,66 +187,81 @@ onMounted(() => {
 <template>
   <div class="flex flex-col gap-4 p-6 overflow-auto min-w-0">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div>
+      <div class="flex-1 min-w-64">
         <h1 class="text-xl font-medium text-n-slate-12">
           {{ t('AI_ATTENDANCE_REPORTS.TITLE') }}
         </h1>
-        <p class="text-sm text-n-slate-11">
+        <p class="m-0 text-sm text-n-slate-11">
           {{ t('AI_ATTENDANCE_REPORTS.DESC') }}
         </p>
       </div>
-      <div class="flex gap-2">
-        <Button
-          type="button"
-          icon="i-lucide-file-text"
-          :label="t('AI_ATTENDANCE_REPORTS.EXPORT_PDF')"
-          :is-loading="exporting === 'pdf'"
-          :disabled="!!exporting || meta.count === 0"
-          data-testid="ai-export-pdf"
-          @click="exportFile('pdf')"
-        />
-        <Button
-          faded
-          slate
-          type="button"
-          icon="i-lucide-sheet"
-          :label="t('AI_ATTENDANCE_REPORTS.EXPORT_XLSX')"
-          :is-loading="exporting === 'xlsx'"
-          :disabled="!!exporting || meta.count === 0"
-          data-testid="ai-export-xlsx"
-          @click="exportFile('xlsx')"
-        />
+      <div class="flex flex-col items-end gap-2 shrink-0">
+        <div class="flex gap-2">
+          <Button
+            type="button"
+            icon="i-lucide-file-text"
+            :label="t('AI_ATTENDANCE_REPORTS.EXPORT_PDF')"
+            :is-loading="exporting === 'pdf'"
+            :disabled="!!exporting || meta.count === 0"
+            data-testid="ai-export-pdf"
+            @click="exportFile('pdf')"
+          />
+          <Button
+            faded
+            slate
+            type="button"
+            icon="i-lucide-sheet"
+            :label="t('AI_ATTENDANCE_REPORTS.EXPORT_XLSX')"
+            :is-loading="exporting === 'xlsx'"
+            :disabled="!!exporting || meta.count === 0"
+            data-testid="ai-export-xlsx"
+            @click="exportFile('xlsx')"
+          />
+        </div>
+        <label class="flex items-center gap-2 m-0 text-sm text-n-slate-11">
+          <input
+            v-model="includeMessages"
+            type="checkbox"
+            class="m-0"
+            data-testid="ai-include-messages"
+          />
+          {{ t('AI_ATTENDANCE_REPORTS.INCLUDE_MESSAGES') }}
+        </label>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-end gap-3 min-w-0">
-      <label class="flex flex-col gap-1">
+    <!-- `!mb-0`: o estilo global dos campos tem margem embaixo, que desalinhava
+         as datas do seletor e dos botões. -->
+    <div
+      class="grid items-end gap-3 p-4 border rounded-xl border-n-weak bg-n-solid-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.5fr_auto] min-w-0"
+    >
+      <label class="flex flex-col gap-1 min-w-0">
         <span class="text-xs font-medium text-n-slate-11">
           {{ t('AI_ATTENDANCE_REPORTS.FILTERS.FROM') }}
         </span>
         <input
           v-model="filters.from"
           type="date"
-          class="mb-0 text-sm"
+          class="w-full h-10 text-sm !mb-0"
           data-testid="ai-filter-from"
         />
       </label>
-      <label class="flex flex-col gap-1">
+      <label class="flex flex-col gap-1 min-w-0">
         <span class="text-xs font-medium text-n-slate-11">
           {{ t('AI_ATTENDANCE_REPORTS.FILTERS.TO') }}
         </span>
         <input
           v-model="filters.to"
           type="date"
-          class="mb-0 text-sm"
+          class="w-full h-10 text-sm !mb-0"
           data-testid="ai-filter-to"
         />
       </label>
-      <label class="flex flex-col gap-1">
+      <label class="flex flex-col gap-1 min-w-0">
         <span class="text-xs font-medium text-n-slate-11">
           {{ t('AI_ATTENDANCE_REPORTS.FILTERS.INBOX') }}
         </span>
-        <select v-model="filters.inboxId" class="mb-0 text-sm min-w-48">
+        <select v-model="filters.inboxId" class="w-full h-10 text-sm !mb-0">
           <option value="">
             {{ t('AI_ATTENDANCE_REPORTS.FILTERS.ALL') }}
           </option>
@@ -188,31 +270,33 @@ onMounted(() => {
           </option>
         </select>
       </label>
-      <Button
-        type="button"
-        :label="t('AI_ATTENDANCE_REPORTS.FILTERS.APPLY')"
-        :is-loading="isLoading"
-        data-testid="ai-apply"
-        @click="load(1)"
-      />
-      <Button
-        faded
-        slate
-        type="button"
-        :label="t('AI_ATTENDANCE_REPORTS.FILTERS.CLEAR')"
-        @click="clear"
-      />
+      <div class="flex gap-2">
+        <Button
+          type="button"
+          :label="t('AI_ATTENDANCE_REPORTS.FILTERS.APPLY')"
+          :is-loading="isLoading"
+          data-testid="ai-apply"
+          @click="load(1)"
+        />
+        <Button
+          faded
+          slate
+          type="button"
+          :label="t('AI_ATTENDANCE_REPORTS.FILTERS.CLEAR')"
+          @click="clear"
+        />
+      </div>
     </div>
 
     <div
       v-if="summary"
-      class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 min-w-0"
+      class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6 min-w-0"
     >
       <button
         v-for="card in CARDS"
         :key="card.label"
         type="button"
-        class="flex flex-col gap-1 p-3 text-left border rounded-xl bg-n-solid-1 min-w-0"
+        class="flex flex-col justify-between h-auto gap-2 p-4 text-left border rounded-xl bg-n-solid-1 hover:bg-n-alpha-1 min-w-0"
         :class="
           filters.outcome === card.key ? 'border-n-brand' : 'border-n-weak'
         "
@@ -220,11 +304,17 @@ onMounted(() => {
         :data-testid="`ai-card-${card.summary || card.key}`"
         @click="selectOutcome(card.key)"
       >
-        <span class="text-xs text-n-slate-11 truncate">
-          {{ t(`AI_ATTENDANCE_REPORTS.CARDS.${card.label}`) }}
+        <span class="flex items-start justify-between w-full gap-2">
+          <span class="text-xs leading-4 text-n-slate-11">
+            {{ t(`AI_ATTENDANCE_REPORTS.CARDS.${card.label}`) }}
+          </span>
+          <span class="size-4 shrink-0" :class="[card.icon, card.color]" />
         </span>
-        <span class="text-2xl font-medium" :class="card.color">
-          {{ summary[card.summary || card.key] }}
+        <span class="flex items-baseline gap-2">
+          <span class="text-2xl font-medium" :class="card.color">
+            {{ summary[card.summary || card.key] }}
+          </span>
+          <span class="text-xs text-n-slate-11">{{ percent(card) }}</span>
         </span>
       </button>
     </div>
@@ -260,7 +350,18 @@ onMounted(() => {
             {{ row.company }}
           </span>
           <span class="text-n-slate-11">{{ row.started_at }}</span>
-          <span class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-n-slate-12">
+          <Button
+            faded
+            slate
+            xs
+            type="button"
+            icon="i-lucide-messages-square"
+            class="ltr:ml-auto rtl:mr-auto"
+            :label="t('AI_ATTENDANCE_REPORTS.CONVERSATION.VIEW')"
+            data-testid="ai-view-conversation"
+            @click="openConversation(row)"
+          />
+          <span class="px-2 py-0.5 rounded-md" :class="badgeOf(row.outcome)">
             {{ row.outcome_label }}
           </span>
           <span
@@ -333,5 +434,7 @@ onMounted(() => {
         />
       </div>
     </div>
+
+    <AiConversationDialog ref="conversationDialog" />
   </div>
 </template>

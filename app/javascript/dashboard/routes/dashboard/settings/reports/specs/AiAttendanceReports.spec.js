@@ -15,7 +15,7 @@ vi.mock('dashboard/composables/store', async () => {
 });
 vi.mock('dashboard/helper/downloadHelper', () => ({ downloadBlob: vi.fn() }));
 vi.mock('dashboard/api/aiAttendanceReports', () => ({
-  default: { fetch: vi.fn(), exportFile: vi.fn() },
+  default: { fetch: vi.fn(), exportFile: vi.fn(), conversation: vi.fn() },
 }));
 
 const response = {
@@ -48,6 +48,10 @@ const mountPage = async () => {
       stubs: {
         RouterLink: RouterLinkStub,
         Spinner: true,
+        Dialog: {
+          template: '<div><slot /></div>',
+          methods: { open() {} },
+        },
         Button: {
           props: ['label', 'disabled'],
           emits: ['click'],
@@ -80,6 +84,43 @@ describe('AiAttendanceReports', () => {
     );
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe(
       '/app/accounts/1/conversations/2336'
+    );
+  });
+
+  it('opens the whole conversation', async () => {
+    AiAttendanceReportsAPI.conversation.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 1,
+            role: 'customer',
+            content: 'A nota foi rejeitada',
+            attachments: [],
+          },
+        ],
+      },
+    });
+    const wrapper = await mountPage();
+
+    await wrapper.get('[data-testid="ai-view-conversation"]').trigger('click');
+    await flushPromises();
+
+    expect(AiAttendanceReportsAPI.conversation).toHaveBeenCalledWith(2336);
+    expect(wrapper.get('[data-testid="ai-conversation"]').text()).toContain(
+      'A nota foi rejeitada'
+    );
+  });
+
+  it('asks for the full conversations when the box is checked', async () => {
+    const wrapper = await mountPage();
+
+    await wrapper.get('[data-testid="ai-include-messages"]').setValue(true);
+    await wrapper.get('[data-testid="ai-export-xlsx"]').trigger('click');
+    await flushPromises();
+
+    expect(AiAttendanceReportsAPI.exportFile).toHaveBeenCalledWith(
+      'xlsx',
+      expect.objectContaining({ include_messages: true })
     );
   });
 
