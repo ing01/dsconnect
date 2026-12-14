@@ -6,7 +6,6 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
 
   before_action :check_authorization
   rescue_from AiAttendanceReport::Builder::TooManyRows, with: :render_too_many_rows
-  rescue_from AiAttendanceReport::Builder::TooManyTranscripts, with: :render_too_many_transcripts
 
   def index
     rows = builder.rows
@@ -34,21 +33,16 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
 
   def export_pdf
     send_data(
-      AiAttendanceReport::PdfBuilder.new(builder: builder, generated_by: Current.user.name, include_messages: include_messages?).render,
+      AiAttendanceReport::PdfBuilder.new(builder: builder, generated_by: Current.user.name).render,
       filename: filename('pdf'), type: 'application/pdf'
     )
   end
 
   def export_xlsx
     send_data(
-      AiAttendanceReport::XlsxBuilder.new(builder: builder, include_messages: include_messages?).render,
+      AiAttendanceReport::XlsxBuilder.new(builder: builder).render,
       filename: filename('xlsx'), type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-  end
-
-  # `include_messages=true`: o arquivo leva as conversas completas.
-  def include_messages?
-    ActiveModel::Type::Boolean.new.cast(params[:include_messages]).present?
   end
 
   def filename(extension)
@@ -67,11 +61,6 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
 
   def page
     [params[:page].to_i, 1].max
-  end
-
-  def render_too_many_transcripts
-    render json: { error: I18n.t('errors.ai_attendance_report.too_many_transcripts', limit: AiAttendanceReport::Builder::MAX_TRANSCRIPTS) },
-           status: :unprocessable_entity
   end
 
   def render_too_many_rows

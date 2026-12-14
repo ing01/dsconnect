@@ -15,7 +15,14 @@ vi.mock('dashboard/composables/store', async () => {
 });
 vi.mock('dashboard/helper/downloadHelper', () => ({ downloadBlob: vi.fn() }));
 vi.mock('dashboard/api/aiAttendanceReports', () => ({
-  default: { fetch: vi.fn(), exportFile: vi.fn(), conversation: vi.fn() },
+  default: {
+    fetch: vi.fn(),
+    exportFile: vi.fn(),
+    conversation: vi.fn(),
+    requestFullExport: vi.fn(),
+    fullExportStatus: vi.fn(),
+    downloadFullExport: vi.fn(),
+  },
 }));
 
 const response = {
@@ -111,17 +118,32 @@ describe('AiAttendanceReports', () => {
     );
   });
 
-  it('asks for the full conversations when the box is checked', async () => {
+  it('builds the full conversations file in the background', async () => {
+    AiAttendanceReportsAPI.requestFullExport.mockResolvedValue({
+      data: { id: 7, status: 'pending' },
+    });
+    AiAttendanceReportsAPI.fullExportStatus
+      .mockResolvedValueOnce({ data: { status: 'processing' } })
+      .mockResolvedValue({ data: { status: 'completed' } });
+    AiAttendanceReportsAPI.downloadFullExport.mockResolvedValue({
+      data: new Blob(),
+      headers: {},
+    });
     const wrapper = await mountPage();
+    vi.useFakeTimers();
 
     await wrapper.get('[data-testid="ai-include-messages"]').setValue(true);
     await wrapper.get('[data-testid="ai-export-xlsx"]').trigger('click');
-    await flushPromises();
+    await vi.advanceTimersByTimeAsync(6000);
+    vi.useRealTimers();
 
-    expect(AiAttendanceReportsAPI.exportFile).toHaveBeenCalledWith(
+    expect(AiAttendanceReportsAPI.requestFullExport).toHaveBeenCalledWith(
       'xlsx',
-      expect.objectContaining({ include_messages: true })
+      expect.any(Object)
     );
+    expect(AiAttendanceReportsAPI.exportFile).not.toHaveBeenCalled();
+    expect(AiAttendanceReportsAPI.downloadFullExport).toHaveBeenCalledWith(7);
+    expect(downloadBlob).toHaveBeenCalled();
   });
 
   it('filters by the clicked card and exports with the same filter', async () => {

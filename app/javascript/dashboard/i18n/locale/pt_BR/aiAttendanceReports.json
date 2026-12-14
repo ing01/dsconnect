@@ -47,6 +47,7 @@
       "ERROR": "Não foi possível carregar a conversa.",
       "AUTO": "Automática"
     },
-    "INCLUDE_MESSAGES": "Incluir as conversas completas"
+    "INCLUDE_MESSAGES": "Incluir as conversas completas",
+    "PREPARING": "Gerando o arquivo com as conversas completas. Fique nesta tela: o download começa sozinho."
   }
 }

@@ -7,7 +7,7 @@
  * Os cartões são também o filtro: clicar em um mostra só aquelas conversas, na tela e
  * no arquivo exportado.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
@@ -71,6 +71,10 @@ const CARDS = [
 
 const badgeOf = outcome =>
   CARDS.find(card => card.key === outcome)?.badge || 'bg-n-alpha-2';
+
+// Quanto esperar entre as consultas, e quantas fazer, pelo arquivo completo.
+const POLL_MS = 3000;
+const POLL_LIMIT = 200;
 
 const pad = value => String(value).padStart(2, '0');
 const isoDate = date =>
@@ -142,15 +146,50 @@ const exportError = async error => {
   return t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR');
 };
 
+// Sair da tela para de consultar.
+let isGone = false;
+onBeforeUnmount(() => {
+  isGone = true;
+});
+
+const waitForExport = async (id, attempt = 0) => {
+  await new Promise(resolve => {
+    setTimeout(resolve, POLL_MS);
+  });
+  if (isGone) return false;
+
+  const { data } = await AiAttendanceReportsAPI.fullExportStatus(id);
+  if (data.status === 'completed') return true;
+  if (data.status === 'failed' || attempt >= POLL_LIMIT) {
+    useAlert(data.error_message || t('AI_ATTENDANCE_REPORTS.EXPORT_ERROR'));
+    return false;
+  }
+  return waitForExport(id, attempt + 1);
+};
+
+const fetchFile = async format => {
+  if (!includeMessages.value) {
+    return AiAttendanceReportsAPI.exportFile(format, params());
+  }
+
+  const { data } = await AiAttendanceReportsAPI.requestFullExport(
+    format,
+    params()
+  );
+  useAlert(t('AI_ATTENDANCE_REPORTS.PREPARING'));
+  if (!(await waitForExport(data.id))) return null;
+
+  return AiAttendanceReportsAPI.downloadFullExport(data.id);
+};
+
 const exportFile = async format => {
   if (exporting.value) return;
 
   exporting.value = format;
   try {
-    const response = await AiAttendanceReportsAPI.exportFile(format, {
-      ...params(),
-      include_messages: includeMessages.value || undefined,
-    });
+    const response = await fetchFile(format);
+    if (!response) return;
+
     downloadBlob(
       response.data,
       `atendimentos-ia.${format}`,

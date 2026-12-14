@@ -175,6 +175,10 @@ Rails.application.routes.draw do
           resources :ai_attendance_reports, only: [:index, :show] do
             get :export, on: :collection
           end
+          # O arquivo com as conversas completas, montado em segundo plano.
+          resources :ai_attendance_exports, only: [:create, :show] do
+            get :download, on: :member
+          end
           resources :agents, only: [:index, :create, :update, :destroy] do
             post :bulk_create, on: :collection
             # Atalho administrativo: a redefinicao normal depende do e-mail de

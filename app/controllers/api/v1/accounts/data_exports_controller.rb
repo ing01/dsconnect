@@ -9,7 +9,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
   before_action :check_authorization
 
   def index
-    @data_exports = policy_scope(Current.account.data_exports).recent.limit(RECENT_LIMIT).with_attached_file
+    @data_exports = policy_scope(Current.account.data_exports).from_data_page.recent.limit(RECENT_LIMIT).with_attached_file
   end
 
   def create
@@ -27,7 +27,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
   private
 
   def set_data_export
-    @data_export = Current.account.data_exports.find(params[:id])
+    @data_export = Current.account.data_exports.from_data_page.find(params[:id])
   end
 
   def check_authorization

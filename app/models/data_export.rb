@@ -3,7 +3,10 @@
 # Serve de auditoria tambem: a linha fica depois que o arquivo expira, dizendo quem
 # exportou o que e quando.
 class DataExport < ApplicationRecord
-  KINDS = %w[companies contacts tickets conversations projects team].freeze
+  # Relatorio "Atendimentos da IA" com as conversas completas. Usa a mesma fila de pedidos,
+  # mas e' pedido e baixado pela tela do relatorio, nao por Dados > Exportar.
+  AI_REPORT_KIND = 'ai_attendance'.freeze
+  KINDS = ['companies', 'contacts', 'tickets', 'conversations', 'projects', 'team', AI_REPORT_KIND].freeze
   FILE_TTL = 7.days
   # Parado em "processando" por mais que isto = o processo caiu no meio.
   STALLED_AFTER = 1.hour
@@ -15,7 +18,8 @@ class DataExport < ApplicationRecord
     'tickets' => %w[created_from created_to status team_id],
     'conversations' => %w[created_from created_to status inbox_id],
     'projects' => %w[created_from created_to status],
-    'team' => []
+    'team' => [],
+    AI_REPORT_KIND => %w[from to inbox_id outcome file_format]
   }.freeze
   ID_FILTERS = %w[team_id inbox_id].freeze
   DATE_FILTERS = %w[created_from created_to].freeze
@@ -34,6 +38,8 @@ class DataExport < ApplicationRecord
   validate :filters_are_valid
 
   scope :recent, -> { order(id: :desc) }
+  # Os pedidos de Dados > Exportar (sem os de relatorio).
+  scope :from_data_page, -> { where.not(kind: AI_REPORT_KIND) }
   scope :expired, -> { completed.where('expires_at < ?', Time.current) }
   scope :stalled, -> { processing.where('started_at < ?', STALLED_AFTER.ago) }
 
@@ -52,7 +58,12 @@ class DataExport < ApplicationRecord
   end
 
   def filename
-    "#{kind}-#{ReportTimezone.stamp(account, completed_at || created_at)}.xlsx"
+    name = kind == AI_REPORT_KIND ? 'atendimentos-ia' : kind
+    "#{name}-#{ReportTimezone.stamp(account, completed_at || created_at)}.#{extension}"
+  end
+
+  def extension
+    filters['file_format'] == 'pdf' ? 'pdf' : 'xlsx'
   end
 
   def mark_completed!(row_count:)

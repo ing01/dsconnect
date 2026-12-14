@@ -47,6 +47,7 @@
       "ERROR": "Could not load the conversation.",
       "AUTO": "Automatic"
     },
-    "INCLUDE_MESSAGES": "Include full conversations"
+    "INCLUDE_MESSAGES": "Include full conversations",
+    "PREPARING": "Building the file with the full conversations. Stay on this page: the download starts by itself."
   }
 }

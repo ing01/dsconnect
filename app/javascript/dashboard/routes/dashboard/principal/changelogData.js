@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ai-attendance-report-background-export-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'Exportação com as conversas completas não dá mais erro',
+    description:
+      'No relatório Atendimentos da IA, o PDF ou Excel com as conversas completas agora é montado em segundo plano. Fique na tela: o download começa sozinho quando o arquivo fica pronto.',
+  },
+  {
     id: 'ai-attendance-report-timezone-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

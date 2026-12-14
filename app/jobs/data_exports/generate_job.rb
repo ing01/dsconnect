@@ -7,6 +7,7 @@ class DataExports::GenerateJob < ApplicationJob
     data_export = DataExport.find_by(id: data_export_id)
     return unless data_export&.pending?
 
-    DataExports::Generator.new(data_export).perform
+    generator = data_export.kind == DataExport::AI_REPORT_KIND ? AiAttendanceReport::ExportGenerator : DataExports::Generator
+    generator.new(data_export).perform
   end
 end
