@@ -1,3 +1,6 @@
+# Quem assume a conversa passa a ser o responsavel dos Tickets vinculados que ainda nao
+# tem um (antes de mover, para a coluna que exige responsavel aceitar).
+#
 # Move o(s) Ticket(s) vinculados a uma Conversation para o Estagio "Em
 # atendimento" (TicketColumn kind `in_progress`) assim que a conversa ganha um
 # responsavel - pegar da fila, se auto-atribuir ou ser atribuido por um
@@ -10,10 +13,17 @@ class TicketStageOnAssignmentListener < BaseListener
     conversation, account = extract_conversation_and_account(event)
     return if conversation.assignee.blank?
 
+    conversation.tickets.open.each { |ticket| fill_assignee(ticket, conversation.assignee, account) }
     conversation.tickets.open.triaged.each { |ticket| move_ticket_to_in_progress(ticket, account) }
   end
 
   private
+
+  def fill_assignee(ticket, user, account)
+    ticket.fill_assignee_from_conversation!(user)
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e, account: account).capture_exception
+  end
 
   # Cada ticket roda isolado: uma coluna alvo com regra que o ticket nao
   # cumpre (ex: `require_assignee` sem o ticket ter um) nunca pode travar a

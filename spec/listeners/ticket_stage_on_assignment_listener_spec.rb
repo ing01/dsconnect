@@ -56,9 +56,9 @@ describe TicketStageOnAssignmentListener do
     end
 
     it 'does not raise and does not move the ticket when the target column has unmet rules' do
-      in_progress_column.update!(require_assignee: true)
+      in_progress_column.update!(require_due_date: true)
       conversation.update!(assignee: agent)
-      expect(ticket.assignee_id).to be_nil
+      expect(ticket.due_date).to be_nil
 
       expect { dispatch_assignee_changed }.not_to raise_error
       expect(ticket.reload.ticket_column_id).to eq(normal_column.id)
@@ -72,6 +72,48 @@ describe TicketStageOnAssignmentListener do
       dispatch_assignee_changed
 
       expect(ticket.reload.ticket_column_id).to eq(normal_column.id)
+    end
+  end
+
+  describe 'responsavel do chamado' do
+    before { team.add_members([agent.id]) }
+
+    let(:ticket) { create(:ticket, ticket_column: normal_column, assignee: nil) }
+
+    it 'fica com quem assumiu a conversa' do
+      conversation.update!(assignee: agent)
+
+      dispatch_assignee_changed
+
+      expect(ticket.reload.assignee).to eq(agent)
+    end
+
+    it 'nao troca o responsavel que o chamado ja tem' do
+      other = create(:user, account: account)
+      ticket.update!(assignee: other)
+      conversation.update!(assignee: agent)
+
+      dispatch_assignee_changed
+
+      expect(ticket.reload.assignee).to eq(other)
+    end
+
+    it 'nao mexe em chamado resolvido' do
+      ticket.update_columns(status: Ticket.statuses[:resolved]) # rubocop:disable Rails/SkipsModelValidations
+      conversation.update!(assignee: agent)
+
+      dispatch_assignee_changed
+
+      expect(ticket.reload.assignee).to be_nil
+    end
+
+    it 'preenche ao vincular um chamado a uma conversa que ja tem atendente' do
+      conversation.update!(assignee: agent)
+      new_ticket = create(:ticket, ticket_column: normal_column, assignee: nil)
+
+      create(:ticket_conversation, ticket: new_ticket, conversation: conversation, account: account)
+
+      expect(new_ticket.reload.assignee).to eq(agent)
     end
   end
 end

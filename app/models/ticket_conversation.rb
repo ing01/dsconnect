@@ -11,6 +11,8 @@ class TicketConversation < ApplicationRecord
   after_create_commit :dispatch_conversation_updated_event
   after_destroy_commit :dispatch_conversation_updated_event
   after_create_commit { log_activity(:conversation_linked) }
+  # Chamado aberto a partir de uma conversa que ja tem atendente.
+  after_create_commit :fill_ticket_assignee
   after_destroy_commit { log_activity(:conversation_unlinked) unless destroyed_by_association }
 
   private
@@ -24,6 +26,13 @@ class TicketConversation < ApplicationRecord
       type, new_value: "##{conversation.display_id}",
       details: { 'Conversa' => "##{conversation.display_id}", 'Caixa de entrada' => conversation.inbox&.name }.compact
     )
+  end
+
+  def fill_ticket_assignee
+    ticket.fill_assignee_from_conversation!(conversation.assignee)
+  rescue StandardError => e
+    # O vinculo ja foi gravado: o responsavel e' um complemento, nunca derruba a acao.
+    ChatwootExceptionTracker.new(e, account: account).capture_exception
   end
 
   def ensure_account_id

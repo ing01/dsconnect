@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-assignee-from-conversation-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Chamado sem responsável fica com quem assumiu a conversa',
+    description:
+      'Quando um atendente assume uma conversa, os chamados abertos vinculados a ela que ainda não têm responsável passam para essa pessoa. O mesmo vale ao vincular um chamado a uma conversa que já tem atendente. Um responsável já escolhido nunca é trocado.',
+  },
+  {
+    id: 'attendant-agent-audio-wait-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'A IA espera o áudio ficar pronto antes de responder',
+    description:
+      'Às vezes a IA respondia antes de a transcrição do áudio do cliente ficar pronta e dizia que não conseguia ouvi-lo. Agora ela espera alguns segundos, tentando de novo, e só então responde sobre o que foi dito.',
+  },
+  {
     id: 'whatsapp-uazapi-send-errors-2026-12-11',
     date: '11 de dezembro de 2026',
     isoDate: '2026-12-11',

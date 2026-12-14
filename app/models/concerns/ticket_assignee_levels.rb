@@ -11,6 +11,16 @@ module TicketAssigneeLevels
     validate :assignees_allowed_in_their_levels
   end
 
+  # Quem assume a conversa vira o responsavel do chamado aberto que ainda nao tem um;
+  # responsavel ja escolhido nunca e' trocado. Numa Mesa com niveis, so' quem atua no
+  # Nivel 1 (senao a propria validacao recusaria).
+  def fill_assignee_from_conversation!(user)
+    return if user.nil? || !open? || assignee_id.present?
+    return unless assignee_supported_in?(team, AssigneeLeveled::FIRST_LEVEL, user.id)
+
+    update!(assignee: user)
+  end
+
   def assignee_levels_enabled?
     team&.assignee_levels_enabled?
   end
