@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ai-attendance-report-summaries-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Atendimentos da IA com pedido e resolução resumidos',
+    description:
+      'O relatório agora resume com IA o que o cliente pediu e a resolução de cada conversa. Os resumos são gerados aos poucos, depois que o relatório é aberto. Conversas só com "oi" ou "obrigada" deixam de contar como resolvidas e aparecem em "Sem solicitação".',
+  },
+  {
     id: 'ai-attendance-report-background-export-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

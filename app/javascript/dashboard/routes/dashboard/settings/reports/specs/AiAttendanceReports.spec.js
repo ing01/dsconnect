@@ -43,6 +43,7 @@ const response = {
       handed_off: 1,
       taken_over: 1,
       with_ai: 0,
+      no_request: 0,
       not_understood: 1,
     },
     meta: { count: 1, page: 1, per_page: 25 },

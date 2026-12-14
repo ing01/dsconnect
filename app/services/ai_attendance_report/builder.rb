@@ -17,14 +17,17 @@ class AiAttendanceReport::Builder
     [:display_id, 'Conversa'], [:started_at, 'Início'], [:contact, 'Cliente'], [:company, 'Empresa'],
     [:inbox, 'Caixa de entrada'], [:outcome_label, 'Situação'], [:not_understood_label, 'Não entendeu'],
     [:signal, 'Por que não entendeu'], [:subject, 'O que o cliente pediu'], [:handoff_reason, 'Motivo do repasse'],
-    [:queue, 'Fila'], [:assignee, 'Atendente'], [:replies, 'Respostas da IA'], [:last_reply, 'Última resposta da IA'],
+    [:queue, 'Fila'], [:assignee, 'Atendente'], [:replies, 'Respostas da IA'], [:resolution, 'Resolução'],
     [:priority, 'Prioridade'], [:ticket, 'Chamado'], [:status, 'Status da conversa']
   ].freeze
 
   OUTCOMES = {
     resolved: 'Resolvida pela IA', handed_off: 'Passada ao suporte',
-    taken_over: 'Assumida pela equipe', with_ai: 'Com a IA agora'
+    taken_over: 'Assumida pela equipe', with_ai: 'Com a IA agora', no_request: 'Sem solicitação'
   }.freeze
+
+  # Quantos resumos pedir a cada abertura do relatorio.
+  SUMMARIES_PER_VIEW = 200
 
   STATUSES = { 'open' => 'Aberta', 'pending' => 'Pendente', 'snoozed' => 'Adiada', 'resolved' => 'Resolvida' }.freeze
   PRIORITIES = { 'low' => 'Baixa', 'medium' => 'Média', 'high' => 'Alta', 'urgent' => 'Urgente' }.freeze
@@ -72,6 +75,13 @@ class AiAttendanceReport::Builder
     "#{from&.strftime('%d/%m/%Y') || 'início'} a #{to&.strftime('%d/%m/%Y') || 'hoje'}"
   end
 
+  # Pede a IA o resumo das conversas que ainda nao tem. Devolve quantas faltam.
+  def request_summaries
+    missing = all_rows.reject { |row| row[:summarized] }
+    missing.first(SUMMARIES_PER_VIEW).each { |row| enqueue_summary(row) }
+    missing.size
+  end
+
   def local_time(time)
     time&.in_time_zone(zone)&.strftime('%d/%m/%Y %H:%M')
   end
@@ -81,6 +91,15 @@ class AiAttendanceReport::Builder
   end
 
   private
+
+  def enqueue_summary(row)
+    # Abrir o relatorio de novo nao repete o pedido que ainda esta na fila.
+    key = "ai_report_summary:#{row[:id]}:#{row[:last_message_id]}"
+    return unless Rails.cache.write(key, true, unless_exist: true, expires_in: 10.minutes)
+
+    conversation = account.conversations.find(row[:id])
+    AiAttendanceReport::SummarizeJob.perform_later(conversation, row[:sort_at] - 1.hour, row[:last_message_id])
+  end
 
   def all_rows
     @all_rows ||= build_rows
@@ -117,18 +136,41 @@ class AiAttendanceReport::Builder
   def messages_for(ids, started)
     Message.where(conversation_id: ids, message_type: %i[incoming outgoing])
            .where('messages.created_at >= ?', started.values_at(*ids).min - 1.hour)
+           .includes(:attachments)
            .reorder(:created_at, :id)
            .group_by(&:conversation_id)
   end
 
   def row_for(entry)
-    conversation_fields(entry.conversation).merge(
+    summary = AiAttendanceReport::SummaryStore.read(entry.conversation, entry.last_message_id)
+    conversation_fields(entry.conversation)
+      .merge(story_fields(entry, summary), outcome_fields(entry, summary), doubt_fields(entry))
+  end
+
+  # O que o cliente pediu e como terminou: o resumo da IA e, enquanto ele nao existe, o
+  # que da para tirar das mensagens.
+  def story_fields(entry, summary)
+    request = summary ? summary['pedido'].presence : entry.subject
+    resolution = summary ? summary['resolucao'].presence : entry.main_reply
+    {
       started_at: local_time(entry.started_at), sort_at: entry.started_at,
-      outcome: entry.outcome, outcome_label: OUTCOMES.fetch(entry.outcome),
-      not_understood: entry.not_understood?, not_understood_label: entry.not_understood? ? 'Sim' : 'Não',
-      signal: entry.signal, subject: entry.subject&.truncate(500), handoff_reason: entry.handoff_reason,
-      queue: entry.queue_name, replies: entry.replies.size, last_reply: entry.last_reply&.truncate(500)
-    )
+      subject: request&.truncate(500), resolution: resolution&.truncate(500),
+      summarized: !summary.nil?, last_message_id: entry.last_message_id,
+      handoff_reason: entry.handoff_reason, queue: entry.queue_name, replies: entry.replies.size
+    }
+  end
+
+  # "Resolvida" sem pedido nenhum (so' oi/obrigada) nao e' resolucao.
+  def outcome_fields(entry, summary)
+    request = summary ? summary['pedido'].presence : entry.subject
+    outcome = entry.outcome == :resolved && request.blank? ? :no_request : entry.outcome
+    { outcome: outcome, outcome_label: OUTCOMES.fetch(outcome) }
+  end
+
+  def doubt_fields(entry)
+    {
+      not_understood: entry.not_understood?, not_understood_label: entry.not_understood? ? 'Sim' : 'Não', signal: entry.signal
+    }
   end
 
   def conversation_fields(conversation)

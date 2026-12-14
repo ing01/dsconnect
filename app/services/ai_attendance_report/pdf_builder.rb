@@ -7,19 +7,23 @@ class AiAttendanceReport::PdfBuilder
   NAVY = '1F2A44'.freeze
   GRAY = '6B7280'.freeze
   LINE = 'E5E7EB'.freeze
-  COLORS = { resolved: '15803D', handed_off: '1D4ED8', taken_over: 'B45309', with_ai: '6D28D9', not_understood: 'B91C1C' }.freeze
+  COLORS = { resolved: '15803D', handed_off: '1D4ED8', taken_over: 'B45309', with_ai: '6D28D9', no_request: '6B7280',
+             not_understood: 'B91C1C' }.freeze
 
   CARD_LABELS = { resolved: 'Resolvidas pela IA', handed_off: 'Passadas ao suporte',
-                  taken_over: 'Assumidas pela equipe', with_ai: 'Com a IA agora' }.freeze
+                  taken_over: 'Assumidas pela equipe', with_ai: 'Com a IA agora',
+                  no_request: 'Sem solicitação' }.freeze
 
   # [titulo, filtro das linhas, cor, titulo da ultima coluna, texto da ultima coluna]
   SECTIONS = [
     ['A IA não entendeu', ->(row) { row[:not_understood] }, :not_understood, 'Sinal', ->(row) { row[:signal] }],
     ['Passadas ao suporte', ->(row) { row[:outcome] == :handed_off }, :handed_off, 'Motivo',
      ->(row) { [row[:handoff_reason] || 'Motivo não informado', row[:queue] && "Fila: #{row[:queue]}"].compact.join("\n") }],
-    ['Resolvidas pela IA', ->(row) { row[:outcome] == :resolved }, :resolved, 'Última resposta da IA', ->(row) { row[:last_reply] }],
+    ['Resolvidas pela IA', ->(row) { row[:outcome] == :resolved }, :resolved, 'Resolução', ->(row) { row[:resolution] }],
     ['Assumidas pela equipe', ->(row) { row[:outcome] == :taken_over }, :taken_over, 'Atendente', ->(row) { row[:assignee] }],
-    ['Com a IA agora', ->(row) { row[:outcome] == :with_ai }, :with_ai, 'Última resposta da IA', ->(row) { row[:last_reply] }]
+    ['Com a IA agora', ->(row) { row[:outcome] == :with_ai }, :with_ai, 'Até aqui', ->(row) { row[:resolution] }],
+    ['Sem solicitação (só cumprimento ou agradecimento)', ->(row) { row[:outcome] == :no_request }, :no_request,
+     'Resposta da IA', ->(row) { row[:resolution] }]
   ].freeze
 
   # As fontes embutidas do PDF cobrem so' Windows-1252; emoji e afins derrubariam o arquivo.

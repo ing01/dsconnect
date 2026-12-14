@@ -22,7 +22,8 @@
       "HANDED_OFF": "Handed to support",
       "TAKEN_OVER": "Taken over by the team",
       "WITH_AI": "With the AI now",
-      "NOT_UNDERSTOOD": "Not understood"
+      "NOT_UNDERSTOOD": "Not understood",
+      "NO_REQUEST": "No request"
     },
     "FIELDS": {
       "SUBJECT": "Customer asked",
@@ -30,8 +31,8 @@
       "REASON": "Handoff reason",
       "QUEUE": "Queue",
       "ASSIGNEE": "Agent",
-      "LAST_REPLY": "Last AI reply",
-      "TICKET": "Ticket"
+      "TICKET": "Ticket",
+      "RESOLUTION": "Resolution"
     },
     "PAGE_OF": "Page {page} of {pages} ({count} conversations)",
     "PREVIOUS": "Previous",
@@ -48,6 +49,7 @@
       "AUTO": "Automatic"
     },
     "INCLUDE_MESSAGES": "Include full conversations",
-    "PREPARING": "Building the file with the full conversations. Stay on this page: the download starts by itself."
+    "PREPARING": "Building the file with the full conversations. Stay on this page: the download starts by itself.",
+    "SUMMARIZING": "{count} conversations still without the AI summary. Click Apply in a moment to refresh."
   }
 }

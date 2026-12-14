@@ -62,6 +62,13 @@ const CARDS = [
     badge: 'bg-n-alpha-2 text-n-slate-12',
   },
   {
+    key: 'no_request',
+    label: 'NO_REQUEST',
+    icon: 'i-lucide-hand',
+    color: 'text-n-slate-11',
+    badge: 'bg-n-alpha-2 text-n-slate-11',
+  },
+  {
     key: 'not_understood',
     label: 'NOT_UNDERSTOOD',
     icon: 'i-lucide-circle-help',
@@ -329,7 +336,7 @@ onMounted(() => {
 
     <div
       v-if="summary"
-      class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6 min-w-0"
+      class="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7 min-w-0"
     >
       <button
         v-for="card in CARDS"
@@ -357,6 +364,18 @@ onMounted(() => {
         </span>
       </button>
     </div>
+
+    <p
+      v-if="meta.without_summary"
+      class="m-0 text-xs text-n-slate-11"
+      data-testid="ai-summarizing"
+    >
+      {{
+        t('AI_ATTENDANCE_REPORTS.SUMMARIZING', {
+          count: meta.without_summary,
+        })
+      }}
+    </p>
 
     <div v-if="isLoading" class="flex items-center justify-center p-8">
       <Spinner />
@@ -418,7 +437,7 @@ onMounted(() => {
               ['REASON', row.handoff_reason],
               ['QUEUE', row.queue],
               ['ASSIGNEE', row.assignee],
-              ['LAST_REPLY', row.last_reply],
+              ['RESOLUTION', row.resolution],
               ['TICKET', row.ticket],
             ]"
             :key="field[0]"

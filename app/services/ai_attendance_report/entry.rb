@@ -26,6 +26,15 @@ class AiAttendanceReport::Entry
     end
   end
 
+  # O texto da mensagem; no audio, a transcricao; so' com arquivo, o tipo dele.
+  def self.text_of(message)
+    transcripts = message.attachments.select(&:audio?).filter_map { |attachment| AttendantAgent::Audios.saved_transcript(attachment) }
+    text = [message.content.to_s.strip.presence, *transcripts].compact.join(' ')
+    return text if text.present? || message.attachments.empty?
+
+    "[Anexo: #{message.attachments.first.file_type}]"
+  end
+
   rattr_initialize [:conversation!, :messages!, :started_at!]
 
   def outcome
@@ -64,14 +73,24 @@ class AiAttendanceReport::Entry
     @replies ||= messages.select { |message| from_bot?(message) && !message.private? }
   end
 
-  def last_reply
-    replies.last&.content.to_s.squish.presence
+  # A resposta mais completa da IA: a ultima costuma ser so' "por nada".
+  def main_reply
+    replies.filter_map { |message| message.content.to_s.squish.presence }
+           .reject { |text| AiAttendanceReport::SmallTalk.only?(text) }
+           .max_by(&:length)
   end
 
-  # O que o cliente queria: a primeira mensagem dele que diga algo alem do cumprimento.
+  # O que o cliente queria: a primeira mensagem dele que nao seja so' cumprimento ou
+  # agradecimento (de preferencia uma que ja' descreva algo).
   def subject
-    texts = messages.select(&:incoming?).filter_map { |message| message.content.to_s.squish.presence }
+    texts = messages.select(&:incoming?).filter_map { |message| self.class.text_of(message).squish.presence }
+    texts.reject! { |text| AiAttendanceReport::SmallTalk.only?(text) }
     texts.find { |text| text.length > 15 } || texts.first
+  end
+
+  # Ate' onde o resumo gravado vale.
+  def last_message_id
+    messages.map(&:id).max
   end
 
   private

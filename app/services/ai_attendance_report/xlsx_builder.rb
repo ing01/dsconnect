@@ -7,7 +7,7 @@ class AiAttendanceReport::XlsxBuilder
   REVIEW_HEADERS = ['Avaliação da revisão', 'Observação'].freeze
   WIDTHS = {
     display_id: 11, started_at: 17, contact: 24, company: 24, inbox: 20, outcome_label: 21, not_understood_label: 14,
-    signal: 45, subject: 55, handoff_reason: 45, queue: 16, assignee: 20, replies: 10, last_reply: 55,
+    signal: 45, subject: 55, handoff_reason: 45, queue: 16, assignee: 20, replies: 10, resolution: 60,
     priority: 11, ticket: 34, status: 14
   }.freeze
 

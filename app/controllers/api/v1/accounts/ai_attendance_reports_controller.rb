@@ -10,9 +10,9 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
   def index
     rows = builder.rows
     render json: {
-      payload: rows.slice((page - 1) * PER_PAGE, PER_PAGE).to_a.map { |row| row.except(:sort_at) },
+      payload: rows.slice((page - 1) * PER_PAGE, PER_PAGE).to_a.map { |row| row.except(:sort_at, :last_message_id) },
       summary: builder.summary,
-      meta: { count: rows.size, page: page, per_page: PER_PAGE }
+      meta: { count: rows.size, page: page, per_page: PER_PAGE, without_summary: builder.request_summaries }
     }
   end
 

@@ -22,7 +22,8 @@
       "HANDED_OFF": "Passadas ao suporte",
       "TAKEN_OVER": "Assumidas pela equipe",
       "WITH_AI": "Com a IA agora",
-      "NOT_UNDERSTOOD": "Não entendeu"
+      "NOT_UNDERSTOOD": "Não entendeu",
+      "NO_REQUEST": "Sem solicitação"
     },
     "FIELDS": {
       "SUBJECT": "Cliente pediu",
@@ -30,8 +31,8 @@
       "REASON": "Motivo do repasse",
       "QUEUE": "Fila",
       "ASSIGNEE": "Atendente",
-      "LAST_REPLY": "Última resposta da IA",
-      "TICKET": "Chamado"
+      "TICKET": "Chamado",
+      "RESOLUTION": "Resolução"
     },
     "PAGE_OF": "Página {page} de {pages} ({count} conversas)",
     "PREVIOUS": "Anterior",
@@ -48,6 +49,7 @@
       "AUTO": "Automática"
     },
     "INCLUDE_MESSAGES": "Incluir as conversas completas",
-    "PREPARING": "Gerando o arquivo com as conversas completas. Fique nesta tela: o download começa sozinho."
+    "PREPARING": "Gerando o arquivo com as conversas completas. Fique nesta tela: o download começa sozinho.",
+    "SUMMARIZING": "{count} conversas ainda sem o resumo da IA. Clique em Aplicar daqui a pouco para atualizar."
   }
 }
