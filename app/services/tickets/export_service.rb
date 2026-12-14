@@ -116,7 +116,7 @@ class Tickets::ExportService
   def local_time(time)
     return if time.blank?
 
-    time.in_time_zone(account.reporting_timezone.presence || 'UTC').strftime('%d/%m/%Y %H:%M')
+    time.in_time_zone(ReportTimezone.for(account)).strftime('%d/%m/%Y %H:%M')
   end
 
   def translate(kind, value)

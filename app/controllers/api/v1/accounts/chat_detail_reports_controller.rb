@@ -21,7 +21,7 @@ class Api::V1::Accounts::ChatDetailReportsController < Api::V1::Accounts::BaseCo
   def export
     send_data(
       ChatDetailReport::XlsxBuilder.new(builder: builder).render,
-      filename: "chat-detalhado-#{Time.current.strftime('%Y%m%d-%H%M')}.xlsx",
+      filename: "chat-detalhado-#{ReportTimezone.stamp(Current.account)}.xlsx",
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
   end

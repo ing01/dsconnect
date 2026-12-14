@@ -52,7 +52,7 @@ class DataExport < ApplicationRecord
   end
 
   def filename
-    "#{kind}-#{(completed_at || created_at).strftime('%Y%m%d-%H%M')}.xlsx"
+    "#{kind}-#{ReportTimezone.stamp(account, completed_at || created_at)}.xlsx"
   end
 
   def mark_completed!(row_count:)

@@ -164,7 +164,7 @@ class Tickets::Export::FullSheet
   end
 
   def timezone
-    @timezone ||= @account.reporting_timezone.presence || 'UTC'
+    @timezone ||= ReportTimezone.name_for(@account)
   end
 
   def clip(value)

@@ -113,6 +113,15 @@ RSpec.describe AiAttendanceReport::Builder do
     expect { described_class.new(account: account, params: {}).transcripts }.to raise_error(described_class::TooManyTranscripts)
   end
 
+  it 'shows Brasilia time when the account has no timezone' do
+    conversation = ai_conversation
+    bot_reply(conversation, 'Olá', created_at: Time.utc(2026, 12, 14, 13, 39))
+
+    expect(rows[conversation.id][:started_at]).to eq('14/12/2026 10:39')
+    transcript = AiAttendanceReport::Transcript.new(conversation: conversation).perform
+    expect(transcript[:messages].last[:created_at]).to eq('14/12/2026 10:39')
+  end
+
   it 'builds the PDF when there is nothing to show' do
     pdf = AiAttendanceReport::PdfBuilder.new(builder: described_class.new(account: account, params: {}), generated_by: 'Ana').render
 

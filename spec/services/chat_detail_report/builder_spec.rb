@@ -2,7 +2,7 @@ require 'rails_helper'
 
 # O relatorio "Chat detalhado": uma linha por conversa e o resumo do periodo.
 RSpec.describe ChatDetailReport::Builder do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, reporting_timezone: 'UTC') }
   let(:inbox) { create(:inbox, account: account) }
   let(:agent) { create(:user, account: account, role: :agent, name: 'João Lucas') }
   let(:company) { create(:company, account: account, name: 'Pesque Pague Ribeiro') }

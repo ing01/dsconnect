@@ -116,7 +116,7 @@ class ChatDetailReport::Builder
   end
 
   def zone
-    @zone ||= ActiveSupport::TimeZone[account.reporting_timezone.presence || 'UTC'] || Time.zone
+    @zone ||= ReportTimezone.for(account)
   end
 
   def entries_for(slice)

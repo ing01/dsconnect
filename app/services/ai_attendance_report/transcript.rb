@@ -65,7 +65,6 @@ class AiAttendanceReport::Transcript
   end
 
   def local_time(time)
-    zone = ActiveSupport::TimeZone[conversation.account.reporting_timezone.presence || 'UTC'] || Time.zone
-    time.in_time_zone(zone).strftime('%d/%m/%Y %H:%M')
+    time.in_time_zone(ReportTimezone.for(conversation.account)).strftime('%d/%m/%Y %H:%M')
   end
 end

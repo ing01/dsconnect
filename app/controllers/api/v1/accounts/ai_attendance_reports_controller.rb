@@ -52,7 +52,7 @@ class Api::V1::Accounts::AiAttendanceReportsController < Api::V1::Accounts::Base
   end
 
   def filename(extension)
-    "atendimentos-ia-#{Time.current.strftime('%Y%m%d-%H%M')}.#{extension}"
+    "atendimentos-ia-#{ReportTimezone.stamp(Current.account)}.#{extension}"
   end
 
   def check_authorization

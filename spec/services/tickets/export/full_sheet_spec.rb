@@ -4,7 +4,7 @@ require 'roo'
 # A planilha completa da Busca detalhada: TUDO o que o ticket guarda, uma coluna
 # para cada, e vazio quando nao esta preenchido.
 RSpec.describe Tickets::Export::FullSheet do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, reporting_timezone: 'UTC') }
   let(:team) { create(:team, account: account, name: 'desenvolvimento') }
   let(:column) { create(:ticket_column, team: team, name: 'Em andamento') }
   let(:category) { create(:ticket_category, team: team, name: 'Categoria de teste') }

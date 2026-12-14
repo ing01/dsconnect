@@ -53,6 +53,6 @@ module TicketExporting
   end
 
   def export_filename(extension)
-    "tickets-#{Time.current.strftime('%Y%m%d-%H%M')}.#{extension}"
+    "tickets-#{ReportTimezone.stamp(Current.account)}.#{extension}"
   end
 end

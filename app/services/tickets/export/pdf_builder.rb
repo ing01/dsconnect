@@ -107,7 +107,7 @@ class Tickets::Export::PdfBuilder
 
   def now
     Time.current
-        .in_time_zone(account.reporting_timezone.presence || 'UTC')
+        .in_time_zone(ReportTimezone.for(account))
         .strftime('%d/%m/%Y %H:%M')
   end
 end

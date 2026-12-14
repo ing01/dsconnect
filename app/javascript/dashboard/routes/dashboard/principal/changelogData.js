@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ai-attendance-report-timezone-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'Relatórios no horário de Brasília',
+    description:
+      'Atendimentos da IA, Chat detalhado, exportação de tickets e exportação de dados mostravam os horários 3 horas adiantados. Agora eles seguem o horário de Brasília.',
+  },
+  {
     id: 'ai-attendance-report-conversation-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

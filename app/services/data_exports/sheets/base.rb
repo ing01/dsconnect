@@ -11,7 +11,7 @@ class DataExports::Sheets::Base
   private
 
   def timezone
-    account.reporting_timezone.presence || 'UTC'
+    ReportTimezone.name_for(account)
   end
 
   def zone

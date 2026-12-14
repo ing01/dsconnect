@@ -76,6 +76,10 @@ class AiAttendanceReport::Builder
     time&.in_time_zone(zone)&.strftime('%d/%m/%Y %H:%M')
   end
 
+  def zone
+    @zone ||= ReportTimezone.for(account)
+  end
+
   private
 
   def all_rows
@@ -156,9 +160,5 @@ class AiAttendanceReport::Builder
     zone.parse(value.to_s)
   rescue ArgumentError
     nil
-  end
-
-  def zone
-    @zone ||= ActiveSupport::TimeZone[account.reporting_timezone.presence || 'UTC'] || Time.zone
   end
 end
