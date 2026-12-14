@@ -106,6 +106,13 @@ const allCards = computed(() => [
     to: accountScopedRoute('sla_reports'),
   },
   {
+    key: 'ai_attendance',
+    icon: 'i-lucide-sparkles',
+    title: t('AI_ATTENDANCE_REPORTS.TITLE'),
+    description: t('AI_ATTENDANCE_REPORTS.HUB_DESC'),
+    to: accountScopedRoute('ai_attendance_reports'),
+  },
+  {
     key: 'bot',
     icon: 'i-lucide-bot',
     title: t('SIDEBAR.REPORTS_BOT'),

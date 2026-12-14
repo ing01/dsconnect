@@ -1,0 +1,40 @@
+{
+  "AI_ATTENDANCE_REPORTS": {
+    "TITLE": "Atendimentos da IA",
+    "DESC": "O que a IA resolveu, o que passou ao suporte e onde não entendeu o cliente. Clique em um cartão para filtrar.",
+    "HUB_DESC": "Conversas resolvidas, repassadas e não entendidas pela IA, em PDF e Excel.",
+    "EXPORT_PDF": "Gerar PDF",
+    "EXPORT_XLSX": "Gerar Excel",
+    "EXPORT_ERROR": "Não foi possível gerar o arquivo.",
+    "ERROR": "Não foi possível carregar o relatório.",
+    "EMPTY": "Nenhum atendimento da IA para este filtro.",
+    "FILTERS": {
+      "FROM": "De",
+      "TO": "Até",
+      "INBOX": "Caixa de entrada",
+      "ALL": "Todas",
+      "APPLY": "Aplicar",
+      "CLEAR": "Limpar"
+    },
+    "CARDS": {
+      "TOTAL": "Atendidas pela IA",
+      "RESOLVED": "Resolvidas pela IA",
+      "HANDED_OFF": "Passadas ao suporte",
+      "TAKEN_OVER": "Assumidas pela equipe",
+      "WITH_AI": "Com a IA agora",
+      "NOT_UNDERSTOOD": "Não entendeu"
+    },
+    "FIELDS": {
+      "SUBJECT": "Cliente pediu",
+      "SIGNAL": "Por que não entendeu",
+      "REASON": "Motivo do repasse",
+      "QUEUE": "Fila",
+      "ASSIGNEE": "Atendente",
+      "LAST_REPLY": "Última resposta da IA",
+      "TICKET": "Chamado"
+    },
+    "PAGE_OF": "Página {page} de {pages} ({count} conversas)",
+    "PREVIOUS": "Anterior",
+    "NEXT": "Próxima"
+  }
+}

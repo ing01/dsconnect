@@ -1,13 +1,20 @@
 module PriorityActivityMessageHandler
   extend ActiveSupport::Concern
 
+  included do
+    # Quem mudou a prioridade quando nao ha usuario logado (ex.: o nome do robo da IA).
+    # So' em memoria, para o texto da atividade.
+    attr_accessor :activity_actor_name
+  end
+
   private
 
   def priority_change_activity(user_name)
     old_priority, new_priority = previous_changes.values_at('priority')[0]
     return unless priority_change?(old_priority, new_priority)
 
-    user = Current.executed_by.instance_of?(AutomationRule) ? I18n.t('automation.system_name') : user_name
+    user = user_name.presence || activity_actor_name.presence
+    user = I18n.t('automation.system_name') if user.blank? || Current.executed_by.instance_of?(AutomationRule)
     content = build_priority_change_content(user, old_priority, new_priority)
 
     ::Conversations::ActivityMessageJob.perform_later(self, activity_message_params(content)) if content
@@ -20,7 +27,12 @@ module PriorityActivityMessageHandler
   def build_priority_change_content(user_name, old_priority = nil, new_priority = nil)
     change_type = get_priority_change_type(old_priority, new_priority)
 
-    I18n.t("conversations.activity.priority.#{change_type}", user_name: user_name, new_priority: new_priority, old_priority: old_priority)
+    I18n.t("conversations.activity.priority.#{change_type}",
+           user_name: user_name, new_priority: priority_label(new_priority), old_priority: priority_label(old_priority))
+  end
+
+  def priority_label(priority)
+    I18n.t("ticket.priority.#{priority}", default: priority.to_s.humanize) if priority.present?
   end
 
   def get_priority_change_type(old_priority, new_priority)

@@ -69,7 +69,7 @@ class AttendantAgent::ReplyJob < ApplicationJob
   def hand_off_after_failure(conversation, bot, error)
     AttendantAgent::Handoff.new(
       conversation: conversation.reload, bot: bot,
-      reason: I18n.t('conversations.attendant_agent.failed', error: error)
+      reason: I18n.t('conversations.attendant_agent.failed', error: error), signals: { failed: true }
     ).perform
   end
 end

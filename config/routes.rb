@@ -170,6 +170,11 @@ Rails.application.routes.draw do
           resources :chat_detail_reports, only: [:index] do
             get :export, on: :collection
           end
+          # Atendimentos da IA: o que o Agente de atendimento resolveu, repassou ou nao
+          # entendeu, com exportacao em Excel e PDF. So leitura.
+          resources :ai_attendance_reports, only: [:index] do
+            get :export, on: :collection
+          end
           resources :agents, only: [:index, :create, :update, :destroy] do
             post :bulk_create, on: :collection
             # Atalho administrativo: a redefinicao normal depende do e-mail de

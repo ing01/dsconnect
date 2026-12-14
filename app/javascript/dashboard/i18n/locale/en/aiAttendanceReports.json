@@ -1,0 +1,40 @@
+{
+  "AI_ATTENDANCE_REPORTS": {
+    "TITLE": "AI conversations",
+    "DESC": "What the AI resolved, what it handed to support and where it did not understand the customer. Click a card to filter.",
+    "HUB_DESC": "Conversations resolved, handed off and not understood by the AI, as PDF and Excel.",
+    "EXPORT_PDF": "Export PDF",
+    "EXPORT_XLSX": "Export Excel",
+    "EXPORT_ERROR": "Could not generate the file.",
+    "ERROR": "Could not load the report.",
+    "EMPTY": "No AI conversations for this filter.",
+    "FILTERS": {
+      "FROM": "From",
+      "TO": "To",
+      "INBOX": "Inbox",
+      "ALL": "All",
+      "APPLY": "Apply",
+      "CLEAR": "Clear"
+    },
+    "CARDS": {
+      "TOTAL": "Handled by the AI",
+      "RESOLVED": "Resolved by the AI",
+      "HANDED_OFF": "Handed to support",
+      "TAKEN_OVER": "Taken over by the team",
+      "WITH_AI": "With the AI now",
+      "NOT_UNDERSTOOD": "Not understood"
+    },
+    "FIELDS": {
+      "SUBJECT": "Customer asked",
+      "SIGNAL": "Why it did not understand",
+      "REASON": "Handoff reason",
+      "QUEUE": "Queue",
+      "ASSIGNEE": "Agent",
+      "LAST_REPLY": "Last AI reply",
+      "TICKET": "Ticket"
+    },
+    "PAGE_OF": "Page {page} of {pages} ({count} conversations)",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next"
+  }
+}

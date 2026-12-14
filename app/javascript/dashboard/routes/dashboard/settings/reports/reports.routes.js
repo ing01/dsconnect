@@ -23,6 +23,7 @@ import TicketTimeReports from './TicketTimeReports.vue';
 import TicketSlaReports from './TicketSlaReports.vue';
 import TicketReports from './TicketReports.vue';
 import ChatDetailReports from './ChatDetailReports.vue';
+import AiAttendanceReports from './AiAttendanceReports.vue';
 
 import CsatResponses from './CsatResponses.vue';
 import BotReports from './BotReports.vue';
@@ -82,6 +83,13 @@ const oldReportRoutes = [
     name: 'chat_detail_reports',
     meta,
     component: ChatDetailReports,
+  },
+  {
+    // Conversas do Agente de atendimento: resolvidas, repassadas e nao entendidas.
+    path: 'ai_attendance',
+    name: 'ai_attendance_reports',
+    meta,
+    component: AiAttendanceReports,
   },
   {
     // Cumprimento do SLA dos tickets, por agente e por Cliente - combinado ou

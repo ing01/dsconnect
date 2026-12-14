@@ -59,6 +59,7 @@ import ticket from './ticket.json';
 import ticketTimeReports from './ticketTimeReports.json';
 import agentNiches from './agentNiches.json';
 import chatDetailReports from './chatDetailReports.json';
+import aiAttendanceReports from './aiAttendanceReports.json';
 import forms from './forms.json';
 import ticketSlaReports from './ticketSlaReports.json';
 import ticketReports from './ticketReports.json';
@@ -130,6 +131,7 @@ export default {
   ...ticketTimeReports,
   ...agentNiches,
   ...chatDetailReports,
+  ...aiAttendanceReports,
   ...forms,
   ...ticketSlaReports,
   ...ticketReports,

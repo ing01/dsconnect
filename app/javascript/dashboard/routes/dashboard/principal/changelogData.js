@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'priority-activity-bot-name-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'fix',
+    title: 'Mudança de prioridade mostra quem mudou',
+    description:
+      'Quando a IA muda a prioridade, a mensagem na conversa agora traz o nome do robô. Os níveis também aparecem em português (Baixa, Normal, Alta, Urgente) em vez de "low" e "medium".',
+  },
+  {
+    id: 'ai-attendance-report-2026-12-14',
+    date: '14 de dezembro de 2026',
+    isoDate: '2026-12-14',
+    platform: 'web',
+    type: 'feature',
+    title: 'Novo relatório: Atendimentos da IA',
+    description:
+      'Em Relatórios > Atendimentos da IA você acompanha as conversas atendidas pela IA: as que ela resolveu, as que passou ao suporte (com o motivo) e as que ela não entendeu. Gera um PDF para apresentar e um Excel para revisar e editar.',
+  },
+  {
     id: 'attendant-agent-classification-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

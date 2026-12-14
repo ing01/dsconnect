@@ -4,16 +4,24 @@
 # enquanto a conversa esta com o agente: ajuste feito depois por uma pessoa nao e'
 # sobrescrito. Valor ausente ou invalido nao muda nada (nada de "media" por padrao).
 class AttendantAgent::Classification
-  pattr_initialize [:conversation!, :data!]
+  pattr_initialize [:conversation!, :bot!, :data!]
 
   def apply
     return unless data.is_a?(Hash)
 
-    conversation.update!(priority: priority) if priority && conversation.priority != priority
+    apply_to_conversation
     apply_to_ticket
   end
 
   private
+
+  def apply_to_conversation
+    return if priority.blank? || conversation.priority == priority
+
+    # A atividade "mudou a prioridade" sai com o nome do robo.
+    conversation.activity_actor_name = bot.name
+    conversation.update!(priority: priority)
+  end
 
   def apply_to_ticket
     ticket = AttendantAgent::TicketActions.current_ticket(conversation)

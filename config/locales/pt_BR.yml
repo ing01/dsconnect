@@ -350,6 +350,8 @@ pt_BR:
         pending: Esta Mesa já possui um estágio "Pendente".
         completed: Esta Mesa já possui um estágio "Finalizado".
         in_progress: Esta Mesa já possui um estágio "Em atendimento".
+    ai_attendance_report:
+      too_many_rows: Este período tem mais de %{limit} atendimentos da IA. Restrinja o período ou os filtros.
     chat_detail_report:
       too_many_rows: Este período tem mais de %{limit} chats. Restrinja o período ou os filtros.
     data_export:

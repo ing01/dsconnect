@@ -4,7 +4,8 @@
 # sem diferenca de maiuscula. Se nao existir: a Fila padrao do bot, depois a da Empresa
 # ou da caixa, depois a Fila geral da conta. Entrar na fila dispara a distribuicao.
 class AttendantAgent::Handoff
-  pattr_initialize [:conversation!, :bot!, :queue_name, :reason]
+  # `signals`: o que se sabe sobre a falha/duvida da IA (guardrail, understood, failed).
+  pattr_initialize [:conversation!, :bot!, :queue_name, :reason, :signals]
 
   # Nomes comparados sem acento, maiuscula ou espaco sobrando ("Suporte " = "suporte").
   def self.normalize(text)
@@ -82,8 +83,13 @@ class AttendantAgent::Handoff
     lines << I18n.t('conversations.attendant_agent.reason', reason: reason) if reason.present?
     conversation.messages.create!(
       account_id: conversation.account_id, inbox_id: conversation.inbox_id, message_type: :outgoing,
-      private: true, sender: bot, content: lines.join("\n")
+      private: true, sender: bot, content: lines.join("\n"), content_attributes: { attendant_agent: note_data(queue) }
     )
+  end
+
+  # O mesmo que a nota diz, em campos: e' o que o relatorio de atendimentos da IA le.
+  def note_data(queue)
+    { event: 'handoff', queue: queue&.name, reason: reason.presence }.merge(signals.to_h).compact
   end
 
   def matched?(queue)

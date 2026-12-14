@@ -6,6 +6,9 @@
 #   handoff.required = true  - passa a conversa para a fila indicada, mesmo com reply vazio.
 #   actions[type=handoff, status=pending] - o mesmo handoff (o agente nao tem API de transferencia).
 #
+# meta.guardrail / meta.understood ficam gravados na mensagem, para o relatorio de
+# atendimentos da IA saber quando ela nao entendeu o cliente.
+#
 # `held` diz se a conversa ainda estava com o agente quando a resposta chegou: se um
 # atendente assumiu nesse meio tempo, nada vai ao cliente e nao ha handoff - so' o
 # vinculo/abertura de chamado, que nao atrapalha o atendimento humano.
@@ -26,7 +29,7 @@ class AttendantAgent::ResponseHandler
 
   # A classificacao vem antes: quem pegar a conversa ja' a encontra classificada.
   def classify_and_handoff(data, actions)
-    AttendantAgent::Classification.new(conversation: conversation, data: data[:classification]).apply
+    AttendantAgent::Classification.new(conversation: conversation, bot: bot, data: data[:classification]).apply
     handoff(data, actions)
   end
 
@@ -36,8 +39,19 @@ class AttendantAgent::ResponseHandler
 
     conversation.messages.create!(
       account_id: conversation.account_id, inbox_id: conversation.inbox_id, message_type: :outgoing,
-      sender: bot, content: text.to_s
+      sender: bot, content: text.to_s, content_attributes: signal_attributes
     )
+  end
+
+  def signals
+    meta = response.to_h.with_indifferent_access[:meta]
+    return {} unless meta.is_a?(Hash)
+
+    meta.with_indifferent_access.slice(:guardrail, :understood).to_h.compact.symbolize_keys
+  end
+
+  def signal_attributes
+    signals.present? ? { attendant_agent: signals } : {}
   end
 
   def handoff(data, actions)
@@ -46,7 +60,7 @@ class AttendantAgent::ResponseHandler
 
     AttendantAgent::Handoff.new(
       conversation: conversation, bot: bot,
-      queue_name: request[:queue].presence || request[:queueName], reason: request[:reason]
+      queue_name: request[:queue].presence || request[:queueName], reason: request[:reason], signals: signals
     ).perform
   end
 
