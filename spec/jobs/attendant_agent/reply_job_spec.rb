@@ -406,10 +406,31 @@ RSpec.describe AttendantAgent::ReplyJob do
       transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: '' })
       allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
 
-      described_class.perform_now(message)
+      described_class.perform_now(message, described_class::AUDIO_ATTEMPTS)
 
       expect(agent_text['text']).to eq('[O cliente enviou um anexo que você não consegue ver: sample.mp3.]')
       expect(conversation.messages.outgoing.last.content).to eq('Pode escrever?')
+    end
+
+    it 'audio que ainda nao esta pronto: espera e tenta de novo, sem perguntar ao agente' do
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg')
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_raise(ActiveStorage::FileNotFoundError)
+
+      expect { described_class.perform_now(message) }.to have_enqueued_job(described_class).with(message, 2)
+
+      expect(WebMock).not_to have_requested(:post, agent_url)
+      expect(conversation.messages.outgoing).to be_empty
+    end
+
+    it 'na nova tentativa, com o audio pronto, responde sobre o que foi dito' do
+      agent_answers(reply: 'Entendi.', handoff: { required: false })
+      message = customer_sends('sample.mp3', :audio, 'audio/mpeg')
+      transcriber = instance_double(Messages::AudioTranscriptionService, perform: { success: true, transcriptions: 'nao imprime' })
+      allow(Messages::AudioTranscriptionService).to receive(:new).and_return(transcriber)
+
+      described_class.perform_now(message, 2)
+
+      expect(agent_text['text']).to eq('[Áudio do cliente, transcrito: nao imprime]')
     end
 
     it 'audio antigo entra no historico pela transcricao salva' do

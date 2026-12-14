@@ -31,6 +31,8 @@ class Messages::AudioTranscriptionService
 
     transcribed_text = blob.open do |file|
       response = Captain::AudioTranscriptionService.new(account: account, file: file).perform
+      # Sem isto a falha sumia: a tela fica sem transcricao e ninguem sabe o motivo.
+      Rails.logger.warn("Audio transcription failed (attachment #{attachment.id}): #{response[:error]}") if response[:error]
       response[:error] ? '' : response[:text].to_s
     end
 
