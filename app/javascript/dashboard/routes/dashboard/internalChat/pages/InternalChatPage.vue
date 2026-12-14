@@ -137,6 +137,41 @@ const scrollToBottom = () => {
   nextTick(follow);
 };
 
+// A quantos pixels do topo o historico anterior comeca a ser buscado.
+const LOAD_OLDER_PX = 80;
+
+// Traz a pagina anterior sem tirar a pessoa do lugar: o que entrou acima e'
+// somado a rolagem.
+const loadOlder = async () => {
+  const roomId = activeRoomId.value;
+  const element = scrollerRef.value;
+  if (!roomId || !element || !activeRoom.value?.hasMore) return;
+  if (activeRoom.value.isLoadingOlder) return;
+
+  const { scrollHeight, scrollTop } = element;
+  try {
+    await store.dispatch('internalChat/fetchOlderMessages', roomId);
+  } catch (error) {
+    useAlert(t('INTERNAL_CHAT.LOAD_OLDER_ERROR'));
+    return;
+  }
+  await nextTick();
+  if (activeRoomId.value !== roomId) return;
+
+  element.scrollTop = scrollTop + element.scrollHeight - scrollHeight;
+};
+
+const onScroll = () => {
+  const element = scrollerRef.value;
+  if (element.scrollTop > LOAD_OLDER_PX) return;
+  // No fim (conversa que cabe inteira, ou recem-aberta) nao e' "subir".
+  const fromEnd =
+    element.scrollHeight - element.clientHeight - element.scrollTop;
+  if (fromEnd <= LOAD_OLDER_PX) return;
+
+  loadOlder();
+};
+
 const openRoom = async entrada => {
   const roomId = Number(entrada);
   if (!Number.isFinite(roomId)) return;
@@ -667,10 +702,30 @@ const unreadDividerIndex = computed(() => {
           </div>
         </div>
 
-        <div ref="scrollerRef" class="flex flex-col py-2 overflow-y-auto grow">
+        <div
+          ref="scrollerRef"
+          class="flex flex-col py-2 overflow-y-auto grow"
+          @scroll.passive="onScroll"
+        >
           <!-- O miolo e' o que cresce com mensagem nova e imagem carregada: o `useStickToBottom` o
                observa para manter a conversa no fim. -->
           <div ref="contentRef" class="flex flex-col">
+            <!-- Rolar ate' o topo ja' carrega; o botao cobre o caso em que nao
+                 ha' o que rolar (busca, mensagens apagadas). -->
+            <button
+              v-if="activeRoom.hasMore"
+              type="button"
+              class="self-center px-3 py-1 my-1 text-xs rounded-md text-n-blue-11 hover:bg-n-alpha-2"
+              :disabled="activeRoom.isLoadingOlder"
+              data-testid="load-older"
+              @click="loadOlder"
+            >
+              {{
+                activeRoom.isLoadingOlder
+                  ? t('INTERNAL_CHAT.LOADING_OLDER')
+                  : t('INTERNAL_CHAT.LOAD_OLDER')
+              }}
+            </button>
             <template
               v-for="(message, index) in visibleMessages"
               :key="message.id"

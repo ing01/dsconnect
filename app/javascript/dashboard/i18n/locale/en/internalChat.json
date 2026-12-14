@@ -136,6 +136,9 @@
     },
     "UNREAD_DIVIDER": "{count} unread messages",
     "ROOM_EMPTY": "No messages here yet. Say something.",
+    "LOAD_OLDER": "Load earlier messages",
+    "LOADING_OLDER": "Loading...",
+    "LOAD_OLDER_ERROR": "Could not load earlier messages.",
     "SEARCH_EMPTY": "No message matches this search.",
     "NO_ROOM": "Pick a conversation or a channel to start.",
     "EDIT_CHANNEL": {

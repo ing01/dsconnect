@@ -137,6 +137,9 @@
     },
     "UNREAD_DIVIDER": "{count} mensagens não lidas",
     "ROOM_EMPTY": "Ainda não há mensagens aqui. Diga alguma coisa.",
+    "LOAD_OLDER": "Carregar mensagens anteriores",
+    "LOADING_OLDER": "Carregando...",
+    "LOAD_OLDER_ERROR": "Não foi possível carregar as mensagens anteriores.",
     "SEARCH_EMPTY": "Nenhuma mensagem corresponde a esta busca.",
     "NO_ROOM": "Escolha uma conversa ou um canal para começar.",
     "EDIT_CHANNEL": {

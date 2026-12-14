@@ -16,6 +16,10 @@ import types from '../mutation-types';
  * funcionário, grupo e canal.
  */
 
+// O mesmo tamanho de pagina do servidor (ChatMessagesController): pagina cheia quer
+// dizer que pode haver mais historico antes dela.
+const MESSAGES_PER_PAGE = 50;
+
 export const state = {
   users: [],
   // As salas, na forma que a tela usa. Canal e conversa privada são o mesmo
@@ -140,6 +144,28 @@ export const actions = {
       });
     } finally {
       commit(types.SET_INTERNAL_CHAT_UI_FLAG, { isFetchingMessages: false });
+    }
+  },
+
+  // O historico anterior ao que ja esta na tela, uma pagina por vez.
+  fetchOlderMessages: async ({ commit, state: _state }, roomId) => {
+    const room = _state.rooms.find(item => item.id === roomId);
+    const before = room?.messages[0]?.id;
+    if (!before || !room.hasMore || room.isLoadingOlder) return;
+
+    commit(types.ADD_INTERNAL_CHAT_ROOM, { id: roomId, isLoadingOlder: true });
+    try {
+      const response = await InternalChatAPI.getMessages(roomId, { before });
+      commit(types.PREPEND_INTERNAL_CHAT_MESSAGES, {
+        roomId,
+        before,
+        messages: response.data.payload,
+      });
+    } finally {
+      commit(types.ADD_INTERNAL_CHAT_ROOM, {
+        id: roomId,
+        isLoadingOlder: false,
+      });
     }
   },
 
@@ -392,7 +418,10 @@ export const mutations = {
   [types.SET_INTERNAL_CHAT_ROOMS](_state, rooms) {
     _state.rooms = rooms.map(room => {
       const existing = findRoom(_state, room.id);
-      return toRoom(room, existing?.messages || []);
+      return {
+        ...toRoom(room, existing?.messages || []),
+        hasMore: existing?.hasMore || false,
+      };
     });
   },
 
@@ -411,6 +440,17 @@ export const mutations = {
 
     room.messages = messages;
     room.isLoaded = true;
+    room.hasMore = messages.length >= MESSAGES_PER_PAGE;
+  },
+
+  [types.PREPEND_INTERNAL_CHAT_MESSAGES](_state, { roomId, before, messages }) {
+    const room = findRoom(_state, roomId);
+    // A sala pode ter sido recarregada enquanto a pagina vinha: colar a pagina
+    // antiga na lista nova deixaria um buraco no meio.
+    if (!room || room.messages[0]?.id !== before) return;
+
+    room.messages = [...messages, ...room.messages];
+    room.hasMore = messages.length >= MESSAGES_PER_PAGE;
   },
 
   [types.ADD_INTERNAL_CHAT_MESSAGE](_state, { roomId, message }) {
