@@ -1,61 +1,63 @@
 {
   "CUSTOM_ROLE": {
-    "HEADER": "Funções Personalizadas",
-    "LEARN_MORE": "Aprenda mais sobre funções personalizadas",
-    "DESCRIPTION": "Funções personalizadas são funções criadas pelo proprietário ou administrador da conta. Essas funções podem ser atribuídas a agentes para definir seu acesso e permissões dentro da conta. Funções personalizadas podem ser criadas com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
-    "COUNT": "{n} função personalizada | {n} funções personalizadas",
-    "HEADER_BTN_TXT": "Adicionar função personalizada",
-    "LOADING": "Buscando funções personalizadas...",
-    "SEARCH_PLACEHOLDER": "Pesquisar funções personalizadas...",
-    "NO_RESULTS": "Nenhuma função personalizada encontrada correspondente à sua busca",
+    "HEADER": "Perfis de acesso",
+    "LEARN_MORE": "Saiba mais sobre perfis de acesso",
+    "DESCRIPTION": "Um perfil de acesso define o que a pessoa vê e faz no DSConnect. Crie o perfil aqui e atribua em Configurações > Agentes.",
+    "COUNT": "{n} perfil de acesso | {n} perfis de acesso",
+    "HEADER_BTN_TXT": "Adicionar perfil",
+    "LOADING": "Buscando perfis de acesso...",
+    "SEARCH_PLACEHOLDER": "Pesquisar perfis de acesso...",
+    "NO_RESULTS": "Nenhum perfil de acesso encontrado na busca",
     "SEARCH_404": "Não há itens correspondentes a esta consulta.",
     "PAYWALL": {
-      "TITLE": "Atualize para criar funções personalizadas",
-      "AVAILABLE_ON": "O recurso de função personalizada está disponível apenas nos planos \"Business\" e \"Enterprise\".",
+      "TITLE": "Atualize para criar perfis de acesso",
+      "AVAILABLE_ON": "Os perfis de acesso estão disponíveis apenas nos planos \"Business\" e \"Enterprise\".",
       "UPGRADE_PROMPT": "Atualize seu plano para obter acesso a recursos avançados como gerenciamento de time, automações, atributos personalizados e muito mais.",
       "UPGRADE_NOW": "Atualizar agora",
       "CANCEL_ANYTIME": "Você pode alterar ou cancelar seu plano a qualquer momento"
     },
     "ENTERPRISE_PAYWALL": {
-      "AVAILABLE_ON": "O recurso de função personalizada está disponível apenas nos planos pagos.",
+      "AVAILABLE_ON": "Os perfis de acesso estão disponíveis apenas nos planos pagos.",
       "UPGRADE_PROMPT": "Atualize para um plano pago para acessar recursos avançados como logs de auditoria, capacidade do agente e muito mais.",
       "ASK_ADMIN": "Entre em contato com seu administrador para fazer a atualização."
     },
     "LIST": {
-      "404": "Não há funções personalizadas disponíveis nesta conta.",
-      "TITLE": "Gerenciar funções personalizadas",
-      "DESC": "Funções personalizadas são funções criadas pelo proprietário ou administrador da conta. Essas funções podem ser atribuídas a agentes para definir seu acesso e permissões dentro da conta. Funções personalizadas podem ser criadas com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
+      "404": "Não há perfis de acesso nesta conta.",
+      "TITLE": "Gerenciar perfis de acesso",
+      "DESC": "Um perfil de acesso define o que a pessoa vê e faz no DSConnect. Crie o perfil aqui e atribua em Configurações > Agentes.",
       "TABLE_HEADER": {
         "NAME": "Nome",
         "DESCRIPTION": "Descrição",
         "PERMISSIONS": "Permissões",
+        "PEOPLE": "Pessoas",
         "ACTIONS": "Ações"
-      }
+      },
+      "PEOPLE": "{n} pessoa | {n} pessoas"
     },
     "PERMISSIONS": {
-      "CONVERSATION_MANAGE": "Gerenciar todas conversas",
-      "CONVERSATION_UNASSIGNED_MANAGE": "Gerenciar conversas não atribuídas e aquelas atribuídas a elas",
-      "CONVERSATION_PARTICIPATING_MANAGE": "Gerenciar conversas que participa e aquelas atribuídas a elas",
-      "CONVERSATION_VIEW": "Apenas visualizar conversas (sem responder nem agir)",
-      "CONTACT_MANAGE": "Gerenciar contatos",
-      "REPORT_MANAGE": "Gerenciar relatórios",
-      "KNOWLEDGE_BASE_MANAGE": "Gerenciar base de conhecimento",
-      "CLIENT_CREDENTIALS_MANAGE": "Ver e gerenciar credenciais de acesso sensíveis dos clientes (banco de dados, AnyDesk, RDP)",
-      "CLIENT_BILLING_MANAGE": "Ver e gerenciar os campos de contrato e cobrança das empresas",
-      "DEPARTMENT_MANAGE": "Criar, editar e excluir mesas de atendimento (equipes)",
-      "QUEUE_MANAGE": "Criar, editar e excluir filas",
-      "PROJECT_MANAGE": "Acessar Projetos, e editar nome, cliente, equipe e datas de um projeto",
-      "IMPLEMENTATION_REPORT_MANAGE": "Acessar o Painel de Implantação",
-      "TICKET_MANAGE": "Acessar Tickets e a fila de Triagem",
-      "AGENDA_MANAGE": "Acessar a Agenda",
-      "COMPANY_MANAGE": "Acessar Empresas e Contratos",
-      "INTERNAL_CHAT_MANAGE": "Acessar o Chat Interno",
-      "SUGGESTION_MANAGE": "Mover sugestões entre colunas e configurar o quadro de Sugestões",
-      "COMMERCIAL_MANAGE": "Acessar o Painel Comercial (CRM) - clientes, vendas e contratos",
-      "MOOD_CHECKIN_MANAGE": "Ver o relatório Humor da equipe",
-      "NOTIFICATION_VIEW": "Ver a aba Notificações",
+      "CONVERSATION_MANAGE": "Todas as conversas",
+      "CONVERSATION_UNASSIGNED_MANAGE": "Sem agente e as próprias",
+      "CONVERSATION_PARTICIPATING_MANAGE": "As que participa e as próprias",
+      "CONVERSATION_VIEW": "Apenas visualizar conversas",
+      "CONVERSATION_PANEL_VIEW": "Painel de Conversas",
+      "NOTIFICATION_VIEW": "Notificações",
+      "INTERNAL_CHAT_MANAGE": "Chat interno",
+      "CONTACT_MANAGE": "Contatos",
+      "COMPANY_MANAGE": "Empresas e contratos",
+      "CLIENT_CREDENTIALS_MANAGE": "Credenciais de acesso dos clientes",
+      "CLIENT_BILLING_MANAGE": "Contrato e cobrança",
+      "COMMERCIAL_MANAGE": "Comercial (CRM)",
+      "TICKET_MANAGE": "Tickets e Triagem",
       "TICKET_CANCEL": "Cancelar tickets",
-      "CONVERSATION_PANEL_VIEW": "Ver o Painel de Conversas (cards de atendimento, aguardando e esperando há muito tempo)"
+      "SUGGESTION_MANAGE": "Gerenciar sugestões",
+      "PROJECT_MANAGE": "Projetos",
+      "IMPLEMENTATION_REPORT_MANAGE": "Painel de Implantação",
+      "AGENDA_MANAGE": "Agenda",
+      "REPORT_MANAGE": "Relatórios",
+      "MOOD_CHECKIN_MANAGE": "Humor da equipe",
+      "KNOWLEDGE_BASE_MANAGE": "Base de conhecimento",
+      "DEPARTMENT_MANAGE": "Mesas de atendimento",
+      "QUEUE_MANAGE": "Filas"
     },
     "FORM": {
       "NAME": {
@@ -74,31 +76,37 @@
       },
       "CANCEL_BUTTON_TEXT": "Cancelar",
       "API": {
-        "ERROR_MESSAGE": "Não foi possível desconectar o agente robô. Por favor, tente novamente mais tarde."
-      }
+        "ERROR_MESSAGE": "Não foi possível salvar o perfil de acesso. Tente novamente."
+      },
+      "PRESET_AGENT": "Marcar as telas do Agente",
+      "PRESET_NOTE": "Tela não marcada não abre para este perfil. O botão marca o que o Agente padrão enxerga; Contatos também libera importar e exportar, e Projetos, configurar módulos e tarefas.",
+      "SELECT_GROUP": "Marcar todas",
+      "CLEAR_GROUP": "Desmarcar todas",
+      "SENSITIVE": "Sensível",
+      "CONVERSATIONS_TITLE": "Quais conversas a pessoa vê"
     },
     "ADD": {
-      "TITLE": "Adicionar função personalizada",
-      "DESC": " Funções personalizadas permitem criar funções com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
+      "TITLE": "Adicionar perfil de acesso",
+      "DESC": "Escolha o que as pessoas com este perfil podem ver e fazer.",
       "SUBMIT": "Enviar",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada adicionada com sucesso."
+        "SUCCESS_MESSAGE": "Perfil de acesso criado."
       }
     },
     "EDIT": {
       "BUTTON_TEXT": "Alterar",
-      "TITLE": "Editar função personalizada",
-      "DESC": " Funções personalizadas permitem criar funções com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
+      "TITLE": "Editar perfil de acesso",
+      "DESC": "Escolha o que as pessoas com este perfil podem ver e fazer.",
       "SUBMIT": "Atualizar",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada atualizada com sucesso."
+        "SUCCESS_MESSAGE": "Perfil de acesso atualizado."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Excluir",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada excluída com sucesso.",
-        "ERROR_MESSAGE": "Não foi possível desconectar o agente robô. Por favor, tente novamente mais tarde."
+        "SUCCESS_MESSAGE": "Perfil de acesso excluído.",
+        "ERROR_MESSAGE": "Não foi possível excluir o perfil de acesso. Tente novamente."
       },
       "CONFIRM": {
         "TITLE": "Confirmar exclusão",
@@ -106,6 +114,54 @@
         "YES": "Sim, excluir ",
         "NO": "Não, manter "
       }
+    },
+    "PERMISSION_HELP": {
+      "CONVERSATION_MANAGE": "Vê e responde todas as conversas das caixas e mesas em que a pessoa está.",
+      "CONVERSATION_UNASSIGNED_MANAGE": "Vê e responde as conversas sem agente e as atribuídas a ela.",
+      "CONVERSATION_PARTICIPATING_MANAGE": "Vê e responde as conversas atribuídas a ela ou em que é participante.",
+      "CONVERSATION_VIEW": "Abre e lê as conversas, sem responder nem agir. Só funciona sem as outras três.",
+      "CONVERSATION_PANEL_VIEW": "Abre o Painel de Conversas (em atendimento e aguardando). Configurar é só do administrador.",
+      "NOTIFICATION_VIEW": "Abre o menu Notificações.",
+      "INTERNAL_CHAT_MANAGE": "Abre o menu Chat interno.",
+      "CONTACT_MANAGE": "Abre os Contatos e permite importar e exportar a lista.",
+      "COMPANY_MANAGE": "Abre o menu Empresas e a lista de contratos.",
+      "CLIENT_CREDENTIALS_MANAGE": "Vê e altera banco de dados, AnyDesk e RDP na ficha da empresa.",
+      "CLIENT_BILLING_MANAGE": "Vê e altera contratos, produtos e valores cobrados das empresas.",
+      "COMMERCIAL_MANAGE": "Abre o menu Comercial: clientes, vendas, indicadores e contratos. O administrador já tem.",
+      "TICKET_MANAGE": "Abre os menus Tickets, Triagem e Backlog.",
+      "TICKET_CANCEL": "Cancela (descarta) um ticket. O administrador já pode.",
+      "SUGGESTION_MANAGE": "Move sugestões entre colunas e configura o quadro. Ver e enviar sugestões é liberado a todos.",
+      "PROJECT_MANAGE": "Abre o menu Projetos, edita os projetos e configura módulos e tarefas.",
+      "IMPLEMENTATION_REPORT_MANAGE": "Abre o menu Painel de Implantação.",
+      "AGENDA_MANAGE": "Abre o menu Agenda.",
+      "REPORT_MANAGE": "Abre o menu Relatórios.",
+      "MOOD_CHECKIN_MANAGE": "Vê o relatório Humor da equipe. Registrar o próprio humor é liberado a todos.",
+      "KNOWLEDGE_BASE_MANAGE": "Cria e edita artigos e categorias da Central de Ajuda.",
+      "DEPARTMENT_MANAGE": "Cria e edita mesas (times) nas Configurações. Excluir é só do administrador.",
+      "QUEUE_MANAGE": "Cria, edita e exclui filas nas Configurações."
+    },
+    "GROUPS": {
+      "SERVICE": "Atendimento",
+      "CLIENTS": "Clientes e comercial",
+      "WORK": "Tickets e projetos",
+      "CONTENT": "Relatórios e conteúdo",
+      "STRUCTURE": "Estrutura"
+    },
+    "SUMMARY": {
+      "SEES_ALL": "Vê todas as conversas das caixas e mesas em que está.",
+      "SEES_UNASSIGNED": "Vê as conversas sem agente e as próprias.",
+      "SEES_PARTICIPATING": "Vê as próprias conversas e as que participa.",
+      "SEES_NONE": "Não vê nenhuma conversa.",
+      "REPLY_YES": "Pode responder e agir.",
+      "REPLY_NO": "Só lê, não responde."
+    },
+    "WARNINGS": {
+      "VIEW_WITH_MANAGE": "Atenção: \"Apenas visualizar\" junto com outra permissão de conversa não impede de responder.",
+      "UNASSIGNED_WITH_PARTICIPATING": "Atenção: com \"Sem agente e as próprias\" marcada, a lista não mostra as conversas em que a pessoa só participa."
+    },
+    "DUPLICATE": {
+      "BUTTON_TEXT": "Duplicar",
+      "NAME_SUFFIX": "{name} (cópia)"
     }
   }
 }

@@ -57,6 +57,17 @@ const isBehindAPaywall = computed(() => {
   );
 });
 
+const agents = useMapGetter('agents/getAgents');
+
+const peopleCount = computed(() =>
+  agents.value.reduce((counts, agent) => {
+    if (agent.custom_role_id) {
+      counts[agent.custom_role_id] = (counts[agent.custom_role_id] || 0) + 1;
+    }
+    return counts;
+  }, {})
+);
+
 const fetchCustomRoles = async () => {
   try {
     await store.dispatch('customRole/getCustomRole');
@@ -67,6 +78,7 @@ const fetchCustomRoles = async () => {
 
 onMounted(() => {
   fetchCustomRoles();
+  store.dispatch('agents/get');
 });
 
 const tableHeaders = computed(() => {
@@ -74,6 +86,7 @@ const tableHeaders = computed(() => {
     t('CUSTOM_ROLE.LIST.TABLE_HEADER.NAME'),
     t('CUSTOM_ROLE.LIST.TABLE_HEADER.DESCRIPTION'),
     t('CUSTOM_ROLE.LIST.TABLE_HEADER.PERMISSIONS'),
+    t('CUSTOM_ROLE.LIST.TABLE_HEADER.PEOPLE'),
     t('CUSTOM_ROLE.LIST.TABLE_HEADER.ACTIONS'),
   ];
 });
@@ -94,6 +107,17 @@ const openAddModal = () => {
 const openEditModal = role => {
   customRoleModalMode.value = 'edit';
   selectedRole.value = role;
+  showCustomRoleModal.value = true;
+};
+
+// Uma copia vira um perfil NOVO, com as mesmas permissoes; o original nao muda.
+const openDuplicateModal = role => {
+  customRoleModalMode.value = 'add';
+  selectedRole.value = {
+    name: t('CUSTOM_ROLE.DUPLICATE.NAME_SUFFIX', { name: role.name }),
+    description: role.description,
+    permissions: [...role.permissions],
+  };
   showCustomRoleModal.value = true;
 };
 
@@ -177,7 +201,9 @@ const confirmDeletion = () => {
           <CustomRoleTableBody
             :roles="items"
             :loading="loading"
+            :people-count="peopleCount"
             @edit="openEditModal"
+            @duplicate="openDuplicateModal"
             @delete="openDeletePopup"
           />
         </template>
@@ -186,6 +212,7 @@ const confirmDeletion = () => {
 
     <woot-modal
       v-model:show="showCustomRoleModal"
+      size="!w-[52rem] max-w-[95vw]"
       :on-close="hideCustomRoleModal"
     >
       <CustomRoleModal

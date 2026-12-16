@@ -20,7 +20,7 @@
       "ACTIONS": "Ações",
       "VERIFIED": "Verificado",
       "VERIFICATION_PENDING": "Verificação Pendente",
-      "AVAILABLE_CUSTOM_ROLE": "Permissões de função personalizada disponíveis"
+      "AVAILABLE_CUSTOM_ROLE": "Permissões do perfil de acesso"
     },
     "ADD": {
       "TITLE": "Adicionar agente a seu time",
@@ -32,9 +32,9 @@
           "PLACEHOLDER": "Por favor, insira o nome do agente"
         },
         "AGENT_TYPE": {
-          "LABEL": "Função",
-          "PLACEHOLDER": "Selecione uma função",
-          "ERROR": "É necessária uma função"
+          "LABEL": "Perfil de acesso",
+          "PLACEHOLDER": "Selecione um perfil de acesso",
+          "ERROR": "É necessário um perfil de acesso"
         },
         "EMAIL": {
           "LABEL": "Endereço de e-mail",
@@ -74,9 +74,9 @@
           "PLACEHOLDER": "Por favor, insira um nome do agente"
         },
         "AGENT_TYPE": {
-          "LABEL": "Função",
-          "PLACEHOLDER": "Selecione uma função",
-          "ERROR": "É necessária uma função"
+          "LABEL": "Perfil de acesso",
+          "PLACEHOLDER": "Selecione um perfil de acesso",
+          "ERROR": "É necessário um perfil de acesso"
         },
         "EMAIL": {
           "LABEL": "Endereço de email",

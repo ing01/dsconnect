@@ -1,60 +1,63 @@
 {
   "CUSTOM_ROLE": {
-    "HEADER": "Custom Roles",
-    "LEARN_MORE": "Learn more about custom roles",
-    "DESCRIPTION": "Custom roles are roles that are created by the account owner or admin. These roles can be assigned to agents to define their access and permissions within the account. Custom roles can be created with specific permissions and access levels to suit the requirements of the organization.",
-    "COUNT": "{n} custom role | {n} custom roles",
-    "HEADER_BTN_TXT": "Add custom role",
-    "LOADING": "Fetching custom roles...",
-    "SEARCH_PLACEHOLDER": "Search custom roles...",
-    "NO_RESULTS": "No custom roles found matching your search",
+    "HEADER": "Access Profiles",
+    "LEARN_MORE": "Learn more about access profiles",
+    "DESCRIPTION": "An access profile defines what a person sees and does in DSConnect. Create it here and assign it in Settings > Agents.",
+    "COUNT": "{n} access profile | {n} access profiles",
+    "HEADER_BTN_TXT": "Add profile",
+    "LOADING": "Fetching access profiles...",
+    "SEARCH_PLACEHOLDER": "Search access profiles...",
+    "NO_RESULTS": "No access profiles match your search",
     "SEARCH_404": "There are no items matching this query.",
     "PAYWALL": {
-      "TITLE": "Upgrade to create custom roles",
-      "AVAILABLE_ON": "The custom role feature is only available in the Business and Enterprise plans.",
+      "TITLE": "Upgrade to create access profiles",
+      "AVAILABLE_ON": "Access profiles are only available in the Business and Enterprise plans.",
       "UPGRADE_PROMPT": "Upgrade your plan to get access to advanced features like team management, automations, custom attributes, and more.",
       "UPGRADE_NOW": "Upgrade now",
       "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
     },
     "ENTERPRISE_PAYWALL": {
-      "AVAILABLE_ON": "The custom role feature is only available in the paid plans.",
+      "AVAILABLE_ON": "Access profiles are only available in the paid plans.",
       "UPGRADE_PROMPT": "Upgrade to a paid plan to access advanced features like audit logs, agent capacity, and more.",
       "ASK_ADMIN": "Please reach out to your administrator for the upgrade."
     },
     "LIST": {
-      "404": "There are no custom roles available in this account.",
-      "TITLE": "Manage custom roles",
-      "DESC": "Custom roles are roles that are created by the account owner or admin. These roles can be assigned to agents to define their access and permissions within the account. Custom roles can be created with specific permissions and access levels to suit the requirements of the organization.",
+      "404": "There are no access profiles in this account.",
+      "TITLE": "Manage access profiles",
+      "DESC": "An access profile defines what a person sees and does in DSConnect. Create it here and assign it in Settings > Agents.",
       "TABLE_HEADER": {
         "NAME": "Name",
         "DESCRIPTION": "Description",
         "PERMISSIONS": "Permissions",
+        "PEOPLE": "People",
         "ACTIONS": "Actions"
-      }
+      },
+      "PEOPLE": "{n} person | {n} people"
     },
     "PERMISSIONS": {
-      "CONVERSATION_MANAGE": "Manage all conversations",
-      "CONVERSATION_UNASSIGNED_MANAGE": "Manage unassigned conversations and those assigned to them",
-      "CONVERSATION_PARTICIPATING_MANAGE": "Manage participating conversations and those assigned to them",
-      "CONTACT_MANAGE": "Manage contacts",
-      "REPORT_MANAGE": "Manage reports",
-      "KNOWLEDGE_BASE_MANAGE": "Manage knowledge base",
-      "CLIENT_CREDENTIALS_MANAGE": "View and manage sensitive client access credentials (database, AnyDesk, RDP)",
-      "CLIENT_BILLING_MANAGE": "View and manage the billing and contract fields on companies",
-      "DEPARTMENT_MANAGE": "Create, edit and delete service teams (departments)",
-      "QUEUE_MANAGE": "Create, edit and delete queues",
-      "PROJECT_MANAGE": "Access Projects, and edit a project's name, client, team and dates",
-      "IMPLEMENTATION_REPORT_MANAGE": "Access the Implementation Dashboard (Painel de Implantação)",
-      "TICKET_MANAGE": "Access Tickets and the Triage queue",
-      "AGENDA_MANAGE": "Access the Agenda",
-      "COMPANY_MANAGE": "Access Companies and Contracts",
-      "INTERNAL_CHAT_MANAGE": "Access the Internal Chat",
-      "SUGGESTION_MANAGE": "Move suggestions between columns and configure the Suggestions board",
-      "COMMERCIAL_MANAGE": "Access the Painel Comercial (CRM) - clients, sales and contracts",
-      "MOOD_CHECKIN_MANAGE": "See the Team mood report",
-      "NOTIFICATION_VIEW": "See the Notifications tab",
+      "CONVERSATION_MANAGE": "All conversations",
+      "CONVERSATION_UNASSIGNED_MANAGE": "Unassigned and their own",
+      "CONVERSATION_PARTICIPATING_MANAGE": "Participating and their own",
+      "CONVERSATION_VIEW": "View conversations only",
+      "CONVERSATION_PANEL_VIEW": "Conversations Panel",
+      "NOTIFICATION_VIEW": "Notifications",
+      "INTERNAL_CHAT_MANAGE": "Internal Chat",
+      "CONTACT_MANAGE": "Contacts",
+      "COMPANY_MANAGE": "Companies and contracts",
+      "CLIENT_CREDENTIALS_MANAGE": "Client access credentials",
+      "CLIENT_BILLING_MANAGE": "Contract and billing",
+      "COMMERCIAL_MANAGE": "Commercial (CRM)",
+      "TICKET_MANAGE": "Tickets and Triage",
       "TICKET_CANCEL": "Cancel tickets",
-      "CONVERSATION_PANEL_VIEW": "See the Conversations Panel (in service, waiting and long-waiting cards)"
+      "SUGGESTION_MANAGE": "Manage suggestions",
+      "PROJECT_MANAGE": "Projects",
+      "IMPLEMENTATION_REPORT_MANAGE": "Implementation Dashboard",
+      "AGENDA_MANAGE": "Agenda",
+      "REPORT_MANAGE": "Reports",
+      "MOOD_CHECKIN_MANAGE": "Team mood",
+      "KNOWLEDGE_BASE_MANAGE": "Knowledge base",
+      "DEPARTMENT_MANAGE": "Service teams",
+      "QUEUE_MANAGE": "Queues"
     },
     "FORM": {
       "NAME": {
@@ -73,31 +76,37 @@
       },
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
-        "ERROR_MESSAGE": "Could not connect to Woot server. Please try again."
-      }
+        "ERROR_MESSAGE": "Could not save the access profile. Please try again."
+      },
+      "PRESET_AGENT": "Check the Agent screens",
+      "PRESET_NOTE": "Unchecked screens do not open for this profile. The button checks what the standard Agent sees; Contacts also allows import and export, and Projects allows configuring modules and tasks.",
+      "SELECT_GROUP": "Check all",
+      "CLEAR_GROUP": "Uncheck all",
+      "SENSITIVE": "Sensitive",
+      "CONVERSATIONS_TITLE": "Which conversations the person sees"
     },
     "ADD": {
-      "TITLE": "Add custom role",
-      "DESC": " Custom roles allows you to create roles with specific permissions and access levels to suit the requirements of the organization.",
+      "TITLE": "Add access profile",
+      "DESC": "Choose what people with this profile can see and do.",
       "SUBMIT": "Submit",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role added successfully."
+        "SUCCESS_MESSAGE": "Access profile created."
       }
     },
     "EDIT": {
       "BUTTON_TEXT": "Edit",
-      "TITLE": "Edit custom role",
-      "DESC": " Custom roles allows you to create roles with specific permissions and access levels to suit the requirements of the organization.",
+      "TITLE": "Edit access profile",
+      "DESC": "Choose what people with this profile can see and do.",
       "SUBMIT": "Update",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role updated successfully."
+        "SUCCESS_MESSAGE": "Access profile updated."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role deleted successfully.",
-        "ERROR_MESSAGE": "Could not connect to Woot server. Please try again."
+        "SUCCESS_MESSAGE": "Access profile deleted.",
+        "ERROR_MESSAGE": "Could not delete the access profile. Please try again."
       },
       "CONFIRM": {
         "TITLE": "Confirm deletion",
@@ -105,6 +114,54 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "PERMISSION_HELP": {
+      "CONVERSATION_MANAGE": "Sees and replies to every conversation in the inboxes and teams the person belongs to.",
+      "CONVERSATION_UNASSIGNED_MANAGE": "Sees and replies to unassigned conversations and the ones assigned to them.",
+      "CONVERSATION_PARTICIPATING_MANAGE": "Sees and replies to conversations assigned to them or where they participate.",
+      "CONVERSATION_VIEW": "Opens and reads conversations without replying or acting. Only works without the other three.",
+      "CONVERSATION_PANEL_VIEW": "Opens the Conversations Panel (in service and waiting). Only administrators configure it.",
+      "NOTIFICATION_VIEW": "Opens the Notifications menu.",
+      "INTERNAL_CHAT_MANAGE": "Opens the Internal Chat menu.",
+      "CONTACT_MANAGE": "Opens Contacts and allows importing and exporting the list.",
+      "COMPANY_MANAGE": "Opens the Companies menu and the contract list.",
+      "CLIENT_CREDENTIALS_MANAGE": "Views and changes database, AnyDesk and RDP on the company page.",
+      "CLIENT_BILLING_MANAGE": "Views and changes contracts, products and amounts charged to companies.",
+      "COMMERCIAL_MANAGE": "Opens the Commercial menu: clients, sales, indicators and contracts. Administrators already have it.",
+      "TICKET_MANAGE": "Opens the Tickets, Triage and Backlog menus.",
+      "TICKET_CANCEL": "Cancels (discards) a ticket. Administrators already can.",
+      "SUGGESTION_MANAGE": "Moves suggestions between columns and configures the board. Everyone can see and send suggestions.",
+      "PROJECT_MANAGE": "Opens the Projects menu, edits projects and configures modules and tasks.",
+      "IMPLEMENTATION_REPORT_MANAGE": "Opens the Implementation Dashboard menu.",
+      "AGENDA_MANAGE": "Opens the Agenda menu.",
+      "REPORT_MANAGE": "Opens the Reports menu.",
+      "MOOD_CHECKIN_MANAGE": "Sees the Team mood report. Everyone can record their own mood.",
+      "KNOWLEDGE_BASE_MANAGE": "Creates and edits Help Center articles and categories.",
+      "DEPARTMENT_MANAGE": "Creates and edits teams in Settings. Only administrators delete them.",
+      "QUEUE_MANAGE": "Creates, edits and deletes queues in Settings."
+    },
+    "GROUPS": {
+      "SERVICE": "Service",
+      "CLIENTS": "Clients and commercial",
+      "WORK": "Tickets and projects",
+      "CONTENT": "Reports and content",
+      "STRUCTURE": "Structure"
+    },
+    "SUMMARY": {
+      "SEES_ALL": "Sees every conversation in their inboxes and teams.",
+      "SEES_UNASSIGNED": "Sees unassigned conversations and their own.",
+      "SEES_PARTICIPATING": "Sees their own conversations and the ones they participate in.",
+      "SEES_NONE": "Sees no conversations.",
+      "REPLY_YES": "Can reply and act.",
+      "REPLY_NO": "Read only, cannot reply."
+    },
+    "WARNINGS": {
+      "VIEW_WITH_MANAGE": "Warning: \"View only\" together with another conversation permission does not prevent replying.",
+      "UNASSIGNED_WITH_PARTICIPATING": "Warning: while \"Unassigned and their own\" is checked, the list does not show conversations the person only participates in."
+    },
+    "DUPLICATE": {
+      "BUTTON_TEXT": "Duplicate",
+      "NAME_SUFFIX": "{name} (copy)"
     }
   }
 }

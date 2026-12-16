@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'access-profiles-2026-12-16',
+    date: '16 de dezembro de 2026',
+    isoDate: '2026-12-16',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Perfis de acesso mais fáceis de entender',
+    description:
+      'As antigas Funções Personalizadas agora se chamam Perfis de acesso. As permissões aparecem separadas por assunto, cada uma com a explicação do que libera, com aviso nas sensíveis e um resumo do que a pessoa vê nas conversas. A lista mostra quantas pessoas usam cada perfil e permite duplicar. As permissões que já existiam não mudaram.',
+  },
+  {
     id: 'internal-chat-history-2026-12-14',
     date: '14 de dezembro de 2026',
     isoDate: '2026-12-14',

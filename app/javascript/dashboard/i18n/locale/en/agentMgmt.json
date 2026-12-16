@@ -20,7 +20,7 @@
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
       "VERIFICATION_PENDING": "Verification Pending",
-      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions"
+      "AVAILABLE_CUSTOM_ROLE": "Access profile permissions"
     },
     "ADD": {
       "TITLE": "Add agent to your team",
@@ -32,9 +32,9 @@
           "PLACEHOLDER": "Please enter a name of the agent"
         },
         "AGENT_TYPE": {
-          "LABEL": "Role",
-          "PLACEHOLDER": "Please select a role",
-          "ERROR": "Role is required"
+          "LABEL": "Access profile",
+          "PLACEHOLDER": "Select an access profile",
+          "ERROR": "An access profile is required"
         },
         "EMAIL": {
           "LABEL": "Email Address",
@@ -74,9 +74,9 @@
           "PLACEHOLDER": "Please enter a name of the agent"
         },
         "AGENT_TYPE": {
-          "LABEL": "Role",
-          "PLACEHOLDER": "Please select a role",
-          "ERROR": "Role is required"
+          "LABEL": "Access profile",
+          "PLACEHOLDER": "Select an access profile",
+          "ERROR": "An access profile is required"
         },
         "EMAIL": {
           "LABEL": "Email Address",

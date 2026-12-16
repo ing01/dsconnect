@@ -67,7 +67,7 @@
     },
     "SETTINGS": {
       "TITLE": "Conversations Panel",
-      "DESCRIPTION": "Green: conversations already assigned to an agent. Orange: conversations in the queue, with no agent. Red: conversations in the queue with no agent for longer than the limit below (counted from the customer's last message). Who can see the panel is set in the Custom Role (permission \"See the Conversations Panel\"); administrators always can.",
+      "DESCRIPTION": "Green: conversations already assigned to an agent. Orange: conversations in the queue, with no agent. Red: conversations in the queue with no agent for longer than the limit below (counted from the customer's last message). Who can see the panel is set in the Access Profile (permission \"Conversations Panel\"); administrators always can.",
       "ORANGE_UNTIL": "Queue becomes \"waiting for a long time\" after",
       "MINUTES": "minutes",
       "RED_HINT": "Up to that time the conversation stays in \"Waiting in the queue\"; after it, it turns red.",

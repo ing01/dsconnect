@@ -67,7 +67,7 @@
     },
     "SETTINGS": {
       "TITLE": "Painel de Conversas",
-      "DESCRIPTION": "Verde: conversas já atribuídas a um atendente. Laranja: conversas na fila, sem atendente. Vermelho: conversas na fila sem atendente há mais tempo que o limite abaixo (conta desde a última mensagem do cliente). Quem pode ver o painel é definido na Função personalizada (permissão \"Ver o Painel de Conversas\"); administradores sempre veem.",
+      "DESCRIPTION": "Verde: conversas já atribuídas a um atendente. Laranja: conversas na fila, sem atendente. Vermelho: conversas na fila sem atendente há mais tempo que o limite abaixo (conta desde a última mensagem do cliente). Quem pode ver o painel é definido no perfil de acesso (permissão \"Painel de Conversas\"); administradores sempre veem.",
       "ORANGE_UNTIL": "Fila vira \"esperando há muito tempo\" após",
       "MINUTES": "minutos",
       "RED_HINT": "Até esse tempo a conversa fica em \"Aguardando na fila\"; depois, fica vermelha.",
