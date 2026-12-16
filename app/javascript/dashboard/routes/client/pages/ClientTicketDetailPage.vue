@@ -1,4 +1,5 @@
 <script setup>
+import { onAttachmentLinkClick } from 'dashboard/helper/attachmentDownload';
 /**
  * O chamado aberto, do lado do cliente.
  *
@@ -412,6 +413,7 @@ onMounted(carregar);
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 px-2 py-1 text-xs border rounded-md border-n-weak text-n-slate-11 hover:text-n-brand"
+                @click="onAttachmentLinkClick"
               >
                 <Icon icon="i-lucide-paperclip" class="size-3" />
                 {{ anexo.filename }}

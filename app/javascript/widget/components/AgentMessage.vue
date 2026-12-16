@@ -231,6 +231,7 @@ export default {
                 <audio
                   v-else-if="attachment.file_type === 'audio'"
                   controls
+                  preload="metadata"
                   class="h-10 dark:invert"
                 >
                   <source :src="attachment.data_url" />

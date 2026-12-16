@@ -17,6 +17,7 @@ const onVideoError = () => {
       class="w-full max-w-[250px] h-auto"
       :src="url"
       controls
+      preload="metadata"
       @error="onVideoError"
     />
     <span

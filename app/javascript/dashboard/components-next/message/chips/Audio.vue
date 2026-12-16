@@ -10,7 +10,7 @@ import {
 } from 'vue';
 import Icon from 'next/icon/Icon.vue';
 import { timeStampAppendedURL } from 'dashboard/helper/URLHelper';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { emitter } from 'shared/helpers/mitt';
 
@@ -29,7 +29,11 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const timeStampURL = computed(() => {
+// A URL vai como veio, para o navegador reaproveitar o audio ja baixado. O
+// carimbo de tempo so' entra numa nova tentativa, depois de uma falha.
+const loadRetries = ref(0);
+const audioSrc = computed(() => {
+  if (!loadRetries.value) return attachment.dataUrl;
   return timeStampAppendedURL(attachment.dataUrl);
 });
 
@@ -78,7 +82,6 @@ const resolveStreamingDuration = () => {
 // instavel) e o <audio> nao tenta de novo sozinho: o audio ficava quebrado ate
 // a pagina ser recarregada. Tenta mais algumas vezes, com espera crescente.
 const MAX_LOAD_RETRIES = 3;
-let loadRetries = 0;
 let retryTimer = null;
 
 // So' aparece depois de esgotar as tentativas automaticas: avisa o agente que o
@@ -87,34 +90,42 @@ const hasLoadError = ref(false);
 
 const retryLoad = () => {
   hasLoadError.value = false;
-  loadRetries = 0;
+  loadRetries.value = 0;
   audioPlayer.value?.load();
 };
 
 const onLoadError = () => {
-  if (!timeStampURL.value) return;
-  if (loadRetries >= MAX_LOAD_RETRIES) {
+  if (!audioSrc.value) return;
+  if (loadRetries.value >= MAX_LOAD_RETRIES) {
     hasLoadError.value = true;
     return;
   }
-  loadRetries += 1;
   clearTimeout(retryTimer);
-  retryTimer = setTimeout(() => audioPlayer.value?.load(), loadRetries * 1500);
+  // Trocar a URL ja faz o <audio> carregar de novo.
+  retryTimer = setTimeout(
+    () => {
+      loadRetries.value += 1;
+    },
+    (loadRetries.value + 1) * 1500
+  );
 };
 
 // A URL pode chegar depois da bolha (mensagem atualizada em tempo real):
 // recomeca a contagem e carrega o novo arquivo.
-watch(timeStampURL, () => {
-  loadRetries = 0;
-  hasLoadError.value = false;
-  duration.value = 0;
-  currentTime.value = 0;
-});
+watch(
+  () => attachment.dataUrl,
+  () => {
+    clearTimeout(retryTimer);
+    loadRetries.value = 0;
+    hasLoadError.value = false;
+    duration.value = 0;
+    currentTime.value = 0;
+  }
+);
 
 onBeforeUnmount(() => clearTimeout(retryTimer));
 
 const onLoadedMetadata = () => {
-  loadRetries = 0;
   hasLoadError.value = false;
   const d = audioPlayer.value?.duration;
   if (!Number.isFinite(d)) {
@@ -200,7 +211,7 @@ const changePlaybackSpeed = () => {
 
 const downloadAudio = async () => {
   const { fileType, dataUrl, extension } = attachment;
-  downloadFile({ url: dataUrl, type: fileType, extension });
+  downloadAttachment({ url: dataUrl, type: fileType, extension });
 };
 </script>
 
@@ -210,7 +221,8 @@ const downloadAudio = async () => {
     controls
     class="hidden"
     playsinline
-    :src="timeStampURL || undefined"
+    preload="metadata"
+    :src="audioSrc || undefined"
     @loadedmetadata="onLoadedMetadata"
     @timeupdate="onTimeUpdate"
     @ended="onEnd"

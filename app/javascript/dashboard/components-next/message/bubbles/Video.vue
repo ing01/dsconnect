@@ -41,6 +41,7 @@ const isReel = computed(() => {
       </div>
       <video
         controls
+        preload="metadata"
         class="rounded-lg skip-context-menu"
         :src="attachment.dataUrl"
         :class="{

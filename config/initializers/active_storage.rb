@@ -34,7 +34,21 @@ module ActiveStorageProxyRangeLimit
     ranges = Rack::Utils.get_byte_ranges(range_header, blob.byte_size)
     return head(:range_not_satisfiable) unless valid_ranges?(ranges)
 
+    cache_partial_content(blob)
     super
+  end
+
+  # Audio e video sao pedidos aos pedacos (`Range`), e o Rails manda esses pedacos sem cache: cada
+  # abertura da conversa baixava tudo de novo. Mesma regra do arquivo inteiro (so' no navegador de quem
+  # esta logado). Precisa ser ANTES do `super`, que ja envia os cabecalhos; e so' se o arquivo existe,
+  # para uma falha nao ficar guardada.
+  def cache_partial_content(blob)
+    return unless blob.service.exist?(blob.key)
+
+    expires_in ActiveStoragePrivateCache::PRIVATE_CACHE_DURATION, public: false
+    response.cache_control[:extras] = %w[immutable]
+    response.strong_etag = blob.checksum
+    response.last_modified = blob.created_at
   end
 
   def valid_ranges?(ranges)

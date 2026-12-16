@@ -59,6 +59,26 @@ RSpec.describe 'Acesso aos anexos', type: :request do
       expect(cache).not_to include('public')
     end
 
+    it 'guarda no navegador tambem os pedacos pedidos por audio e video' do
+      get proxy_path, headers: agent_headers.merge(plain).merge('Range' => 'bytes=0-')
+
+      expect(response).to have_http_status(:partial_content)
+      cache = response.headers['Cache-Control']
+      expect(cache).to include('private', 'immutable')
+      expect(cache).not_to include('public')
+      # ETag forte: sem ele o navegador nao junta os pedacos guardados.
+      expect(response.headers['ETag']).to start_with('"')
+    end
+
+    it 'nao marca como cacheavel o pedaco de um arquivo que sumiu do disco' do
+      image_blob.service.delete(image_blob.key)
+
+      get proxy_path, headers: agent_headers.merge(plain).merge('Range' => 'bytes=0-')
+
+      expect(response).not_to have_http_status(:partial_content)
+      expect(response.headers['Cache-Control'].to_s).not_to include('immutable')
+    end
+
     it 'nao marca como cacheavel a recusa de quem nao tem login' do
       get proxy_path, headers: plain
 

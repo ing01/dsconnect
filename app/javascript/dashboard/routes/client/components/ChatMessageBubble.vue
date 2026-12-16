@@ -1,4 +1,5 @@
 <script setup>
+import { onAttachmentLinkClick } from 'dashboard/helper/attachmentDownload';
 /**
  * Uma mensagem do chat, como bolha - reaproveitada pelo chat "de agora"
  * (`ClientChatPage`) e pelo histórico de sessões encerradas
@@ -155,7 +156,12 @@ const enviarCsat = async () => {
     <div v-if="message.attachments?.length" class="flex flex-col gap-1.5">
       <template v-for="anexo in message.attachments" :key="anexo.id">
         <template v-if="anexo.file_type === 'audio'">
-          <audio :src="anexo.data_url" controls class="max-w-full h-9" />
+          <audio
+            :src="anexo.data_url"
+            controls
+            preload="metadata"
+            class="max-w-full h-9"
+          />
           <p
             v-if="anexo.transcribed_text"
             class="m-0 text-xs italic break-words opacity-90"
@@ -175,6 +181,7 @@ const enviarCsat = async () => {
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 px-2 py-1 text-xs border rounded-md border-n-weak"
           :class="message.from_you ? 'text-white' : 'text-n-slate-11'"
+          @click="onAttachmentLinkClick"
         >
           <Icon icon="i-lucide-paperclip" class="size-3" />
           {{ t('CLIENT_AREA.CHAT.ATTACHMENT') }}

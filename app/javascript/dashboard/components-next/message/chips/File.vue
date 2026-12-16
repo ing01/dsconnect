@@ -1,4 +1,5 @@
 <script setup>
+import { onDownloadLinkClick } from 'dashboard/helper/attachmentDownload';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getFileInfo } from '@chatwoot/utils';
@@ -73,6 +74,7 @@ const textColorClass = computed(() => {
       :href="attachment.dataUrl"
       rel="noreferrer noopener nofollow"
       target="_blank"
+      @click="onDownloadLinkClick"
     >
       <Icon icon="i-lucide-download" />
     </a>

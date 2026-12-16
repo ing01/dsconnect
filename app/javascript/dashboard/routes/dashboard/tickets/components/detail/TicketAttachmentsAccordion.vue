@@ -1,11 +1,12 @@
 <script setup>
+import { openAttachmentUrl } from 'dashboard/helper/attachmentDownload';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import { formatBytes } from 'shared/helpers/FileHelper';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 import { downloadBlob } from 'dashboard/helper/downloadHelper';
 import TicketsAPI from 'dashboard/api/tickets';
 import Accordion from 'dashboard/components-next/Accordion/Accordion.vue';
@@ -41,7 +42,7 @@ const isImage = attachment =>
 // imagem tem o que uma pre-visualizacao acrescente aqui.
 const openAttachment = attachment => {
   if (!isImage(attachment)) {
-    window.open(attachment.file_url, '_blank', 'noopener,noreferrer');
+    openAttachmentUrl(attachment.file_url);
     return;
   }
   previewDialog.value?.open(attachment, attachments.value.filter(isImage));
@@ -49,7 +50,7 @@ const openAttachment = attachment => {
 
 const download = async attachment => {
   try {
-    await downloadFile({
+    await downloadAttachment({
       url: attachment.file_url,
       type: isImage(attachment) ? 'image' : 'file',
       extension: attachment.filename?.split('.').pop(),

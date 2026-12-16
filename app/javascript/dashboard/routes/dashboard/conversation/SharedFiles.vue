@@ -1,4 +1,5 @@
 <script setup>
+import { openAttachmentUrl } from 'dashboard/helper/attachmentDownload';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -41,7 +42,7 @@ const onMediaSelect = attachment => {
 
 const onFileSelect = attachment => {
   if (attachment.data_url) {
-    window.open(attachment.data_url, '_blank', 'noopener,noreferrer');
+    openAttachmentUrl(attachment.data_url);
   }
 };
 </script>

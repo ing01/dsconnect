@@ -1,4 +1,5 @@
 <script setup>
+import { onAttachmentLinkClick } from 'dashboard/helper/attachmentDownload';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { OnClickOutside } from '@vueuse/components';
@@ -327,6 +328,7 @@ const send = async () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 px-2 py-1 text-xs border rounded-md border-n-weak text-n-slate-11 hover:text-n-brand"
+                @click="onAttachmentLinkClick"
               >
                 <Icon icon="i-lucide-paperclip" class="size-3" />
                 {{ anexo.filename }}

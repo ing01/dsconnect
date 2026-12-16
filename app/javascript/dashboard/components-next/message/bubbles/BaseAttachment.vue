@@ -1,4 +1,5 @@
 <script setup>
+import { onDownloadLinkClick } from 'dashboard/helper/attachmentDownload';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseBubble from './Base.vue';
@@ -65,6 +66,7 @@ const senderName = computed(() => {
           rel="noreferrer noopener nofollow"
           target="_blank"
           class="w-full block bg-n-solid-3 px-4 py-2 rounded-lg text-sm text-center border border-n-container"
+          @click="onDownloadLinkClick"
         >
           {{ action.label }}
         </a>

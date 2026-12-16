@@ -27,6 +27,7 @@ const { filteredCurrentChatAttachments } = useMessageContext();
       class="w-full h-full object-cover"
       muted
       playsInline
+      preload="metadata"
     />
     <div
       class="absolute w-full h-full inset-0 p-1 flex items-center justify-center"

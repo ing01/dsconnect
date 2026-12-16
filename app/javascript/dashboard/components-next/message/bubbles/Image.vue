@@ -8,7 +8,7 @@ import Button from 'next/button/Button.vue';
 import Icon from 'next/icon/Icon.vue';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
 import { useMessageContext } from '../provider.js';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 
 import GalleryView from 'dashboard/components/widgets/conversation/components/GalleryView.vue';
 
@@ -31,11 +31,11 @@ onMounted(() => {
   }
 });
 
-const downloadAttachment = async () => {
+const onDownload = async () => {
   const { fileType, dataUrl, extension } = attachment.value;
   try {
     isDownloading.value = true;
-    await downloadFile({ url: dataUrl, type: fileType, extension });
+    await downloadAttachment({ url: dataUrl, type: fileType, extension });
   } catch (error) {
     useAlert(t('GALLERY_VIEW.ERROR_DOWNLOADING'));
   } finally {
@@ -80,7 +80,7 @@ const handleImageError = () => {
           class="opacity-60"
           :is-loading="isDownloading"
           :disabled="isDownloading"
-          @click.stop="downloadAttachment"
+          @click.stop="onDownload"
         />
       </div>
     </div>

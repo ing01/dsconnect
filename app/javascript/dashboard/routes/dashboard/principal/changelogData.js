@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'attachment-download-2026-12-16',
+    date: '16 de dezembro de 2026',
+    isoDate: '2026-12-16',
+    platform: 'web',
+    type: 'fix',
+    title: 'Baixar arquivo não abre mais outra janela',
+    description:
+      'Ao baixar um vídeo ou outro arquivo no Chat interno, nas conversas, nos tickets ou no Portal, o próprio navegador faz o download, sem abrir outra janela. Ao clicar no nome, PDF e imagem continuam abrindo para visualizar.',
+  },
+  {
+    id: 'media-loading-2026-12-16',
+    date: '16 de dezembro de 2026',
+    isoDate: '2026-12-16',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Áudios e vídeos carregam mais rápido',
+    description:
+      'O navegador agora guarda os áudios e vídeos já abertos: voltar a uma conversa não baixa tudo de novo. E cada player busca primeiro só o necessário para mostrar a duração e a primeira imagem.',
+  },
+  {
     id: 'customer-briefing-background-2026-12-16',
     date: '16 de dezembro de 2026',
     isoDate: '2026-12-16',

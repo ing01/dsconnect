@@ -7,7 +7,7 @@ import { useStoreGetters } from 'dashboard/composables/store';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useImageZoom } from 'dashboard/composables/useImageZoom';
 import { messageTimestamp } from 'shared/helpers/timeHelper';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import Avatar from 'next/avatar/Avatar.vue';
@@ -136,7 +136,7 @@ const onClickDownload = async () => {
 
   try {
     isDownloading.value = true;
-    await downloadFile({ url, type, extension });
+    await downloadAttachment({ url, type, extension });
   } catch (error) {
     useAlert(t('GALLERY_VIEW.ERROR_DOWNLOADING'));
   } finally {
@@ -300,10 +300,10 @@ onMounted(() => {
                 :src="activeAttachment.data_url"
                 :style="imageStyle"
                 class="max-h-full max-w-full object-contain duration-100 ease-in-out transform select-none"
+                draggable="false"
                 @click.stop
                 @dblclick.stop="onDoubleClickZoomImage"
                 @wheel.prevent.stop="onWheelImageZoom"
-                draggable="false"
                 @dragstart.prevent
                 @pointerdown="onPanStart"
                 @mousemove="onMouseMove"

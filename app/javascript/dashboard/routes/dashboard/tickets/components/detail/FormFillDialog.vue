@@ -1,4 +1,5 @@
 <script setup>
+import { onAttachmentLinkClick } from 'dashboard/helper/attachmentDownload';
 import { ref, reactive, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'dashboard/composables/store';
@@ -32,7 +33,11 @@ const answerFor = fieldId =>
   response.value?.answers?.find(answer => answer.field_id === fieldId);
 
 const loadResponse = async () => {
-  if (!isReadOnly.value || !props.item?.form_id || !props.item?.form_response_id) {
+  if (
+    !isReadOnly.value ||
+    !props.item?.form_id ||
+    !props.item?.form_response_id
+  ) {
     response.value = null;
     return;
   }
@@ -100,7 +105,8 @@ const submit = async () => {
     dialogRef.value?.close();
   } catch (error) {
     useAlert(
-      parseAPIErrorResponse(error) || t('TICKET.DETAIL.CHECKLISTS.FORM.SUBMIT_ERROR')
+      parseAPIErrorResponse(error) ||
+        t('TICKET.DETAIL.CHECKLISTS.FORM.SUBMIT_ERROR')
     );
   } finally {
     isSubmitting.value = false;
@@ -131,7 +137,8 @@ defineExpose({ open });
         class="flex flex-col gap-1 min-w-0"
       >
         <span class="text-sm font-medium text-n-slate-12">
-          {{ field.label }}<span v-if="field.required" class="text-n-ruby-11">*</span>
+          {{ field.label
+          }}<span v-if="field.required" class="text-n-ruby-11">*</span>
         </span>
         <span v-if="field.description" class="text-xs text-n-slate-10">
           {{ field.description }}
@@ -139,7 +146,10 @@ defineExpose({ open });
 
         <!-- Leitura (ja preenchido) -->
         <template v-if="isReadOnly">
-          <p v-if="field.field_type !== 'file_upload'" class="text-sm text-n-slate-11">
+          <p
+            v-if="field.field_type !== 'file_upload'"
+            class="text-sm text-n-slate-11"
+          >
             {{
               Array.isArray(answerFor(field.id)?.value)
                 ? answerFor(field.id)?.value.join(', ')
@@ -152,6 +162,7 @@ defineExpose({ open });
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 w-fit px-2 py-1 text-xs border rounded-md border-n-weak text-n-slate-11 hover:text-n-brand"
+            @click="onAttachmentLinkClick"
           >
             <Icon icon="i-lucide-paperclip" class="size-3" />
             {{ answerFor(field.id).filename }}
@@ -173,7 +184,10 @@ defineExpose({ open });
             rows="3"
             class="w-full mb-0 text-sm resize-y"
           />
-          <div v-else-if="field.field_type === 'single_choice'" class="flex flex-col gap-1">
+          <div
+            v-else-if="field.field_type === 'single_choice'"
+            class="flex flex-col gap-1"
+          >
             <label
               v-for="option in field.options"
               :key="option"
@@ -188,7 +202,10 @@ defineExpose({ open });
               {{ option }}
             </label>
           </div>
-          <div v-else-if="field.field_type === 'multiple_choice'" class="flex flex-col gap-1">
+          <div
+            v-else-if="field.field_type === 'multiple_choice'"
+            class="flex flex-col gap-1"
+          >
             <label
               v-for="option in field.options"
               :key="option"
@@ -208,7 +225,11 @@ defineExpose({ open });
             class="w-full mb-0 text-sm"
           >
             <option value="" />
-            <option v-for="option in field.options" :key="option" :value="option">
+            <option
+              v-for="option in field.options"
+              :key="option"
+              :value="option"
+            >
               {{ option }}
             </option>
           </select>

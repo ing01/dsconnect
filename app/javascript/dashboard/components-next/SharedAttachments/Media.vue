@@ -7,7 +7,7 @@ import {
   formatDuration,
   shortTimestamp,
 } from 'shared/helpers/timeHelper';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 import {
   ATTACHMENT_TYPES,
   MEDIA_TYPES,
@@ -140,7 +140,7 @@ const onDownloadFile = async attachment => {
   const { id, file_type: type, data_url: url, extension } = attachment;
   try {
     downloadingId.value = id;
-    await downloadFile({ url, type, extension });
+    await downloadAttachment({ url, type, extension });
   } catch (error) {
     useAlert(t('CONVERSATION_SIDEBAR.SHARED_FILES.DOWNLOAD_ERROR'));
   } finally {

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
-import { downloadFile } from '@chatwoot/utils';
+import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 import { useImageZoom } from 'dashboard/composables/useImageZoom';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -73,7 +73,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
 const download = async () => {
   if (!attachment.value) return;
   try {
-    await downloadFile({
+    await downloadAttachment({
       url: attachment.value.file_url,
       type: 'image',
       extension: attachment.value.filename?.split('.').pop(),

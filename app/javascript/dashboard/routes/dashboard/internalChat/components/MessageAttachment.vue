@@ -1,4 +1,5 @@
 <script setup>
+import { onAttachmentLinkClick } from 'dashboard/helper/attachmentDownload';
 import { computed } from 'vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 
@@ -61,6 +62,7 @@ const fileIcon = computed(() =>
     target="_blank"
     rel="noopener noreferrer"
     class="flex items-center gap-2.5 mt-1.5 px-2.5 py-2 rounded-lg border border-n-weak bg-n-solid-2 w-full max-w-[20rem] hover:border-n-slate-7"
+    @click="onAttachmentLinkClick"
   >
     <Icon :icon="fileIcon" class="flex-shrink-0 size-4 text-n-slate-11" />
     <span class="flex flex-col min-w-0">
