@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe 'Conversation customer briefing summary API', type: :request do
+  include ActiveJob::TestHelper
+
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:agent) { create(:user, account: account, role: :agent) }
@@ -19,9 +21,18 @@ RSpec.describe 'Conversation customer briefing summary API', type: :request do
     allow(Captain::CustomerBriefingService).to receive(:new).and_return(ai)
   end
 
-  def summarize(user: admin, params: {})
+  def ask(user: admin, params: {})
     post path, headers: user.create_new_auth_token, params: params, as: :json
     response.parsed_body
+  end
+
+  # O que a tela faz: pede e, se estiver gerando, volta a perguntar depois que o job roda.
+  def summarize(user: admin, params: {})
+    body = ask(user: user, params: params)
+    return body unless body['pending']
+
+    perform_enqueued_jobs(only: CustomerBriefing::SummaryJob)
+    ask(user: user, params: { waiting: true }.merge(params.except(:force)))
   end
 
   def history(text: 'Erro na nota', in_inbox: inbox)
@@ -47,6 +58,23 @@ RSpec.describe 'Conversation customer briefing summary API', type: :request do
   it 'answers that there is nothing to summarize, without calling the AI' do
     expect(summarize).to eq('summary' => nil, 'empty' => true)
     expect(Captain::CustomerBriefingService).not_to have_received(:new)
+  end
+
+  it 'answers at once and leaves the AI call to a single job' do
+    history
+
+    2.times { expect(ask).to eq('pending' => true) }
+
+    expect(CustomerBriefing::SummaryJob).to have_been_enqueued.once
+    expect(ai).not_to have_received(:perform)
+  end
+
+  it 'reports a failure inside the job instead of waiting forever' do
+    history
+    allow(ai).to receive(:perform).and_raise(StandardError, 'boom')
+
+    expect(summarize['error']).to eq(I18n.t('captain.customer_briefing.failed'))
+    expect(ask).to eq('pending' => true)
   end
 
   it 'generates and stores the summary' do

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -12,6 +12,27 @@ const props = defineProps({
 
 const { t } = useI18n();
 
+const POLL_INTERVAL = 2000;
+const MAX_POLLS = 45;
+// Muda a cada pedido (e ao fechar a janela): as consultas antigas param.
+let currentRun = 0;
+
+const waitForSummary = async (data, run, polls = 0) => {
+  if (!data.pending || run !== currentRun) return data;
+  if (polls >= MAX_POLLS) throw new Error('timeout');
+
+  await new Promise(resolve => {
+    setTimeout(resolve, POLL_INTERVAL);
+  });
+  if (run !== currentRun) return data;
+
+  const response = await CustomerBriefingAPI.summarize(props.conversationId, {
+    companyId: props.companyId,
+    waiting: true,
+  });
+  return waitForSummary(response.data, run, polls + 1);
+};
+
 const result = ref(null);
 const isLoading = ref(false);
 const errorMessage = ref('');
@@ -19,13 +40,16 @@ const errorMessage = ref('');
 const load = async ({ force = false } = {}) => {
   isLoading.value = true;
   errorMessage.value = '';
+  currentRun += 1;
+  const run = currentRun;
 
   try {
     const { data } = await CustomerBriefingAPI.summarize(props.conversationId, {
       companyId: props.companyId,
       force,
     });
-    result.value = data;
+    const summary = await waitForSummary(data, run);
+    if (run === currentRun) result.value = summary;
   } catch (error) {
     errorMessage.value =
       error?.response?.data?.error || t('CUSTOMER_BRIEFING.AI.ERROR');
@@ -55,6 +79,9 @@ const generatedAt = computed(() =>
 );
 
 onMounted(load);
+onBeforeUnmount(() => {
+  currentRun += 1;
+});
 </script>
 
 <template>

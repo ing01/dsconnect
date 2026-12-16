@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'customer-briefing-background-2026-12-16',
+    date: '16 de dezembro de 2026',
+    isoDate: '2026-12-16',
+    platform: 'web',
+    type: 'fix',
+    title: 'Resumo da IA no Resumo do cliente não dá mais erro',
+    description:
+      'Quando a IA demorava mais de 15 segundos, a janela mostrava "Internal Server Error". Agora o resumo é gerado em segundo plano e aparece na própria janela assim que fica pronto.',
+  },
+  {
     id: 'access-profiles-2026-12-16',
     date: '16 de dezembro de 2026',
     isoDate: '2026-12-16',

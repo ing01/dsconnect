@@ -104,6 +104,42 @@ describe('Resumo do cliente - texto da IA', () => {
     expect(wrapper.text()).not.toContain('CUSTOMER_BRIEFING.AI.ERROR');
   });
 
+  it('espera o resumo que esta sendo gerado', async () => {
+    vi.useFakeTimers();
+    CustomerBriefingAPI.summarize.mockResolvedValueOnce({
+      data: { pending: true },
+    });
+    const wrapper = await montar();
+    expect(wrapper.text()).toContain('CUSTOMER_BRIEFING.AI.LOADING');
+
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(CustomerBriefingAPI.summarize).toHaveBeenLastCalledWith(7, {
+      companyId: 1,
+      waiting: true,
+    });
+    expect(wrapper.text()).toContain('Cliente com erro de nota.');
+    vi.useRealTimers();
+  });
+
+  it('desiste depois de um tempo e para de consultar ao fechar', async () => {
+    vi.useFakeTimers();
+    CustomerBriefingAPI.summarize.mockResolvedValue({
+      data: { pending: true },
+    });
+    const wrapper = await montar();
+
+    await vi.advanceTimersByTimeAsync(100_000);
+    expect(wrapper.text()).toContain('CUSTOMER_BRIEFING.AI.ERROR');
+    expect(CustomerBriefingAPI.summarize).toHaveBeenCalledTimes(46);
+
+    await find(wrapper, 'briefing-summary-retry').trigger('click');
+    wrapper.unmount();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(CustomerBriefingAPI.summarize).toHaveBeenCalledTimes(47);
+    vi.useRealTimers();
+  });
+
   it('avisa quando nao ha historico', async () => {
     CustomerBriefingAPI.summarize.mockResolvedValue({
       data: { summary: null, empty: true },

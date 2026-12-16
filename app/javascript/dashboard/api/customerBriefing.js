@@ -12,12 +12,14 @@ class CustomerBriefingAPI extends ApiClient {
     });
   }
 
-  summarize(conversationId, { companyId, force = false } = {}) {
+  // `waiting`: consulta de quem esta' esperando um resumo em geracao.
+  summarize(conversationId, { companyId, force = false, waiting } = {}) {
     return axios.post(
       `${this.url}/${conversationId}/customer_briefing/summary`,
       {
         company_id: companyId || undefined,
         force,
+        waiting,
       }
     );
   }

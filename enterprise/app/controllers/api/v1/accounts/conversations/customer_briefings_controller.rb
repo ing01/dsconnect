@@ -11,7 +11,8 @@ class Api::V1::Accounts::Conversations::CustomerBriefingsController < Api::V1::A
   def summary
     result = CustomerBriefing::SummaryService.new(
       conversation: @conversation, user: Current.user, company_id: params[:company_id],
-      force: ActiveModel::Type::Boolean.new.cast(params[:force])
+      force: ActiveModel::Type::Boolean.new.cast(params[:force]),
+      waiting: ActiveModel::Type::Boolean.new.cast(params[:waiting])
     ).perform
 
     # Sempre 422 no erro: repassar um 401 do provedor deslogaria o atendente.
