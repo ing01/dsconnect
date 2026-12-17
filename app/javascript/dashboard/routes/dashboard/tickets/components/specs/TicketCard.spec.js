@@ -414,4 +414,14 @@ describe('TicketCard: modulos a compilar e DLL', () => {
 
     expect(wrapper.text()).toContain('WITH_DLL');
   });
+
+  it('o botao do meio emite o clique para abrir numa aba', async () => {
+    const wrapper = mountCard();
+
+    await wrapper.trigger('auxclick', { button: 2 });
+    expect(wrapper.emitted('click')).toBeUndefined();
+
+    await wrapper.trigger('auxclick', { button: 1 });
+    expect(wrapper.emitted('click')).toHaveLength(1);
+  });
 });

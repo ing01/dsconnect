@@ -302,6 +302,11 @@ export default {
     acknowledgeChildCompleted() {
       this.$store.dispatch('tickets/acknowledgeChildCompleted', this.ticket.id);
     },
+    // Botão do meio não gera `click`; o `mousedown` cancelado acima evita a
+    // rolagem automática do navegador.
+    onAuxClick(event) {
+      if (event.button === 1) this.$emit('click', this.ticket, event);
+    },
     onMenuAction({ value }) {
       this.closeMenu();
       this.$emit('menuAction', { action: value, ticket: this.ticket });
@@ -315,6 +320,8 @@ export default {
     class="drag-handle group relative flex flex-col rounded-xl border cursor-pointer hover:shadow-sm transition-shadow"
     :class="[cardClass, compact ? 'gap-1 px-2 py-1.5' : 'gap-2 p-3']"
     @click="$emit('click', ticket, $event)"
+    @mousedown.middle.prevent
+    @auxclick="onAuxClick"
   >
     <Icon
       v-if="isCompleted"

@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'kanban-middle-click-tab-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Botão de rolagem abre o ticket numa aba',
+    description:
+      'Nos quadros Kanban (Tickets e Backlog), clicar num card com o botão do meio do mouse (o de rolagem) adiciona o ticket à barra de abas do DSConnect sem sair do quadro. O Ctrl + clique continua funcionando.',
+  },
+  {
     id: 'panel-with-ai-queue-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

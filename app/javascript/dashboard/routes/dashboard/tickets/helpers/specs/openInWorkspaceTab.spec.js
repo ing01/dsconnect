@@ -13,6 +13,8 @@ describe('openInWorkspaceTab', () => {
   it('recognises Ctrl and Cmd, and nothing else', () => {
     expect(wantsWorkspaceTab({ ctrlKey: true })).toBe(true);
     expect(wantsWorkspaceTab({ metaKey: true })).toBe(true);
+    expect(wantsWorkspaceTab({ button: 1 })).toBe(true);
+    expect(wantsWorkspaceTab({ button: 0 })).toBe(false);
     expect(wantsWorkspaceTab({ shiftKey: true })).toBe(false);
     expect(wantsWorkspaceTab(undefined)).toBe(false);
   });
