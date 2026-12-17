@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'panel-with-ai-queue-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'fix',
+    title: 'Painel: "Com a IA agora" no filtro do Suporte',
+    description:
+      'No Painel de Conversas, ao filtrar pela fila Suporte o indicador mostrava zero mesmo com clientes sendo atendidos pela IA. Agora as conversas da IA aparecem também nesse filtro.',
+  },
+  {
     id: 'filters-alignment-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

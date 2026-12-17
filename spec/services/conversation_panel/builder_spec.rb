@@ -34,5 +34,22 @@ RSpec.describe ConversationPanel::Builder do
 
       expect(with_ai(queue_id: ia_queue.id)).to eq(1)
     end
+
+    it 'mostra no filtro do Suporte as que a IA atende pela Mesa do Suporte' do
+      support = ServiceQueue.create!(account: account, team: team, name: 'Suporte')
+      other = ServiceQueue.create!(account: account, team: create(:team, account: account, name: 'financeiro'), name: 'Financeiro')
+      conversation(status: :pending, assignee_agent_bot: attendant, queue_id: ia_queue.id, team_id: team.id)
+
+      expect(with_ai(queue_id: support.id)).to eq(1)
+      expect(with_ai(queue_id: other.id)).to eq(0)
+    end
+
+    it 'mostra no filtro da fila para a qual o agente passa por padrao' do
+      support = ServiceQueue.create!(account: account, team: create(:team, account: account, name: 'suporte n2'), name: 'Suporte')
+      attendant.update!(bot_config: { 'default_queue_id' => support.id })
+      conversation(status: :pending, assignee_agent_bot: attendant, queue_id: ia_queue.id, team_id: team.id)
+
+      expect(with_ai(queue_id: support.id)).to eq(1)
+    end
   end
 end

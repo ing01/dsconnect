@@ -89,7 +89,23 @@ class ConversationPanel::Builder
   # Clientes conversando com o Agente de atendimento agora (a IA segura a conversa:
   # pendente, sem atendente, com o bot). Ficam fora das faixas, que so' contam abertas.
   def with_ai
-    scope.pending.where(assignee_id: nil, assignee_agent_bot_id: AgentBot.attendant.select(:id)).count
+    held = @account.conversations.pending.where(assignee_id: nil, assignee_agent_bot_id: AgentBot.attendant.select(:id))
+    (@queue_id ? with_ai_of_queue(held) : held).count
+  end
+
+  # Enquanto o agente atende, a conversa fica na fila de espera dele ("IA & Triagem"), e
+  # nao na fila de atendimento. Com o filtro numa fila (ex.: Suporte) entram tambem as da
+  # Mesa dessa fila e as do bot que passa para ela por padrao.
+  def with_ai_of_queue(held)
+    queue = @account.queues.find_by(id: @queue_id)
+    return held.none if queue.nil?
+
+    bot_ids = AgentBot.attendant.where(account_id: [@account.id, nil])
+                      .select { |bot| bot.attendant_setting_id('default_queue_id') == queue.id }.map(&:id)
+
+    held.where(queue_id: queue.id)
+        .or(held.where(team_id: queue.team_id))
+        .or(held.where(assignee_agent_bot_id: bot_ids))
   end
 
   # O cliente que mais espera NA FILA (aberta, sem atendente): quem e' e ha quanto tempo.
