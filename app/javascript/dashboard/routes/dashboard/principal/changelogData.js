@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'report-tabs-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Cada relatório abre na própria aba',
+    description:
+      'Ao abrir um relatório, ele ganha uma aba própria, ao lado de "Relatórios". Dá para ir a outra tela e voltar direto para ele.',
+  },
+  {
     id: 'panel-with-ai-queue-count-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

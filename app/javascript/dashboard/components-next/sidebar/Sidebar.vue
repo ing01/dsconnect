@@ -23,6 +23,7 @@ import SidebarAccountSwitcher from './SidebarAccountSwitcher.vue';
 import SidebarTicketSearch from './SidebarTicketSearch.vue';
 import { useWorkspacePages } from '../workspace-tabs/useWorkspacePages';
 import { flattenMenu } from '../workspace-tabs/workspacePages';
+import { reportTabItems } from 'dashboard/routes/dashboard/settings/reports/reportCards';
 import { useSidebarFavorites, orderMenuItems } from './useSidebarFavorites';
 import Logo from 'next/icon/Logo.vue';
 import Icon from 'next/icon/Icon.vue';
@@ -1274,9 +1275,16 @@ const orderedMenuItems = computed(() =>
   orderMenuItems(menuItems.value, favorites.value)
 );
 
-watch(menuItems, items => setPageCatalog(flattenMenu(items)), {
-  immediate: true,
-});
+// Os relatorios nao sao itens do menu, mas cada um tem a propria aba. Vem antes para o
+// detalhe (ex.: um agente) ficar na aba do relatorio, e nao na de "Relatorios".
+watch(
+  menuItems,
+  items =>
+    setPageCatalog(
+      flattenMenu([...reportTabItems(t, accountScopedRoute), ...items])
+    ),
+  { immediate: true }
+);
 </script>
 
 <template>
