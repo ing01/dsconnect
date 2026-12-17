@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'duebot-launcher-conversations-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'fix',
+    title: 'Botão flutuante do DueBot não aparece mais nas Conversas',
+    description:
+      'Em times, filas e demais filtros de conversas, o botão flutuante deixa de cobrir a tela. O DueBot continua no botão ao lado da conversa, abaixo do contato, e o flutuante segue nas outras telas.',
+  },
+  {
     id: 'access-profiles-enforced-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

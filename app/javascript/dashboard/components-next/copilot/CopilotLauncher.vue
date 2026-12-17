@@ -11,24 +11,33 @@ const route = useRoute();
 
 const { uiSettings, updateUISettings } = useUISettings();
 
-// Screens with their own composer pinned to the bottom right. The launcher is
-// fixed to that same corner, so on these it would sit on top of the send
-// button rather than beside it.
-const isComposerRoute = computed(() => {
-  const COMPOSER_ROUTES = [
-    'inbox_conversation',
-    'conversation_through_inbox',
-    'conversations_through_label',
-    'team_conversations_through_label',
-    'conversations_through_folders',
-    'conversation_through_mentions',
-    'conversation_through_unattended',
-    'conversation_through_participating',
-    'inbox_view_conversation',
-    'internal_chat',
-  ];
-  return COMPOSER_ROUTES.includes(route.name);
-});
+// Telas com caixa de mensagem presa no canto inferior direito, onde o botao
+// flutuante cobriria o de enviar. Nas Conversas (qualquer lista, time, fila ou
+// filtro) ele nao aparece: o DueBot ja tem botao proprio ao lado da conversa.
+const HIDDEN_ROUTES = [
+  'home',
+  'inbox_conversation',
+  'inbox_dashboard',
+  'conversation_through_inbox',
+  'label_conversations',
+  'conversations_through_label',
+  'team_conversations',
+  'conversations_through_team',
+  'team_conversations_through_label',
+  'folder_conversations',
+  'conversations_through_folders',
+  'conversation_mentions',
+  'conversation_through_mentions',
+  'conversation_unattended',
+  'conversation_through_unattended',
+  'email_conversations',
+  'conversation_through_emails',
+  'conversation_participating',
+  'conversation_through_participating',
+  'inbox_view_conversation',
+  'internal_chat',
+];
+const isComposerRoute = computed(() => HIDDEN_ROUTES.includes(route.name));
 
 const currentAccountId = useMapGetter('getCurrentAccountId');
 const isFeatureEnabledonAccount = useMapGetter(
