@@ -1,4 +1,7 @@
 class Api::V1::Accounts::NotificationsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('notification_view') }, only: [:index]
   RESULTS_PER_PAGE = 15
   include DateRangeHelper
 

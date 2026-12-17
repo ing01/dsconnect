@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import { useElementSize } from '@vueuse/core';
@@ -18,7 +18,10 @@ import { useInbox } from 'dashboard/composables/useInbox';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
-import { isConversationViewOnly } from 'dashboard/helper/permissionsHelper';
+import {
+  getUserPermissions,
+  isConversationViewOnly,
+} from 'dashboard/helper/permissionsHelper';
 
 const props = defineProps({
   chat: {
@@ -42,11 +45,35 @@ const currentChat = computed(() => store.getters.getSelectedChat);
 const accountId = computed(() => store.getters.getCurrentAccountId);
 const currentUser = computed(() => store.getters.getCurrentUser);
 
+// "Apenas visualizar" junto de "participantes": quem participa responde, entao a
+// lista de participantes precisa estar carregada mesmo com o painel fechado.
+watch(
+  () => currentChat.value?.id,
+  conversationId => {
+    const permissions = getUserPermissions(currentUser.value, accountId.value);
+    if (
+      conversationId &&
+      permissions.includes('conversation_view') &&
+      permissions.includes('conversation_participating_manage')
+    ) {
+      store.dispatch('conversationWatchers/show', { conversationId });
+    }
+  },
+  { immediate: true }
+);
+
 // Funcao personalizada so' com "conversation_view": sem acoes no cabecalho
 // (Resolver, Silenciar, Enviar transcricao, etc.) - ver MessagesView.vue para
 // a mesma checagem escondendo a caixa de resposta.
 const isReadOnlyConversation = computed(() =>
-  isConversationViewOnly(currentUser.value, accountId.value)
+  isConversationViewOnly(
+    currentUser.value,
+    accountId.value,
+    currentChat.value,
+    store.getters['conversationWatchers/getByConversationId'](
+      currentChat.value?.id
+    )
+  )
 );
 
 const chatMetadata = computed(() => props.chat.meta);

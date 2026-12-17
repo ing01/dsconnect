@@ -1,4 +1,6 @@
 class Api::V1::Accounts::MacrosController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
   include AttachmentConcern
 
   before_action :fetch_macro, only: [:show, :update, :destroy, :execute]
@@ -48,6 +50,7 @@ class Api::V1::Accounts::MacrosController < Api::V1::Accounts::BaseController
   end
 
   def execute
+    require_actable_conversations!(Current.account.conversations.where(display_id: params[:conversation_ids]))
     ::MacrosExecutionJob.perform_later(@macro, conversation_ids: params[:conversation_ids], user: Current.user)
 
     head :ok

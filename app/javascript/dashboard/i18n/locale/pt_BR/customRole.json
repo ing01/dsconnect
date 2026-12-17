@@ -156,7 +156,7 @@
       "REPLY_NO": "Só lê, não responde."
     },
     "WARNINGS": {
-      "VIEW_WITH_MANAGE": "Atenção: \"Apenas visualizar\" junto com outra permissão de conversa não impede de responder.",
+      "VIEW_WITH_MANAGE": "Com \"Apenas visualizar\", a pessoa lê todas as conversas, mas só responde nas que a outra permissão cobre.",
       "UNASSIGNED_WITH_PARTICIPATING": "Atenção: com \"Sem agente e as próprias\" marcada, a lista não mostra as conversas em que a pessoa só participa."
     },
     "DUPLICATE": {

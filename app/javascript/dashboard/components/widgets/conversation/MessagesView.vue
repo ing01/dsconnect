@@ -114,11 +114,17 @@ export default {
       currentAccountId: 'getCurrentAccountId',
       isMetaMessageSendingDisabled: 'globalConfig/isMetaMessageSendingDisabled',
     }),
-    // Funcao personalizada so' com "conversation_view" (sem nenhum dos
-    // "_manage"): pode abrir e ler a conversa, mas nao responder - a caixa de
-    // resposta nem aparece. Ver isConversationViewOnly em permissionsHelper.
+    // Perfil com "conversation_view": nas conversas em que outra permissao nao
+    // cobre, a caixa de resposta nem aparece. Ver isConversationViewOnly.
     isReadOnlyConversation() {
-      return isConversationViewOnly(this.currentUser, this.currentAccountId);
+      return isConversationViewOnly(
+        this.currentUser,
+        this.currentAccountId,
+        this.currentChat,
+        this.$store.getters['conversationWatchers/getByConversationId'](
+          this.currentChat?.id
+        )
+      );
     },
     isOpen() {
       return this.currentChat?.status === wootConstants.STATUS_TYPE.OPEN;
@@ -189,7 +195,8 @@ export default {
     // dela para carregar acima).
     canLoadHistory() {
       return (
-        this.currentChat?.dataFetched === true && this.listLoadingStatus === true
+        this.currentChat?.dataFetched === true &&
+        this.listLoadingStatus === true
       );
     },
     // Check there is a instagram inbox exists with the same instagram_id
@@ -505,7 +512,9 @@ export default {
         );
         this.historyHasMore = Boolean(data.meta?.has_more);
         this.historyLoadedFor = chatId;
-        await this.$nextTick();
+        await new Promise(resolve => {
+          this.$nextTick(resolve);
+        });
         this.restoreScrollAfterHistory();
       } catch (error) {
         if (token === this.historyRequestToken) {

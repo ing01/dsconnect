@@ -18,4 +18,11 @@ class Api::V1::Accounts::Conversations::CustomerBriefingsController < Api::V1::A
     # Sempre 422 no erro: repassar um 401 do provedor deslogaria o atendente.
     render json: result, status: result[:error] ? :unprocessable_entity : :ok
   end
+
+  private
+
+  # O "Resumo do cliente" e' leitura, mesmo quando pede o resumo da IA por POST.
+  def read_only_request?
+    true
+  end
 end

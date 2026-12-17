@@ -31,18 +31,41 @@ const CONVERSATION_MANAGE_PERMISSIONS = [
   'conversation_participating_manage',
 ];
 
-// Uma funcao personalizada com "conversation_view" e nenhum "_manage" pode
-// abrir e ler as conversas que ja enxerga (mesmo alcance de inbox/equipe de
-// sempre), mas nao responder nem agir - a tela esconde a caixa de resposta e
-// as acoes do cabecalho para quem cai neste caso.
-export const isConversationViewOnly = (user, accountId) => {
+// Um perfil com "conversation_view" le as conversas que ja enxerga, mas so'
+// responde e age onde OUTRA permissao de conversa cobre aquela conversa - a
+// tela esconde a caixa de resposta e as acoes do cabecalho nas demais.
+// Espelha o `act?` da ConversationPolicy no servidor.
+export const isConversationViewOnly = (
+  user,
+  accountId,
+  conversation,
+  participants = []
+) => {
   if (getUserRole(user, accountId) !== 'custom_role') return false;
 
   const permissions = getUserPermissions(user, accountId);
-  const hasManagePermission = CONVERSATION_MANAGE_PERMISSIONS.some(permission =>
-    permissions.includes(permission)
-  );
-  return permissions.includes('conversation_view') && !hasManagePermission;
+  if (!permissions.includes('conversation_view')) return false;
+
+  const [manage, unassigned, participating] =
+    CONVERSATION_MANAGE_PERMISSIONS.map(p => permissions.includes(p));
+  if (manage) return false;
+
+  const assignee = conversation?.meta?.assignee;
+  const assignedToMe =
+    conversation?.meta?.assignee_type !== 'AgentBot' &&
+    !!assignee &&
+    assignee.id === user.id;
+
+  if (unassigned && conversation?.meta && (!assignee || assignedToMe)) {
+    return false;
+  }
+  if (
+    participating &&
+    (assignedToMe || participants.some(({ id }) => id === user.id))
+  ) {
+    return false;
+  }
+  return true;
 };
 
 /**

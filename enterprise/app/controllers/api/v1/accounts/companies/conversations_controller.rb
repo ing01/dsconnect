@@ -1,4 +1,7 @@
 class Api::V1::Accounts::Companies::ConversationsController < Api::V1::Accounts::Companies::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('company_manage') }
   before_action :authorize_company_read!
 
   def index

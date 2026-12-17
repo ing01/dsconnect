@@ -1,4 +1,7 @@
 class Api::V1::Accounts::ContractsController < Api::V1::Accounts::EnterpriseAccountsController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('company_manage') }
   RESULTS_PER_PAGE = 25
 
   before_action :ensure_companies_enabled!

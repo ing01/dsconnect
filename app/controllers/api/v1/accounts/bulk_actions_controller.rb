@@ -1,7 +1,10 @@
 class Api::V1::Accounts::BulkActionsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
   def create
     case normalized_type
     when 'Conversation'
+      require_actable_conversations!(target_conversations)
       return reject_out_of_order_assign if blocked_conversation_assign?
 
       enqueue_conversation_job

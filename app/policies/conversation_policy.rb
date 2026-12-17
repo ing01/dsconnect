@@ -18,6 +18,11 @@ class ConversationPolicy < ApplicationPolicy
     administrator? || agent_bot? || agent_can_view_conversation?
   end
 
+  # Responder e agir (atribuir, resolver, etiquetar...). Sem perfil de acesso, quem ve pode.
+  def act?
+    show?
+  end
+
   private
 
   def agent_can_view_conversation?

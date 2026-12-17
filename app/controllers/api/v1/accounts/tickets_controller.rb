@@ -1,4 +1,6 @@
 class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
   include TicketExporting
   include TicketImpedimentActions
   # Triagem dos chamados abertos pelo cliente - a acao `approve_triage`.
@@ -18,6 +20,9 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
                                       :acknowledge_child_completed, :close_children]
   # rubocop:enable Rails/LexicallyScopedActionFilter
   before_action :check_authorization
+  # rubocop:disable Rails/LexicallyScopedActionFilter -- export e approve_triage vem dos concerns
+  before_action :ensure_tickets_screen, only: [:index, :export, :approve_triage]
+  # rubocop:enable Rails/LexicallyScopedActionFilter
 
   def index
     relation = filtered_tickets
@@ -246,6 +251,22 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   end
 
   private
+
+  # Sem a permissao de Tickets, barra o que e' da tela (quadro, triagem, listagem, exportacao).
+  # Os tickets da conversa, a busca por numero ou texto e o formulario da Agenda continuam.
+  def ensure_tickets_screen
+    return unless custom_role_lacks?('ticket_manage')
+    return if action_name == 'index' && ticket_lookup?
+
+    raise Pundit::NotAuthorizedError
+  end
+
+  def ticket_lookup?
+    return false if params[:ticket_column_id].present? || params[:pending_triage].present?
+    return true if params.values_at(:conversation_id, :display_id, :q).any?(&:present?)
+
+    params[:team_id].present? && !custom_role_lacks?('agenda_manage')
+  end
 
   # Erro inesperado ao finalizar (fora "falta requisito" e validacao, que ja tem
   # resposta propria): antes vazava como "Internal Server Error" cru, sem nada no

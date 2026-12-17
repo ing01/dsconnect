@@ -1,6 +1,9 @@
 class Api::V1::Accounts::CalendarEventsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
   before_action :fetch_calendar_event, only: [:show, :update, :destroy]
   before_action :check_authorization
+  before_action :ensure_agenda_access
 
   # Rede de seguranca pra erro inesperado (bug) - o que ja tem tratamento
   # proprio (RecordInvalid, RecordNotFound, etc) nunca chega aqui, resolvido
@@ -50,6 +53,20 @@ class Api::V1::Accounts::CalendarEventsController < Api::V1::Accounts::BaseContr
   end
 
   private
+
+  # Os compromissos de um ticket aparecem dentro dele: quem tem Tickets continua vendo e marcando.
+  def ensure_agenda_access
+    return unless custom_role_lacks?('agenda_manage')
+    return if ticket_appointment? && !custom_role_lacks?('ticket_manage')
+
+    raise Pundit::NotAuthorizedError
+  end
+
+  def ticket_appointment?
+    return @calendar_event.tickets.exists? if @calendar_event
+
+    params[:ticket_id].present? || params.dig(:calendar_event, :ticket_ids).present?
+  end
 
   def render_unexpected_error(exception)
     Rails.logger.error("[CalendarEventsController] #{exception.class}: #{exception.message}")

@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'access-profiles-enforced-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Perfis de acesso valem também no servidor',
+    description:
+      'O que o perfil não libera agora é recusado pelo sistema, e não apenas escondido na tela. Em perfis com "Apenas visualizar" e outra permissão de conversa, a pessoa lê todas, mas só responde nas que essa outra permissão cobre. Quem não usa perfil de acesso não muda em nada.',
+  },
+  {
     id: 'attachment-download-2026-12-16',
     date: '16 de dezembro de 2026',
     isoDate: '2026-12-16',

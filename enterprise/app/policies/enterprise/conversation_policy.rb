@@ -10,6 +10,20 @@ module Enterprise::ConversationPolicy
     permits_participating?(permissions)
   end
 
+  # `conversation_view` so' da' leitura: nessas pessoas, agir depende de outra permissao de
+  # conversa cobrir ESTA conversa.
+  def act?
+    return false unless show?
+    return true unless custom_role_permissions?
+
+    permissions = custom_role_permissions
+    return true unless permissions.include?('conversation_view')
+
+    permissions.include?('conversation_manage') ||
+      permits_unassigned_manage?(permissions) ||
+      permits_participating?(permissions)
+  end
+
   private
 
   def manage_all_conversations?(permissions)

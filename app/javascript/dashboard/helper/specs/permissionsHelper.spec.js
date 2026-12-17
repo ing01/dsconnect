@@ -3,6 +3,7 @@ import {
   getUserPermissions,
   hasPermissions,
   filterItemsByPermission,
+  isConversationViewOnly,
 } from '../permissionsHelper';
 
 describe('#getCurrentAccount', () => {
@@ -149,5 +150,35 @@ describe('filterItemsByPermission', () => {
     expect(result).toContainEqual(
       expect.objectContaining({ key: 'item1', name: 'Item 1' })
     );
+  });
+});
+
+describe('isConversationViewOnly', () => {
+  const user = permissions => ({
+    id: 7,
+    accounts: [{ id: 1, role: 'agent', custom_role_id: 3, permissions }],
+  });
+  const chat = assignee => ({ meta: { assignee } });
+  const viewer = ['custom_role', 'conversation_view'];
+
+  it('sozinho, nunca deixa responder', () => {
+    expect(isConversationViewOnly(user(viewer), 1, chat({ id: 7 }))).toBe(true);
+  });
+
+  it('com participantes, deixa so onde a pessoa esta', () => {
+    const me = user([...viewer, 'conversation_participating_manage']);
+
+    expect(isConversationViewOnly(me, 1, chat({ id: 7 }))).toBe(false);
+    expect(isConversationViewOnly(me, 1, chat({ id: 8 }))).toBe(true);
+    expect(isConversationViewOnly(me, 1, chat({ id: 8 }), [{ id: 7 }])).toBe(
+      false
+    );
+  });
+
+  it('com nao atribuidas, deixa nas sem responsavel', () => {
+    const me = user([...viewer, 'conversation_unassigned_manage']);
+
+    expect(isConversationViewOnly(me, 1, chat(undefined))).toBe(false);
+    expect(isConversationViewOnly(me, 1, chat({ id: 8 }))).toBe(true);
   });
 });

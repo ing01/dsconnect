@@ -1,4 +1,8 @@
 class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::EnterpriseAccountsController
+  include CustomRolePermissionGate
+
+  # Criar e consultar empresa continuam: o contato, o ticket e os Projetos usam.
+  before_action -> { require_custom_role_permission!('company_manage') }, only: [:update, :avatar, :destroy_custom_attributes]
   include Sift
   sort_on :name, type: :string
   sort_on :domain, type: :string

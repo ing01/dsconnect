@@ -26,6 +26,11 @@ class Api::V1::Accounts::Conversations::TicketDraftsController < Api::V1::Accoun
 
   private
 
+  # So' sugere o texto de um chamado; nao mexe na conversa.
+  def read_only_request?
+    true
+  end
+
   # Todas as Categorias de Mesas ativas da conta - ao contrario do rascunho do
   # Portal, aqui quem pergunta e' quem atende, e enxerga tudo que a conta tem,
   # nao so o que o Portal expoe ao cliente.

@@ -1,4 +1,7 @@
 class Api::V1::Accounts::ImplementationReportsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('implementation_report_manage') }
   before_action :check_authorization
 
   def hours_summary

@@ -3,6 +3,9 @@
 # A sala e sempre buscada dentro das salas da pessoa logada, entao nao existe
 # caminho para ler ou escrever num lugar de que ela nao participa.
 class Api::V1::Accounts::ChatMessagesController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('internal_chat_manage') }
   MESSAGES_PER_PAGE = 50
 
   before_action :fetch_channel

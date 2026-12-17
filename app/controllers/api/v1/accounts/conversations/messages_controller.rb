@@ -59,6 +59,11 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
 
   private
 
+  # Traduzir e' ajuda de leitura: quem so' visualiza tambem pode.
+  def read_only_request?
+    super || action_name == 'translate'
+  end
+
   def message
     @message ||= @conversation.messages.find(permitted_params[:id])
   end

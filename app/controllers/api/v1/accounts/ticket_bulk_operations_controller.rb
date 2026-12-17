@@ -1,6 +1,9 @@
 # Painel de tickets em lote (Busca detalhada). Cria a operacao, que roda em
 # segundo plano (Tickets::BulkOperationJob), e expoe o andamento e o relatorio.
 class Api::V1::Accounts::TicketBulkOperationsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('ticket_manage') }
   before_action :fetch_operation, only: [:show, :undo, :retry_failed]
   before_action :check_authorization
 

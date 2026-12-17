@@ -156,7 +156,7 @@
       "REPLY_NO": "Read only, cannot reply."
     },
     "WARNINGS": {
-      "VIEW_WITH_MANAGE": "Warning: \"View only\" together with another conversation permission does not prevent replying.",
+      "VIEW_WITH_MANAGE": "With \"View only\", the person reads every conversation but only replies where the other permission applies.",
       "UNASSIGNED_WITH_PARTICIPATING": "Warning: while \"Unassigned and their own\" is checked, the list does not show conversations the person only participates in."
     },
     "DUPLICATE": {

@@ -5,6 +5,9 @@
 # canal e da empresa, e quem administra responde por ele. Conversa entre duas
 # pessoas continua so de quem participa, para qualquer papel.
 class Api::V1::Accounts::ChatChannelsController < Api::V1::Accounts::BaseController
+  include CustomRolePermissionGate
+
+  before_action -> { require_custom_role_permission!('internal_chat_manage') }
   before_action :fetch_channel, only: [:show, :read, :mark_unread, :update, :destroy, :add_member, :remove_member]
   before_action :check_authorization
 

@@ -3,8 +3,12 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   include DateRangeHelper
   include HmacConcern
   include ConversationCustomAttributesConcern
+  include CustomRolePermissionGate
 
   before_action :conversation, except: [:index, :meta, :search, :create, :filter]
+  # Marcar como lida ou nao lida nao e' agir sobre o atendimento.
+  before_action :ensure_conversation_actable, except: [:index, :meta, :search, :create, :filter, :update_last_seen, :unread]
+  before_action :ensure_may_start_conversation, only: [:create]
   before_action :inbox, :contact, :contact_inbox, only: [:create]
   before_action :ensure_contact_not_in_attendance, only: [:create]
   before_action :find_waiting_conversation, only: [:create]
@@ -192,6 +196,21 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   end
 
   private
+
+  def ensure_conversation_actable
+    return if request.get? || request.head?
+
+    require_actable_conversations!([@conversation])
+  end
+
+  # Iniciar conversa envia mensagem: nao para quem so' visualiza.
+  def ensure_may_start_conversation
+    return if custom_role_lacks?('conversation_view')
+
+    managing = %w[conversation_manage conversation_unassigned_manage conversation_participating_manage]
+    role = Current.account_user.try(:custom_role)
+    raise Pundit::NotAuthorizedError if role && !role.permissions.intersect?(managing)
+  end
 
   def permitted_update_params
     # TODO: Move the other conversation attributes to this method and remove specific endpoints for each attribute
