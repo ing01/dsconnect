@@ -44,12 +44,14 @@ RSpec.describe ConversationPanel::Builder do
       expect(with_ai(queue_id: other.id)).to eq(0)
     end
 
-    it 'mostra no filtro da fila para a qual o agente passa por padrao' do
-      support = ServiceQueue.create!(account: account, team: create(:team, account: account, name: 'suporte n2'), name: 'Suporte')
+    it 'nao soma no Suporte a conversa sem fila e sem Mesa, mesmo o agente passando para ele' do
+      support = ServiceQueue.create!(account: account, team: team, name: 'Suporte')
       attendant.update!(bot_config: { 'default_queue_id' => support.id })
-      conversation(status: :pending, assignee_agent_bot: attendant, queue_id: ia_queue.id, team_id: team.id)
+      stuck = conversation(status: :pending, assignee_agent_bot: attendant)
+      stuck.update_columns(queue_id: nil, team_id: nil) # rubocop:disable Rails/SkipsModelValidations
 
-      expect(with_ai(queue_id: support.id)).to eq(1)
+      expect(with_ai(queue_id: support.id)).to eq(0)
+      expect(with_ai).to eq(1)
     end
   end
 end

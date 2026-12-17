@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'panel-with-ai-queue-count-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'fix',
+    title: 'Painel: número da IA corrigido no filtro de fila',
+    description:
+      'Ao filtrar por Suporte, o "Com a IA agora" somava conversas antigas paradas, sem fila e sem time. Agora elas aparecem só em "Todas as filas".',
+  },
+  {
     id: 'kanban-middle-click-tab-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

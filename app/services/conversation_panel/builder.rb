@@ -95,17 +95,12 @@ class ConversationPanel::Builder
 
   # Enquanto o agente atende, a conversa fica na fila de espera dele ("IA & Triagem"), e
   # nao na fila de atendimento. Com o filtro numa fila (ex.: Suporte) entram tambem as da
-  # Mesa dessa fila e as do bot que passa para ela por padrao.
+  # Mesa dessa fila. Conversa sem fila e sem Mesa so' conta em "Todas as filas".
   def with_ai_of_queue(held)
     queue = @account.queues.find_by(id: @queue_id)
     return held.none if queue.nil?
 
-    bot_ids = AgentBot.attendant.where(account_id: [@account.id, nil])
-                      .select { |bot| bot.attendant_setting_id('default_queue_id') == queue.id }.map(&:id)
-
-    held.where(queue_id: queue.id)
-        .or(held.where(team_id: queue.team_id))
-        .or(held.where(assignee_agent_bot_id: bot_ids))
+    held.where(queue_id: queue.id).or(held.where(team_id: queue.team_id))
   end
 
   # O cliente que mais espera NA FILA (aberta, sem atendente): quem e' e ha quanto tempo.
