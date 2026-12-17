@@ -1,4 +1,5 @@
 <script setup>
+import TicketViewers from './TicketViewers.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -106,6 +107,10 @@ const copyTitle = async () => {
       </h1>
 
       <div class="flex items-center gap-2 flex-shrink-0">
+        <TicketViewers
+          :ticket-id="ticket.id"
+          :current-user-id="currentUserId"
+        />
         <!-- Impedido acompanha o status em vez de substitui-lo: um ticket
              impedido continua ABERTO, e trocar o selo faria parecer que ele
              saiu do fluxo. -->

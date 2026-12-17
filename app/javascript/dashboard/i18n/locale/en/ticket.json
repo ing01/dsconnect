@@ -366,6 +366,7 @@
       "ERROR": "Could not save the comment"
     },
     "DETAIL": {
+      "VIEWERS": "{count} other person is viewing | {count} other people are viewing",
       "OBSERVATION": {
         "TITLE": "Observation",
         "ADD": "Add",

@@ -58,6 +58,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'conversation.typing_off': this.onTypingOff,
       'conversation.contact_changed': this.onConversationContactChange,
       'presence.update': this.onPresenceUpdate,
+      'ticket.viewers_changed': this.onTicketViewersChanged,
       'contact.deleted': this.onContactDelete,
       'contact.updated': this.onContactUpdate,
       'conversation.mentioned': this.onConversationMentioned,
@@ -102,6 +103,11 @@ class ActionCableConnector extends BaseActionCableConnector {
 
   isAValidEvent = data => {
     return this.app.$store.getters.getCurrentAccountId === data.account_id;
+  };
+
+  // eslint-disable-next-line class-methods-use-this
+  onTicketViewersChanged = data => {
+    emitter.emit(BUS_EVENTS.TICKET_VIEWERS_CHANGED, data);
   };
 
   onMessageUpdated = data => {

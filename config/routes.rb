@@ -647,6 +647,7 @@ Rails.application.routes.draw do
               post :summarize_conversation
             end
             resources :ticket_conversations, only: [:create, :destroy]
+            resource :viewers, controller: 'ticket_viewers', only: [:create, :destroy]
             resources :comments, controller: 'ticket_comments', only: [:index, :create, :destroy]
             resources :activities, controller: 'ticket_activities', only: [:index]
             resources :attachments, controller: 'ticket_attachments', only: [:index, :create, :destroy] do

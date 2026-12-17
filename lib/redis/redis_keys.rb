@@ -102,6 +102,9 @@ module Redis::RedisKeys
   ACCOUNT_ONBOARDING_ENRICHMENT = 'ONBOARDING_ENRICHMENT::%<account_id>d'.freeze
   HELP_CENTER_GENERATION = 'HELP_CENTER_GENERATION::%<id>s'.freeze
 
+  ## Quem esta' com um ticket aberto agora (ver Tickets::ViewerTracker)
+  TICKET_VIEWERS_KEY = 'TICKET_VIEWERS::%<account_id>d::%<ticket_id>d'.freeze
+
   ## Account Email Rate Limiting
   ACCOUNT_OUTBOUND_EMAIL_COUNT_KEY = 'OUTBOUND_EMAIL_COUNT::%<account_id>d::%<date>s'.freeze
 end

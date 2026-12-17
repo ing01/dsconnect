@@ -76,6 +76,15 @@ class TicketsAPI extends ApiClient {
     );
   }
 
+  // "Quem esta vendo": `startViewing` tambem renova a presenca.
+  startViewing(ticketId) {
+    return axios.post(`${this.url}/${ticketId}/viewers`);
+  }
+
+  stopViewing(ticketId) {
+    return axios.delete(`${this.url}/${ticketId}/viewers`);
+  }
+
   getComments(ticketId) {
     return axios.get(`${this.url}/${ticketId}/comments`);
   }

@@ -393,6 +393,7 @@
       "ERROR": "Não foi possível salvar o comentário"
     },
     "DETAIL": {
+      "VIEWERS": "{count} pessoa também está vendo | {count} pessoas também estão vendo",
       "OBSERVATION": {
         "TITLE": "Observação",
         "ADD": "Adicionar",

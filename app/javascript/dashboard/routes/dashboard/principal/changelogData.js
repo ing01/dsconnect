@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-viewers-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'feature',
+    title: 'Veja quem está com o ticket aberto',
+    description:
+      'No topo do ticket, um olho com um número mostra quantas outras pessoas estão com ele aberto naquele momento. Passe o mouse para ver quem são.',
+  },
+  {
     id: 'duebot-launcher-conversations-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',
