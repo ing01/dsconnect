@@ -387,7 +387,7 @@ onMounted(fetchAll);
           <input
             type="file"
             accept=".docx"
-            class="block w-full text-xs text-n-slate-12 file:mr-3 file:rounded-lg file:border-0 file:bg-n-alpha-2 file:px-3 file:py-2 file:text-n-slate-12"
+            class="!mb-0 block w-full text-xs text-n-slate-12 file:mr-3 file:rounded-lg file:border-0 file:bg-n-alpha-2 file:px-3 file:py-2 file:text-n-slate-12"
             @change="onFileChange"
           />
         </label>

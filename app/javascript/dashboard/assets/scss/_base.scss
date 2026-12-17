@@ -92,6 +92,27 @@ $form-input-selector: "input[type]:not([type='file']):not([type='checkbox']):not
   }
 }
 
+// A regra acima e' especifica demais e vencia as classes que a tela pede: o `mb-0` era ignorado
+// (datas subiam em relacao as listas na mesma linha de filtros) e `h-8`/`h-9` tambem.
+// CSS direto, e nao `@apply`: dentro de `.mb-0` o Tailwind acusa dependencia circular.
+#{$form-input-selector} {
+  &.mb-0 {
+    margin-bottom: 0;
+  }
+
+  &.h-7 {
+    height: 1.75rem;
+  }
+
+  &.h-8 {
+    height: 2rem;
+  }
+
+  &.h-9 {
+    height: 2.25rem;
+  }
+}
+
 input[type='file'] {
   @apply leading-[1.15] mb-4 border-0 bg-transparent text-sm;
 }
@@ -103,8 +124,8 @@ input[type='file'] {
 // que lado a lado com selects numa linha de filtros `items-end` (Quadro de
 // Sugestoes, SAC e Sugestoes). Pedido da Ingrid, 2026-11-12.
 input[type='date'] {
-  display: flex;
   align-items: center;
+  display: flex;
 }
 
 // Select

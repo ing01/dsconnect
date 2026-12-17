@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'filters-alignment-2026-12-17',
+    date: '17 de dezembro de 2026',
+    isoDate: '2026-12-17',
+    platform: 'web',
+    type: 'design',
+    title: 'Filtros alinhados',
+    description:
+      'Campos de data ficavam mais altos que as listas ao lado nos filtros de Sugestões, SAC, relatórios e outras telas. Agora ficam alinhados e com a mesma altura.',
+  },
+  {
     id: 'ticket-viewers-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',

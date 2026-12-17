@@ -152,7 +152,7 @@ const formatMonth = isoDate => {
         <input
           v-model="month"
           type="month"
-          class="h-10 px-2 rounded-lg border border-n-weak bg-n-solid-1 text-sm text-n-slate-12"
+          class="!mb-0 h-10 px-2 rounded-lg border border-n-weak bg-n-solid-1 text-sm text-n-slate-12"
         />
       </div>
       <button
@@ -292,7 +292,9 @@ const formatMonth = isoDate => {
                 <td colspan="6" class="py-3 bg-n-slate-1">
                   <p class="text-[11px] font-medium text-n-slate-11 mb-2">
                     {{
-                      t('MONTHLY_SATISFACTION_SURVEY_REPORT.TABLE.DETAILS_TITLE')
+                      t(
+                        'MONTHLY_SATISFACTION_SURVEY_REPORT.TABLE.DETAILS_TITLE'
+                      )
                     }}
                   </p>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
