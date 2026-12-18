@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'models/chat_message.dart';
 import 'providers/client_providers.dart';
 import 'widgets/attachment_view.dart';
+import 'widgets/survey_view.dart';
 
 class ClientChatHistoryDetailScreen extends ConsumerWidget {
   const ClientChatHistoryDetailScreen({super.key, required this.sessionId});
@@ -108,6 +109,7 @@ class _HistoryBubble extends StatelessWidget {
               ),
             for (final attachment in message.attachments) AttachmentView(attachment: attachment),
             if (message.content.isNotEmpty) Text(message.content),
+            if (message.isSurvey) SurveyView(key: ValueKey('survey-${message.id}'), message: message),
             const SizedBox(height: 4),
             Text(
               '${DateFormat('HH:mm').format(message.createdAt.toLocal())}${message.edited ? ' · editada' : ''}',

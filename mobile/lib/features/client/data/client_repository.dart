@@ -187,6 +187,13 @@ class ClientRepository {
     return ChatMessage.fromJson(response.data!);
   }
 
+  Future<void> submitChatSurvey(int messageId, {required int rating, String feedback = ''}) async {
+    await _dio.patch<void>(
+      '/api/v1/client/chat/messages/$messageId',
+      data: {'rating': rating, 'feedback_message': feedback},
+    );
+  }
+
   Future<List<ClientNotification>> fetchNotifications() async {
     final response = await _dio.get<List<dynamic>>('/api/v1/client/notifications');
     return (response.data ?? const [])

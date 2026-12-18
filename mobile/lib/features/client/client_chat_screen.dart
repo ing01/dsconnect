@@ -14,6 +14,7 @@ import 'client_chat_history_screen.dart';
 import 'models/chat_message.dart';
 import 'providers/chat_notifier.dart';
 import 'widgets/attachment_view.dart';
+import 'widgets/survey_view.dart';
 
 // Teto de um arquivo enviado pelo chat. Acima disso o app nem tenta subir: avisa
 // na hora, em vez de gastar minutos de upload para o servidor recusar.
@@ -361,6 +362,7 @@ class _ChatBubble extends StatelessWidget {
               ),
             for (final attachment in message.attachments) AttachmentView(attachment: attachment),
             if (message.content.isNotEmpty) Text(message.content),
+            if (message.isSurvey) SurveyView(key: ValueKey('survey-${message.id}'), message: message),
             const SizedBox(height: 4),
             Text(
               '${DateFormat('HH:mm').format(message.createdAt.toLocal())}${message.edited ? ' · editada' : ''}',

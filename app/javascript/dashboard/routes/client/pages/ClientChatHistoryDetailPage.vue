@@ -56,7 +56,7 @@ onMounted(async () => {
         v-for="mensagem in messages"
         :key="mensagem.id"
         :message="mensagem"
-        :interactive="false"
+        :interactive="mensagem.content_type === 'input_csat'"
       />
     </div>
   </div>

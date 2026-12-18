@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'portal-chat-survey-history-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'fix',
+    title: 'Portal: avaliação em conversas anteriores',
+    description:
+      'O cliente consegue avaliar o atendimento também em "Conversas anteriores", caso tenha iniciado um novo chat sem responder.',
+  },
+  {
+    id: 'app-chat-survey-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'mobile',
+    type: 'fix',
+    title: 'Avaliação do atendimento no app do cliente',
+    description:
+      'O chat do app passa a mostrar as estrelas para avaliar o atendimento, na próxima versão do aplicativo.',
+  },
+  {
     id: 'queue-attendance-deadline-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',
