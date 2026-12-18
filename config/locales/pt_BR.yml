@@ -658,6 +658,9 @@ pt_BR:
       deleted: Esta mensagem foi excluída
       whatsapp:
         list_button_label: 'Escolha um item'
+        revoke_failed: 'Não foi possível apagar a mensagem no WhatsApp.'
+        edit_failed: 'Não foi possível editar a mensagem no WhatsApp.'
+        edit_not_allowed: 'Esta mensagem não pode mais ser editada. O WhatsApp permite editar textos por 15 minutos.'
         call_permission_request_body: 'Gostaríamos de ligar para você em relação à sua conversa.'
         flow_response: 'Enviou uma resposta de um Flow'
         unsupported_message: 'Esta mensagem não está disponível.'

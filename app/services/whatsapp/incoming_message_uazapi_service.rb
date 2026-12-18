@@ -81,17 +81,21 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
     params[:EventType] == 'messages'
   end
 
-  # So' conversa individual recebida do contato. `fromMe` (mensagem mandada
-  # pelo celular ou pela propria DSConnect) fica de fora pelo mesmo motivo
-  # do ExpxWhats: o envio pela DSConnect ja grava o source_id na resposta.
+  # So' conversa individual. O que a DSConnect mandou (`wasSentByApi`) fica de fora: o
+  # envio ja grava o source_id. `fromMe` sem isso veio do CELULAR e entra como nossa
+  # (ver `outgoing_echo`); reacao feita no celular fica de fora.
   def processable_message?
     message = params[:message] || {}
-    message[:fromMe] != true && message[:isGroup] != true &&
-      message[:wasSentByApi] != true && message[:messageid].present?
+    return false if message[:isGroup] == true || message[:wasSentByApi] == true || message[:messageid].blank?
+    return true unless message[:fromMe] == true
+
+    !reaction?(message) && recipient_phone(message).present?
   end
 
   def received_processed_params
-    { messages: [message_from(params[:message])], contacts: [contact_from(params[:message])] }
+    built = message_from(params[:message])
+    built[:to] = built[:from] if outgoing_echo
+    { messages: [built], contacts: [contact_from(params[:message])] }
   end
 
   # Recibo que o PROPRIO numero gerou (`IsFromMe`: leu no celular a mensagem
@@ -121,6 +125,9 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
   end
 
   def sender_phone(message)
+    # Na mensagem mandada pelo celular o remetente somos nos: o contato e' o destinatario.
+    return recipient_phone(message) if message[:fromMe] == true
+
     raw = message[:sender_pn].presence || message[:chatid].presence || message[:sender]
     raw.to_s.split('@').first
   end

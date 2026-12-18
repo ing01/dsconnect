@@ -10,6 +10,8 @@
 #              quem tivesse acesso a caixa de entrada controlaria todos os
 #              numeros do servidor.
 class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseService
+  include Whatsapp::Providers::UazapiMessageActions
+
   # Eventos que a DSConnect precisa receber. `wasSentByApi` fica de fora: a
   # mensagem que a propria DSConnect mandou ja tem o source_id gravado pela
   # resposta do envio, e o eco so' duplicaria.
@@ -166,13 +168,6 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     contact_inbox.update!(source_id: number) if contact_inbox.source_id != number
   rescue StandardError => e
     Rails.logger.warn("[UAZAPI] nao guardou o numero #{number} do contato: #{e.class}: #{e.message}")
-  end
-
-  # "Responder" numa mensagem: o cliente ve a citacao. O id e' o `messageid` do WhatsApp,
-  # o mesmo que fica gravado em `source_id`.
-  def reply_fields(message)
-    reply_to = message.content_attributes[:in_reply_to_external_id]
-    reply_to.present? ? { replyid: reply_to } : {}
   end
 
   # Cada chamada a /send/media leva UM arquivo - mesmo loop dos outros

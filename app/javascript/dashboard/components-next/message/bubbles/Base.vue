@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 import MessageMeta from '../MessageMeta.vue';
 import CaptainGenerationDetails from '../CaptainGenerationDetails.vue';
+import WhatsappChangeNotice from './WhatsappChangeNotice.vue';
 
 import { emitter } from 'shared/helpers/mitt';
 import { useMessageContext } from '../provider.js';
@@ -137,6 +138,7 @@ const replyToPreview = computed(() => {
       />
     </div>
     <slot />
+    <WhatsappChangeNotice />
     <template v-if="shouldShowMeta">
       <CaptainGenerationDetails
         v-if="isCaptainMessage"

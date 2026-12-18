@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-phone-edit-delete-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'WhatsApp: mensagens do celular, editar e apagar',
+    description:
+      'Mensagens enviadas pelo celular do número agora aparecem na conversa. "Excluir" apaga no WhatsApp do cliente e a mensagem continua visível para a equipe. Dá para editar um texto enviado há menos de 15 minutos, vendo o antigo e o novo.',
+  },
+  {
     id: 'ticket-cancel-reason-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',
