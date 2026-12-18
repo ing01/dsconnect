@@ -97,7 +97,12 @@ const desconectar = () => {
 const sincronizarMensagens = async () => {
   try {
     const { data } = await ClientAreaAPI.chat();
-    (data.messages || []).forEach(adicionar);
+    (data.messages || []).forEach(mensagem => {
+      // Pode ter sido editada ou apagada enquanto a conexao estava caida.
+      const existente = messages.value.find(item => item.id === mensagem.id);
+      if (existente) Object.assign(existente, mensagem);
+      else adicionar(mensagem);
+    });
   } catch {
     // Falha silenciosa: a proxima reconexao (ou um F5) tenta de novo: nao vale
     // interromper quem esta digitando por uma resincronia de fundo.
@@ -141,12 +146,22 @@ const assinar = pubsubToken => {
             ),
           });
         } else if (event === 'message.updated') {
-          // So a transcricao de audio atualiza uma mensagem ja enviada - sem
-          // isto, o texto so apareceria depois de recarregar a pagina.
+          // Transcricao de audio, edicao ou exclusao de uma mensagem ja enviada.
           const existente = messages.value.find(
             mensagem => mensagem.id === data.id
           );
-          if (existente) existente.attachments = data.attachments || [];
+          if (!existente) return;
+          existente.attachments = data.attachments || [];
+          if (!data.edited && !data.deleted) return;
+          existente.content = plainChatText(data.content);
+          existente.edited = data.edited;
+          existente.deleted = data.deleted;
+          // As citacoes ja na tela guardam uma copia do texto antigo.
+          messages.value
+            .filter(mensagem => mensagem.reply_to?.id === data.id)
+            .forEach(mensagem => {
+              mensagem.reply_to.content = existente.content;
+            });
         }
       },
     }

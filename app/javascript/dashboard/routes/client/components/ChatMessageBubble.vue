@@ -149,6 +149,7 @@ const enviarCsat = async () => {
     <p
       v-else-if="message.content"
       class="m-0 text-sm whitespace-pre-line break-words"
+      :class="{ 'italic opacity-70': message.deleted }"
     >
       {{ message.content }}
     </p>
@@ -225,6 +226,9 @@ const enviarCsat = async () => {
       :class="message.from_you ? 'text-white' : 'text-n-slate-10'"
     >
       {{ dataHora(message.created_at) }}
+      <template v-if="message.edited">
+        {{ `· ${t('CLIENT_AREA.CHAT.EDITED')}` }}
+      </template>
     </span>
   </div>
 </template>

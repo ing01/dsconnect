@@ -401,9 +401,11 @@ const contextMenuEnabledOptions = computed(() => {
     props.status === MESSAGE_STATUS.FAILED ||
     props.status === MESSAGE_STATUS.PROGRESS;
   const isDeletedOnWhatsapp = !!props.contentAttributes?.deletedOnWhatsapp;
-  // Caixa UAZAPI: o que enviamos pode ser apagado ou editado no WhatsApp.
-  const sentThroughUazapi =
-    inbox.value.provider === 'uazapi' &&
+  // UAZAPI e chat do Portal: o que enviamos ao cliente pode ser apagado ou
+  // editado para ele, sem sumir para a equipe.
+  const inPortal = !!inbox.value.additional_attributes?.client_portal;
+  const canRevise =
+    (inbox.value.provider === 'uazapi' || inPortal) &&
     isOutgoing &&
     !props.private &&
     !isFailedOrProcessing &&
@@ -419,8 +421,9 @@ const contextMenuEnabledOptions = computed(() => {
       !isFailedOrProcessing &&
       !isMessageDeleted.value &&
       !isDeletedOnWhatsapp,
-    deleteOnWhatsapp: sentThroughUazapi,
-    edit: sentThroughUazapi && hasText && !hasAttachments && withinEditWindow,
+    deleteOnWhatsapp: canRevise && !inPortal,
+    deleteForClient: canRevise && inPortal,
+    edit: canRevise && hasText && !hasAttachments && withinEditWindow,
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate: !isFailedOrProcessing && !isMessageDeleted.value && hasText,

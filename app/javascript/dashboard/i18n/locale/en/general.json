@@ -5,6 +5,9 @@
     "EDIT_DESCRIPTION": "The customer will see the new text on WhatsApp. Here both the old and the new one stay visible.",
     "SAVE": "Save",
     "DELETE_CONFIRMATION": "The message will be deleted from the customer's WhatsApp and stay visible here for the team.",
+    "EDIT_DESCRIPTION_PORTAL": "The client will see the new text in the Portal. You will still see both the old and the new one here.",
+    "DELETE_CONFIRMATION_PORTAL": "The message will be deleted for the client in the Portal and stay visible here for your team.",
+    "DELETED_FOR_CLIENT": "Deleted for the client",
     "EDITED": "Edited",
     "BEFORE": "Before:",
     "DELETED": "Deleted on WhatsApp"

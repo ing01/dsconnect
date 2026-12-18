@@ -1,12 +1,14 @@
 # Uma mensagem do chat, como o cliente a ve - sem nada do que so a equipe
 # enxerga (notas privadas ja ficam fora pelo escopo `.chat`).
 json.id resource.id
-json.content ClientChatText.plain(resource.content)
+json.content ClientChatText.plain(ClientChatMessageView.content(resource))
+json.edited ClientChatMessageView.edited?(resource)
+json.deleted ClientChatMessageView.deleted?(resource)
 json.content_type resource.content_type
 json.from_you resource.sender_type == 'Contact'
 json.author_name resource.sender_type == 'User' ? resource.sender&.name : nil
 json.created_at resource.created_at.to_i
-json.attachments resource.attachments do |anexo|
+json.attachments ClientChatMessageView.attachments(resource) do |anexo|
   json.merge! anexo.push_event_data || {}
 end
 
@@ -17,7 +19,7 @@ replied = replied_id.present? ? resource.conversation.messages.chat.find_by(id: 
 if replied
   json.reply_to do
     json.id replied.id
-    json.content ClientChatText.plain(replied.content).to_s.truncate(200)
+    json.content ClientChatText.plain(ClientChatMessageView.content(replied)).to_s.truncate(200)
     json.from_you replied.sender_type == 'Contact'
     json.author_name replied.sender_type == 'User' ? replied.sender&.name : nil
   end

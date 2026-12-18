@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'portal-chat-edit-delete-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'Chat do Portal: editar e apagar mensagens',
+    description:
+      'No chat do Portal do Cliente agora dá para editar um texto enviado há menos de 15 minutos e apagar uma mensagem. O cliente vê o novo texto ou "Mensagem apagada"; a equipe continua vendo o original.',
+  },
+  {
+    id: 'client-app-attachments-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'mobile',
+    type: 'fix',
+    title: 'App do cliente: anexos das respostas aparecem',
+    description:
+      'No aplicativo, os anexos enviados pela equipe agora aparecem na resposta do chamado e no histórico de conversas. Vale a partir da próxima versão do app.',
+  },
+  {
     id: 'whatsapp-contact-photo-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

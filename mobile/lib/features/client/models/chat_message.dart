@@ -38,8 +38,10 @@ class ChatMessage {
     this.authorName,
     required this.createdAt,
     this.attachments = const [],
+    this.edited = false,
   });
 
+  final bool edited;
   final int id;
   final String content;
   final bool fromMe;
@@ -51,6 +53,7 @@ class ChatMessage {
         id: (json['id'] as int?) ?? 0,
         content: (json['content'] as String?) ?? '',
         fromMe: (json['from_you'] as bool?) ?? false,
+        edited: (json['edited'] as bool?) ?? false,
         authorName: json['author_name'] as String?,
         createdAt: DateTime.fromMillisecondsSinceEpoch(((json['created_at'] as int?) ?? 0) * 1000),
         attachments: (json['attachments'] as List<dynamic>? ?? const [])

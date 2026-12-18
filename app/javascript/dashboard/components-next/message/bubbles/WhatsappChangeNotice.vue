@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMessageContext } from '../provider.js';
 
-// Editada: mostra como estava antes. Apagada no WhatsApp: o cliente nao ve mais,
+// Editada: mostra como estava antes. Apagada (WhatsApp ou Portal): o cliente nao ve mais,
 // mas a equipe continua vendo.
 const { t } = useI18n();
 const { contentAttributes } = useMessageContext();
@@ -34,7 +34,11 @@ const isDeleted = computed(() => !!contentAttributes.value?.deletedOnWhatsapp);
     </template>
     <span v-if="isDeleted" class="flex items-center gap-1 text-n-ruby-11">
       <span class="i-lucide-trash-2 size-3 shrink-0" />
-      {{ t('WHATSAPP_MESSAGE.DELETED') }}
+      {{
+        contentAttributes?.deletedForClient
+          ? t('WHATSAPP_MESSAGE.DELETED_FOR_CLIENT')
+          : t('WHATSAPP_MESSAGE.DELETED')
+      }}
     </span>
   </div>
 </template>

@@ -3,10 +3,10 @@
 module Whatsapp::MessageChange
   module_function
 
-  def mark_deleted(message)
+  def mark_deleted(message, extra = {})
     return if message.content_attributes['deleted_on_whatsapp']
 
-    message.update!(content_attributes: message.content_attributes.merge('deleted_on_whatsapp' => true))
+    message.update!(content_attributes: message.content_attributes.merge('deleted_on_whatsapp' => true, **extra))
   end
 
   # Guarda o texto anterior antes de trocar, para a tela mostrar o antigo e o novo.

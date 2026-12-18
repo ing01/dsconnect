@@ -53,6 +53,8 @@ class ClientChatNotifier extends AsyncNotifier<ChatState> {
     _cable = ActionCableClient()..connect(pubsubToken: pubsubToken);
     _cable!.events.listen((event) {
       final name = event['event'];
+      // 'message.updated': mensagem editada ou apagada pela equipe.
+      if (name == 'message.updated') refresh();
       if (name == 'message.created' || name == ActionCableClient.restoredEvent) {
         refresh();
         // A bolinha do Chat nao pode depender so do push: se ele atrasar ou nao

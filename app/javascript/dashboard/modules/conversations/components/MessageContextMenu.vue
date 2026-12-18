@@ -236,7 +236,11 @@ export default {
       ref="editDialog"
       width="md"
       :title="$t('WHATSAPP_MESSAGE.EDIT_TITLE')"
-      :description="$t('WHATSAPP_MESSAGE.EDIT_DESCRIPTION')"
+      :description="
+        enabledOptions['deleteForClient']
+          ? $t('WHATSAPP_MESSAGE.EDIT_DESCRIPTION_PORTAL')
+          : $t('WHATSAPP_MESSAGE.EDIT_DESCRIPTION')
+      "
       :confirm-button-label="$t('WHATSAPP_MESSAGE.SAVE')"
       :disable-confirm-button="!editedContent.trim()"
       @confirm="confirmEdit"
@@ -253,7 +257,9 @@ export default {
       :message="
         enabledOptions['deleteOnWhatsapp']
           ? $t('WHATSAPP_MESSAGE.DELETE_CONFIRMATION')
-          : $t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.MESSAGE')
+          : enabledOptions['deleteForClient']
+            ? $t('WHATSAPP_MESSAGE.DELETE_CONFIRMATION_PORTAL')
+            : $t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.MESSAGE')
       "
       :confirm-text="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.DELETE')"
       :reject-text="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.CANCEL')"

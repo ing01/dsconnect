@@ -641,7 +641,7 @@ en:
         list_button_label: 'Choose an item'
         revoke_failed: 'Could not delete the message on WhatsApp.'
         edit_failed: 'Could not edit the message on WhatsApp.'
-        edit_not_allowed: 'This message can no longer be edited. WhatsApp allows editing text messages for 15 minutes.'
+        edit_not_allowed: 'This message can no longer be edited. Text messages can be edited for 15 minutes.'
         call_permission_request_body: 'We would like to call you regarding your conversation.'
         flow_response: 'Submitted a flow response'
         unsupported_message: 'This message is unavailable.'
@@ -751,6 +751,7 @@ en:
       proposal_expired: This proposal has expired. Contact the team for a new one.
     chat:
       empty: Write a message before sending.
+      deleted_message: Message deleted
       not_started: Open the chat tab before sending a message.
       push_title: New message from the team
       push_body_fallback: You received a new chat message.

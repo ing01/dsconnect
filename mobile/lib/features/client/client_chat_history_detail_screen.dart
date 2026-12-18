@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'models/chat_message.dart';
 import 'providers/client_providers.dart';
+import 'widgets/attachment_view.dart';
 
 class ClientChatHistoryDetailScreen extends ConsumerWidget {
   const ClientChatHistoryDetailScreen({super.key, required this.sessionId});
@@ -105,10 +106,11 @@ class _HistoryBubble extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary),
               ),
+            for (final attachment in message.attachments) AttachmentView(attachment: attachment),
             if (message.content.isNotEmpty) Text(message.content),
             const SizedBox(height: 4),
             Text(
-              DateFormat('HH:mm').format(message.createdAt.toLocal()),
+              '${DateFormat('HH:mm').format(message.createdAt.toLocal())}${message.edited ? ' · editada' : ''}',
               style: TextStyle(fontSize: 10, color: colorScheme.outline),
             ),
           ],

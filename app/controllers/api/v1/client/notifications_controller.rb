@@ -151,6 +151,7 @@ class Api::V1::Client::NotificationsController < Api::V1::Client::BaseController
   # Mensagem so com arquivo (foto, audio) nao tem texto: sem isto a notificacao
   # apareceria em branco e o cliente nao entenderia o que chegou.
   def chat_preview(message)
+    return ClientChatMessageView.content(message) if ClientChatMessageView.deleted?(message)
     return message.content.to_s.truncate(160) if message.content.present?
 
     message.attachments.any? ? I18n.t('client_area.chat.push_attachment_body') : ''

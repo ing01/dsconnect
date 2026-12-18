@@ -1,5 +1,5 @@
 class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::Conversations::BaseController
-  include WhatsappMessageActions
+  include CustomerMessageActions
 
   before_action :ensure_api_inbox, only: :update
   before_action :ensure_conversation_not_resolved, only: :create
@@ -24,7 +24,7 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
   end
 
   def destroy
-    return delete_on_whatsapp if sent_through_uazapi?
+    return revoke_message if revisable_message?
 
     ActiveRecord::Base.transaction do
       message.update!(content: I18n.t('conversations.messages.deleted'), content_type: :text, content_attributes: { deleted: true })
