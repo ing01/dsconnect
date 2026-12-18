@@ -235,13 +235,10 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   # chama decide se usa como descricao (nao salva nada aqui, igual ao
   # "Resumir Conversa" do chat do atendente).
   def summarize_conversation
-    result = Captain::TicketSummaryService.new(account: Current.account, ticket: @ticket).perform
+    waiting = ActiveModel::Type::Boolean.new.cast(params[:waiting])
+    result = Tickets::ConversationSummary.new(ticket: @ticket, user: Current.user, waiting: waiting).perform
 
-    if result[:error]
-      render json: { error: result[:error] }, status: :unprocessable_entity
-    else
-      render json: { message: result[:message], title: result[:title] }
-    end
+    render json: result, status: result[:error] ? :unprocessable_entity : :ok
   end
 
   # Children are `dependent: :nullify` (Ticket#children, see TicketRelatable) -

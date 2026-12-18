@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-summary-background-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'fix',
+    title: 'Resumir conversa no ticket',
+    description:
+      'O resumo com IA deixa de falhar com erro interno quando a IA demora: ele é gerado em segundo plano e aparece assim que fica pronto.',
+  },
+  {
     id: 'portal-chat-survey-history-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

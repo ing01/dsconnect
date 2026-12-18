@@ -270,6 +270,8 @@ en:
         timeout: "the customer did not reply in time"
         unexpected: "Sorry, I ran into a problem continuing your request. I'll transfer you to an agent."
   errors:
+    ticket_summary:
+      failed: 'Could not generate the summary right now. Please try again.'
     agents:
       password_reset_not_allowed: this agent also belongs to another account, so their password cannot be reset from here
     queues:

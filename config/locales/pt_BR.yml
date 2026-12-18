@@ -280,6 +280,8 @@ pt_BR:
         timeout: "o cliente nao respondeu no prazo"
         unexpected: "Desculpe, tive um problema para continuar seu atendimento. Vou te transferir para um atendente."
   errors:
+    ticket_summary:
+      failed: 'Não foi possível gerar o resumo agora. Tente novamente.'
     agents:
       password_reset_not_allowed: este agente também pertence a outra conta, então a senha dele não pode ser redefinida por aqui
     queues:
