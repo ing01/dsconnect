@@ -49,6 +49,7 @@
     }
   },
   "CONVERSATION": {
+    "404": "Sorry, we cannot find the conversation. Please try again",
     "CONTACT_REACTION": "Contact reaction",
     "CONTACT_HISTORY": {
       "PREVIOUS": "Previous conversation #{id}",
@@ -63,7 +64,6 @@
     },
     "SELECT_A_CONVERSATION": "Please select a conversation from left pane",
     "CSAT_REPLY_MESSAGE": "Please rate the conversation",
-    "404": "Sorry, we cannot find the conversation. Please try again",
     "SWITCH_VIEW_LAYOUT": "Switch the layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
     "UNVERIFIED_SESSION": "The identity of this user is not verified",
@@ -444,7 +444,6 @@
     "ASSIGN_LABEL_FAILED": "Label assignment failed",
     "CHANGE_TEAM": "Conversation team changed",
     "CHANGE_QUEUE": "Conversation queue changed",
-
     "CHANGE_QUEUE_ERROR": "Could not change the conversation queue",
     "SUCCESS_DELETE_CONVERSATION": "Conversation deleted successfully",
     "FAIL_DELETE_CONVERSATION": "Couldn't delete conversation! Try again",
@@ -515,6 +514,13 @@
       "UNMUTE": "Unmute mic",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
+    },
+    "QUEUE_DEADLINE": {
+      "DUE_IN": "Due in {time}",
+      "OVERDUE": "Overdue by {time}",
+      "MINUTES": "{minutes} min",
+      "HOURS": "{hours}h {minutes}min",
+      "DAYS": "{days}d {hours}h"
     }
   },
   "EMAIL_TRANSCRIPT": {

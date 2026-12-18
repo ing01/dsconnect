@@ -165,13 +165,15 @@ const sortConfig = {
     return a.created_at - b.created_at;
   },
 
-  // Aba "Na fila": maior prioridade primeiro; na mesma prioridade, quem
-  // chamou primeiro. Mesmo criterio do backend
-  // (`SortHandler#sort_on_queue_position`).
+  // Aba "Na fila": urgentes primeiro e depois o prazo que vence antes. Mesmo
+  // criterio do backend (`SortHandler#sort_on_queue_position`).
   sortOnQueuePosition: (a, b) => {
-    const p1 = CONVERSATION_PRIORITY_ORDER[a.priority] || 0;
-    const p2 = CONVERSATION_PRIORITY_ORDER[b.priority] || 0;
-    if (p1 !== p2) return p2 - p1;
+    const urgentA = a.priority === 'urgent' ? 0 : 1;
+    const urgentB = b.priority === 'urgent' ? 0 : 1;
+    if (urgentA !== urgentB) return urgentA - urgentB;
+    const dueA = a.queue_due_at || Number.MAX_SAFE_INTEGER;
+    const dueB = b.queue_due_at || Number.MAX_SAFE_INTEGER;
+    if (dueA !== dueB) return dueA - dueB;
     if (a.created_at !== b.created_at) return a.created_at - b.created_at;
     return a.id - b.id;
   },

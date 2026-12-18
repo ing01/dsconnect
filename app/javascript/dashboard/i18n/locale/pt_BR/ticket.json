@@ -252,6 +252,25 @@
       "ALL_LEVELS": "Todos os níveis"
     },
     "ACTIVITY": {
+      "ORIGIN": {
+        "LABEL": "Acesso:",
+        "INTEGRATION_ACTOR": "API de integração",
+        "BY_PROGRAM": "Feito por programa: {program}",
+        "VIA": {
+          "SESSION": "Login na tela",
+          "ACCESS_TOKEN": "Token de acesso",
+          "INTEGRATION_KEY": "Chave de integração"
+        },
+        "CLIENTS": {
+          "BROWSER": "Navegador",
+          "APP": "Aplicativo",
+          "POWERSHELL": "PowerShell",
+          "CURL": "curl",
+          "PYTHON": "Python",
+          "NODE": "Node.js",
+          "OTHER": "Outro programa"
+        }
+      },
       "EMPTY": "Nenhuma atividade registrada ainda",
       "SYSTEM": "Sistema",
       "TYPES": {

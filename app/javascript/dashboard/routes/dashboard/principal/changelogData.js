@@ -8,6 +8,26 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'queue-attendance-deadline-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'Fila de atendimento por prazo',
+    description:
+      'A fila passa a seguir o prazo de atendimento: Urgente 15 min, Alta 30 min, Média 1h e Baixa 2h. Urgentes ficam no topo e os demais seguem o que vence primeiro. Cada conversa mostra quanto falta ou há quanto tempo está atrasada.',
+  },
+  {
+    id: 'ticket-activity-origin-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Histórico do ticket mostra por onde veio a alteração',
+    description:
+      'Cada alteração nova registra se veio da tela, de um token de acesso ou da API de integração, e destaca quando foi feita por um programa. Administradores veem também o IP.',
+  },
+  {
     id: 'whatsapp-contact-photo-backfill-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

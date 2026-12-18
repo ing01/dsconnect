@@ -45,6 +45,10 @@ class ServiceQueue < ApplicationRecord
   # queue's priority_boost can be assigned directly to conversation.priority.
   PRIORITY_BOOST_VALUES = { low: 0, medium: 1, high: 2, urgent: 3 }.freeze
 
+  # Minutos para um agente assumir, por prioridade. Sem prioridade conta como media.
+  DEFAULT_ATTENDANCE_MINUTES = { 'urgent' => 15, 'high' => 30, 'medium' => 60, 'low' => 120 }.freeze
+
+  validate :attendance_targets_are_positive
   validates :name, presence: true, uniqueness: { scope: :account_id }
   validates :priority_boost, inclusion: { in: PRIORITY_BOOST_VALUES.values }, allow_nil: true
   validate :team_belongs_to_account
@@ -82,6 +86,11 @@ class ServiceQueue < ApplicationRecord
     }
   end
 
+  def attendance_minutes(priority)
+    key = priority.presence || 'medium'
+    (attendance_targets.to_h[key].presence || DEFAULT_ATTENDANCE_MINUTES.fetch(key)).to_i
+  end
+
   # Applies this queue's defaults (default SLA, minimum priority) to a conversation
   # entering it. Never downgrades an SLA/priority the conversation already has.
   def apply_defaults_to(conversation)
@@ -93,6 +102,12 @@ class ServiceQueue < ApplicationRecord
   end
 
   private
+
+  def attendance_targets_are_positive
+    return if attendance_targets.to_h.values.all? { |value| value.blank? || value.to_i.positive? }
+
+    errors.add(:attendance_targets, 'must be greater than zero')
+  end
 
   def team_belongs_to_account
     return if team.blank?

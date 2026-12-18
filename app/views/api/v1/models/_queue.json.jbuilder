@@ -4,6 +4,7 @@ json.description resource.description
 json.active resource.active
 json.distribution_strategy resource.distribution_strategy
 json.priority_boost resource.priority_boost
+json.attendance_targets resource.attendance_targets
 json.default_sla_policy_id resource.default_sla_policy_id
 json.team_id resource.team_id
 json.account_id resource.account_id

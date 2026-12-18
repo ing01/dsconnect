@@ -1,5 +1,6 @@
 class Api::BaseController < ApplicationController
   include AccessTokenAuthHelper
+  include RequestOriginTracking
   respond_to :json
   before_action :authenticate_access_token!, if: :authenticate_by_access_token?
   before_action :validate_bot_access_token!, if: :authenticate_by_access_token?

@@ -46,9 +46,7 @@ class Api::V1::Accounts::QueuesController < Api::V1::Accounts::BaseController
   # tempo nunca pegam a mesma conversa - quem perde a corrida so encontra a
   # fila com uma conversa a menos, nunca um erro nem duplicidade.
   #
-  # Ordem: maior prioridade primeiro e, na mesma prioridade, quem chamou
-  # primeiro (`created_at` da conversa) - sem devolucao nem tempo de primeira
-  # resposta (mesmo criterio de `SortHandler#sort_on_queue_position`).
+  # Ordem: `SortHandler#sort_on_queue_position` (urgentes e depois o prazo).
   def claim_next_conversation
     queue_ids = Current.account.queues.where(team_id: current_user.teams.ids).ids
     return if queue_ids.empty?
@@ -56,7 +54,7 @@ class Api::V1::Accounts::QueuesController < Api::V1::Accounts::BaseController
     Conversation.transaction do
       candidate = Current.account.conversations
                          .where(queue_id: queue_ids, assignee_id: nil, status: :open)
-                         .order(Arel.sql('priority DESC NULLS LAST, created_at ASC, id ASC'))
+                         .sort_on_queue_position
                          .lock('FOR UPDATE SKIP LOCKED')
                          .first
       next if candidate.blank?
@@ -77,7 +75,8 @@ class Api::V1::Accounts::QueuesController < Api::V1::Accounts::BaseController
   def queue_params
     params.require(:queue).permit(:name, :description, :active, :team_id, :distribution_strategy, :default_sla_policy_id, :priority_boost,
                                   :inactivity_nudge_after, :inactivity_nudge_message, :inactivity_close_after, :inactivity_close_message,
-                                  { inactivity_pause_config: Inactivity::PauseConfig::PERMITTED_KEYS })
+                                  { inactivity_pause_config: Inactivity::PauseConfig::PERMITTED_KEYS,
+                                    attendance_targets: ServiceQueue::DEFAULT_ATTENDANCE_MINUTES.keys })
   end
 
   # QueuePolicy checks the queue's owning team, so authorization must run

@@ -13,7 +13,18 @@ labels = labeler.labels_for(resource)
 json.previous_label labels[:previous_label]
 json.new_label labels[:new_label]
 json.details labels[:details]
-json.meta resource.meta
+json.meta resource.public_meta
+origin = resource.meta.to_h['request']
+if origin
+  json.request_origin do
+    json.via origin['via']
+    json.client origin['client']
+    if Current.account_user&.administrator?
+      json.ip origin['ip']
+      json.user_agent origin['user_agent']
+    end
+  end
+end
 json.created_at resource.created_at.to_i
 if resource.user
   json.user do

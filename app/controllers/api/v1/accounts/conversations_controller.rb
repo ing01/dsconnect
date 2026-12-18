@@ -398,14 +398,14 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   end
 
   # Mesmo criterio de `Queues#claim_next`: todas as filas dos Times do agente,
-  # maior prioridade primeiro e, na mesma prioridade, quem chamou primeiro.
+  # urgentes primeiro e depois o prazo que vence antes.
   def next_in_queue_for_current_user
     queue_ids = Current.account.queues.where(team_id: Current.user.teams.ids).ids
     return if queue_ids.empty?
 
     Current.account.conversations
            .where(queue_id: queue_ids, assignee_id: nil, status: :open)
-           .order(Arel.sql('priority DESC NULLS LAST, created_at ASC, id ASC'))
+           .sort_on_queue_position
            .first
   end
 

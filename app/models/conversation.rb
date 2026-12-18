@@ -164,6 +164,7 @@ class Conversation < ApplicationRecord
   before_save :log_assignee_change_source_temp, if: :will_save_change_to_assignee_id?
   before_create :determine_conversation_status
   before_create :ensure_waiting_since
+  include QueueAttendanceDeadline
 
   after_update_commit :execute_after_update_commit_callbacks
   after_create_commit :notify_conversation_creation
@@ -507,7 +508,7 @@ class Conversation < ApplicationRecord
 
   def list_of_keys
     %w[team_id queue_id assignee_id assignee_agent_bot_id status snoozed_until custom_attributes label_list waiting_since
-       first_reply_created_at priority requeued_at]
+       first_reply_created_at priority requeued_at queue_due_at]
   end
 
   # Caixa com Fila padrao: a conversa ja nasce nela e no Time da Fila, com ou sem
