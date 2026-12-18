@@ -52,6 +52,15 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     { 'Content-Type' => 'application/json', 'token' => whatsapp_channel.provider_config['token'].to_s }
   end
 
+  # O numero esta conectado agora? (GET /instance/status). Falha de rede conta como "nao".
+  def connected?
+    response = HTTParty.get("#{base_url}/instance/status", headers: api_headers, timeout: 10)
+    response.success? && response.parsed_response.to_h.dig('instance', 'status') == 'connected'
+  rescue StandardError => e
+    Rails.logger.warn("[UAZAPI] consultar status falhou: #{e.message}")
+    false
+  end
+
   # A midia recebida nao tem URL fixa: POST /message/download devolve um
   # `fileURL` temporario (vale 2 dias). Quem baixa e'
   # Whatsapp::IncomingMessageUazapiService#download_attachment_file.
@@ -110,8 +119,8 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
 
     delay = typing_ms_for(body_text)
     deliver_with_number_fallback(phone_number, message) do |number|
-      HTTParty.post("#{base_url}/send/text", headers: api_headers,
-                                             body: { number: number, text: body_text, delay: delay }.to_json)
+      body = { number: number, text: body_text, delay: delay }.merge(reply_fields(message))
+      HTTParty.post("#{base_url}/send/text", headers: api_headers, body: body.to_json)
     end
   end
 
@@ -159,6 +168,13 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     Rails.logger.warn("[UAZAPI] nao guardou o numero #{number} do contato: #{e.class}: #{e.message}")
   end
 
+  # "Responder" numa mensagem: o cliente ve a citacao. O id e' o `messageid` do WhatsApp,
+  # o mesmo que fica gravado em `source_id`.
+  def reply_fields(message)
+    reply_to = message.content_attributes[:in_reply_to_external_id]
+    reply_to.present? ? { replyid: reply_to } : {}
+  end
+
   # Cada chamada a /send/media leva UM arquivo - mesmo loop dos outros
   # providers nao oficiais. A legenda e o "digitando" vao so' no primeiro.
   def send_attachment_message(phone_number, message)
@@ -178,6 +194,7 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     body[:text] = caption_text if caption_text.present?
     body[:docName] = attachment.file.filename.to_s if type == 'document'
     body[:delay] = typing_ms_for(caption_text.to_s) if caption
+    body.merge!(reply_fields(message)) if caption
 
     deliver_with_number_fallback(phone_number, message) do |number|
       HTTParty.post("#{base_url}/send/media", headers: api_headers, body: body.merge(number: number).to_json)

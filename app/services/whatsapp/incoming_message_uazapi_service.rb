@@ -10,6 +10,8 @@
 #   {"EventType": "messages_update", "type": "ReadReceipt", "state": "Read",
 #    "event": {"MessageIDs": ["3EB0..."], "IsFromMe": false, ...}}
 class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseService
+  include Whatsapp::UazapiIncomingExtras
+
   STATUS_MAP = {
     'delivered' => 'delivered',
     'read' => 'read',
@@ -112,6 +114,8 @@ class Whatsapp::IncomingMessageUazapiService < Whatsapp::IncomingMessageBaseServ
       from: resolve_phone_for_inbox(sender_phone(message)),
       type: type
     }.merge(content_field(type, message))
+    reply_to = quoted_id(message)
+    built[:context] = { id: reply_to } if reply_to && type != 'reaction'
     # O servico base le o contato por chave de texto (`message['contacts']`).
     built.with_indifferent_access
   end

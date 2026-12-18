@@ -153,6 +153,11 @@ class Channel::Whatsapp < ApplicationRecord
   delegate :media_url, to: :provider_service
   delegate :api_headers, to: :provider_service
 
+  # A UAZAPI tem o proprio e-mail: la a reconexao e' por QR code, nao pela Meta.
+  def send_channel_reauthorization_email(disconnect_type)
+    super(provider == 'uazapi' ? :whatsapp_web_disconnect : disconnect_type)
+  end
+
   def setup_webhooks
     perform_webhook_setup
   rescue StandardError => e

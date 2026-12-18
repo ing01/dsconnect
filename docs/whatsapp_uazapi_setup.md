@@ -95,6 +95,12 @@ mostrar "digitando..." por 1,5 a 12 segundos (proporcional ao texto) antes de
 sair. **Não zere isso.** Aqueça números novos aos poucos, evite disparo frio e
 mantenha o celular pareado online.
 
+## Desconexão
+
+O evento `connection` com `disconnected` ou `hibernated` marca a caixa: faixa de
+aviso na tela, alerta no menu e e-mail aos administradores. Ao reconectar pelo QR
+code, o aviso some sozinho.
+
 ## Problemas comuns
 
 - **Mensagens pararam de chegar depois de a DSConnect ficar fora do ar**: a

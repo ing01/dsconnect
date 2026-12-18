@@ -1,4 +1,5 @@
 {
+  "WHATSAPP_DISCONNECTED_BANNER": "WhatsApp desconectado: {names}. As mensagens não estão chegando nem saindo. Peça a um administrador para reconectar o número pelo QR code.",
   "GENERAL": {
     "SHOWING_RESULTS": "Mostrando {firstIndex}—{lastIndex} de {totalCount} itens",
     "PHONE_INPUT": {

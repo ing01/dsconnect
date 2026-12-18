@@ -19,6 +19,11 @@ class AdministratorNotifications::ChannelNotificationsMailer < AdministratorNoti
     send_notification(subject, action_url: inbox_url(inbox))
   end
 
+  def whatsapp_web_disconnect(inbox)
+    subject = "O WhatsApp da caixa #{inbox.name} desconectou"
+    send_notification(subject, action_url: inbox_url(inbox), meta: { 'inbox_name' => inbox.name })
+  end
+
   def email_disconnect(inbox)
     subject = 'Your email inbox has been disconnected. Please update the credentials for SMTP/IMAP'
     send_notification(subject, action_url: inbox_url(inbox))

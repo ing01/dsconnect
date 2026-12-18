@@ -18,6 +18,16 @@ export const CHANGELOG_ENTRIES = [
       'No quadro de tickets, a fileira de fotos agora mostra só os agentes que têm ticket na Mesa selecionada. Quem não tem ticket ali não aparece, e a lista se ajusta ao trocar de Mesa.',
   },
   {
+    id: 'whatsapp-reply-disconnect-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'WhatsApp: citação nas respostas e aviso de desconexão',
+    description:
+      'Ao usar "Responder" numa mensagem, o cliente agora vê a citação, e a citação feita por ele aparece na conversa. Se o número do WhatsApp desconectar, um aviso aparece no topo da tela e os administradores recebem um e-mail.',
+  },
+  {
     id: 'report-tabs-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',
