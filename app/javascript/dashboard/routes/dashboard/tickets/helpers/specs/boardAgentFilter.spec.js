@@ -1,5 +1,6 @@
 import {
   agentFilterSettings,
+  agentsWithTickets,
   keepCurrentMembers,
   readAgentFilter,
   readSavedAgentFilter,
@@ -120,5 +121,30 @@ describe('sortAgentsMeFirst', () => {
     ]);
     expect(agents[0].id).toBe(3);
     expect(sortAgentsMeFirst(undefined, 1)).toEqual([]);
+  });
+});
+
+describe('agentsWithTickets', () => {
+  const agents = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const board = {
+    ticket_columns: [
+      { tickets: [{ assignee_id: 2 }, { assignee_id: null }] },
+      { hidden: true, tickets: [{ assignee_id: 3 }] },
+    ],
+  };
+
+  it('keeps only members with a ticket on a visible column', () => {
+    expect(agentsWithTickets(agents, board)).toEqual([{ id: 2 }]);
+  });
+
+  it('keeps a selected member without tickets so it can be unselected', () => {
+    expect(agentsWithTickets(agents, board, [1])).toEqual([
+      { id: 1 },
+      { id: 2 },
+    ]);
+  });
+
+  it('is empty while the board is not loaded', () => {
+    expect(agentsWithTickets(agents, null)).toEqual([]);
   });
 });

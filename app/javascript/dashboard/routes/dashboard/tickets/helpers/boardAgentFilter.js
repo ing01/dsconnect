@@ -113,3 +113,22 @@ export const keepCurrentMembers = (agentIds, members) =>
   agentIds.filter(
     id => id === UNASSIGNED_AGENT_ID || members.some(member => member.id === id)
   );
+
+/**
+ * So quem tem ticket no quadro da Mesa aparece na linha de avatares. Estagio oculto nao conta.
+ * Quem ja esta no filtro continua a vista, para dar para desmarcar.
+ * @param {{id: number}[]} agents membros da Mesa
+ * @param {Object} board quadro da Mesa (`ticket_columns[].tickets`)
+ * @param {number[]} selectedIds agentes filtrados
+ * @returns {{id: number}[]} membros na mesma ordem
+ */
+export const agentsWithTickets = (agents, board, selectedIds = []) => {
+  const ids = new Set(selectedIds);
+  (board?.ticket_columns || [])
+    .filter(column => !column.hidden)
+    .forEach(column => {
+      (column.tickets || []).forEach(ticket => ids.add(ticket.assignee_id));
+    });
+
+  return agents.filter(agent => ids.has(agent.id));
+};

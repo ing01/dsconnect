@@ -18,6 +18,7 @@ import { readSortPreference, writeSortPreference } from '../helpers/ticketSort';
 import { openInWorkspaceTab } from '../helpers/openInWorkspaceTab';
 import {
   agentFilterSettings,
+  agentsWithTickets,
   keepCurrentMembers,
   readSavedAgentFilter,
   sortAgentsMeFirst,
@@ -102,6 +103,15 @@ export default {
             this.currentUserId
           )
         : [];
+    },
+    // Os avatares do filtro: so quem tem ticket nesta Mesa. O filtro salvo continua sendo
+    // conferido contra todos os membros (`mesaAgents`).
+    filterAgents() {
+      return agentsWithTickets(
+        this.mesaAgents,
+        this.selectedBoard,
+        this.selectedAgentIds
+      );
     },
     isLoading() {
       return this.boardUIFlags.isFetching && !this.selectedBoard;
@@ -359,7 +369,7 @@ export default {
 
         <TicketAvatarFilterRow
           v-if="selectedTeamId"
-          :agents="mesaAgents"
+          :agents="filterAgents"
           :selected-agent-ids="selectedAgentIds"
           class="flex-1 min-w-[14rem] order-last sm:order-none"
           @select="selectAgentFilter"
