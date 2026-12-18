@@ -413,6 +413,8 @@
       "IN_ATTENDANCE": "Este cliente já tem um chat em andamento com {agent} (conversa #{id}). Só é possível abrir outra conversa quando esse atendimento for encerrado.",
       "IN_ATTENDANCE_OPEN": "Abrir a conversa #{id}",
       "RESOLUTION": "Resolução",
+      "CANCEL_REASON": "Motivo do cancelamento",
+      "CANCEL_REASON_EMPTY": "Motivo não informado.",
       "RESOLVE": "Resolver",
       "CLOSE": "Finalizar",
       "REOPEN": "Reabrir",

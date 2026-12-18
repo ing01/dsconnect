@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-cancel-reason-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Motivo do cancelamento na tela do ticket',
+    description:
+      'O ticket cancelado agora mostra o "Motivo do cancelamento", como já acontece com a Resolução. Cancelar pela Transferência também passou a exigir o motivo.',
+  },
+  {
     id: 'mesa-avatars-with-tickets-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

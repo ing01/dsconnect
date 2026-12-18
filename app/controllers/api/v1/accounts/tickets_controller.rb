@@ -137,7 +137,7 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   # o historico terá de um ticket que nao foi tratado.
   def cancel
     reason = params[:reason].to_s.strip
-    return render json: { error: I18n.t('tickets.cancel.reason_required') }, status: :unprocessable_entity if reason.blank?
+    return render_cancel_reason_required if reason.blank?
 
     @ticket.cancel!(Current.user, reason: reason)
     render 'show'
@@ -162,6 +162,9 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   # MESMO rescue que `#close` ja tem, senao falta de Resolucao/Catalogo/Comunicacao
   # vazava como erro cru em vez do aviso amigavel de sempre.
   def transfer
+    # Cancelar pela transferencia tambem exige o motivo, como o botao Cancelar.
+    return render_cancel_reason_required if cancelling_by_transfer? && transfer_params[:cancel_reason].to_s.strip.blank?
+
     Tickets::TransferService.new(ticket: @ticket, user: Current.user, attributes: transfer_params).perform
     fetch_ticket
     render 'show'

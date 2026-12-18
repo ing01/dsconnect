@@ -136,6 +136,30 @@ defineEmits([
             {{ ticket.resolution }}
           </p>
         </section>
+        <!-- Por que foi cancelado. "cancelled" e' o valor gravado quando o
+             cancelamento veio de uma automacao, sem motivo escrito. -->
+        <section
+          v-if="ticket.status === 'cancelled'"
+          class="flex flex-col gap-2 p-4 border rounded-lg border-n-weak"
+          data-testid="ticket-cancel-reason"
+        >
+          <h3
+            class="flex items-center gap-2 m-0 text-sm font-medium text-n-slate-12"
+          >
+            <Icon
+              icon="i-lucide-ban"
+              class="flex-shrink-0 size-4 text-n-ruby-11"
+            />
+            {{ $t('TICKET.DETAIL.CANCEL_REASON') }}
+          </h3>
+          <p class="m-0 text-sm whitespace-pre-line text-n-slate-11">
+            {{
+              ticket.close_reason && ticket.close_reason !== 'cancelled'
+                ? ticket.close_reason
+                : $t('TICKET.DETAIL.CANCEL_REASON_EMPTY')
+            }}
+          </p>
+        </section>
         <TicketAttachmentsAccordion
           :ticket-id="ticket.id"
           :can-update="canUpdate"

@@ -386,6 +386,8 @@
       "IN_ATTENDANCE": "This customer already has a chat in progress with {agent} (conversation #{id}). Another conversation can only be opened once that one is closed.",
       "IN_ATTENDANCE_OPEN": "Open conversation #{id}",
       "RESOLUTION": "Resolution",
+      "CANCEL_REASON": "Cancellation reason",
+      "CANCEL_REASON_EMPTY": "No reason given.",
       "RESOLVE": "Resolve",
       "CLOSE": "Close",
       "REOPEN": "Reopen",
