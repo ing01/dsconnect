@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'whatsapp-contact-photo-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Foto do cliente vinda do WhatsApp',
+    description:
+      'A foto de perfil do WhatsApp agora aparece no contato e na lista de conversas, a partir da próxima mensagem do cliente. Foto enviada pela equipe não é trocada.',
+  },
+  {
     id: 'whatsapp-phone-edit-delete-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

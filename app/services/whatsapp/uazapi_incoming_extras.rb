@@ -12,6 +12,7 @@ module Whatsapp::UazapiIncomingExtras
 
     super
     hand_over_to_team if outgoing_echo
+    Channels::Whatsapp::UazapiAvatarJob.schedule(@contact, inbox.channel) if @contact
   end
 
   private
