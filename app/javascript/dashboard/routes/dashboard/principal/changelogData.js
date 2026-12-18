@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'mesa-avatars-with-tickets-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Fotos na Mesa só de quem tem ticket nela',
+    description:
+      'No quadro de tickets, a fileira de fotos agora mostra só os agentes que têm ticket na Mesa selecionada. Quem não tem ticket ali não aparece, e a lista se ajusta ao trocar de Mesa.',
+  },
+  {
     id: 'report-tabs-2026-12-17',
     date: '17 de dezembro de 2026',
     isoDate: '2026-12-17',
