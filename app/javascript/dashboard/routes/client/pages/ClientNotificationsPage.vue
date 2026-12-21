@@ -35,7 +35,7 @@ const items = ref([]);
 const temItens = computed(() => items.value.length > 0);
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 // Dispara sem esperar resposta: a tela já reage removendo o item da lista -
 // se a chamada falhar, o pior caso é o item reaparecer na próxima visita, não

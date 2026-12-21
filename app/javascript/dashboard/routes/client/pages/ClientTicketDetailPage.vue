@@ -50,10 +50,10 @@ const TABS = [
 ];
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '—';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '—';
 
 const data = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleDateString() : '—';
+  segundos ? new Date(segundos * 1000).toLocaleDateString('pt-BR') : '—';
 
 const communications = computed(() => ticket.value?.communications || []);
 const proposals = computed(() => ticket.value?.proposals || []);

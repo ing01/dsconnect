@@ -4,7 +4,7 @@ import isToday from 'date-fns/isToday';
 import isYesterday from 'date-fns/isYesterday';
 import { endOfDay, getUnixTime, startOfDay } from 'date-fns';
 
-export const formatUnixDate = (date, dateFormat = 'MMM dd, yyyy') => {
+export const formatUnixDate = (date, dateFormat = 'dd/MM/yyyy') => {
   const unixDate = fromUnixTime(date);
   return format(unixDate, dateFormat);
 };

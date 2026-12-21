@@ -38,7 +38,7 @@ const props = defineProps({
 const { t } = useI18n();
 
 function formatDate(dateString) {
-  return format(new Date(dateString), 'MMM d, yyyy');
+  return format(new Date(dateString), 'dd/MM/yyyy');
 }
 
 const DAYS_OF_WEEK = [

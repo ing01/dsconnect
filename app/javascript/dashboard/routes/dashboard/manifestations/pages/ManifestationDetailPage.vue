@@ -36,7 +36,9 @@ const router = useRouter();
 const store = useStore();
 const getters = useStoreGetters();
 
-const manifestacao = computed(() => getters['manifestations/getManifestation'].value);
+const manifestacao = computed(
+  () => getters['manifestations/getManifestation'].value
+);
 const uiFlags = computed(() => getters['manifestations/getUIFlags'].value);
 const agents = computed(() => getters['agents/getVerifiedAgents'].value || []);
 const currentRole = computed(() => getters.getCurrentRole?.value);
@@ -65,7 +67,7 @@ const podeExcluir = computed(() => currentRole.value === 'administrator');
 const voltarParaLista = () => router.push({ name: 'manifestations_index' });
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 const carregar = async () => {
   try {
@@ -287,7 +289,11 @@ onMounted(async () => {
             <option value="">
               {{ t('MANIFESTATION.DETAIL.UNASSIGNED') }}
             </option>
-            <option v-for="agente in agents" :key="agente.id" :value="agente.id">
+            <option
+              v-for="agente in agents"
+              :key="agente.id"
+              :value="agente.id"
+            >
               {{ agente.name }}
             </option>
           </select>

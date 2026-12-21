@@ -105,14 +105,14 @@ describe('#Snooze Helpers', () => {
       // Input is 09:00 UTC.
       // If your environment is UTC, this will be 9.00am.
       expect(snoozedReopenTime('2023-06-07T09:00:00.000Z')).toEqual(
-        '7 Jun 2023, 9.00am'
+        '07/06/2023 09:00'
       );
     });
 
     it('should return formatted date without year if snoozedUntil is in current year', () => {
       // This uses 2024 because we mocked the system time above
       expect(snoozedReopenTime('2024-06-07T09:00:00.000Z')).toEqual(
-        '7 Jun, 9.00am'
+        '07/06, 09:00'
       );
     });
   });

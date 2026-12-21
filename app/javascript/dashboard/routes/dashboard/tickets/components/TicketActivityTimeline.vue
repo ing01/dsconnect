@@ -176,13 +176,13 @@ const dataHora = activity =>
   });
 
 const soData = activity =>
-  new Date(activity.created_at * 1000).toLocaleDateString();
+  new Date(activity.created_at * 1000).toLocaleDateString('pt-BR');
 
 // Agrupa por dia, e o dia recebe um rotulo em vez da data crua quando e hoje ou
 // ontem - e assim que a pessoa pensa sobre o que acabou de acontecer.
 const grupos = computed(() => {
-  const hoje = new Date().toLocaleDateString();
-  const ontem = new Date(Date.now() - 86400000).toLocaleDateString();
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const ontem = new Date(Date.now() - 86400000).toLocaleDateString('pt-BR');
 
   return activities.value.reduce((acc, activity) => {
     const dia = soData(activity);

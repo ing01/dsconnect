@@ -15,7 +15,8 @@ export const emptyFilters = () => ({
 
 const isFilled = value => value !== null && value !== undefined && value !== '';
 
-export const countActive = filters => Object.values(filters).filter(isFilled).length;
+export const countActive = filters =>
+  Object.values(filters).filter(isFilled).length;
 
 // Tirar a Mesa tira o Estágio junto: um Estágio de outra Mesa não faz sentido, e
 // o servidor ainda o aplicaria sozinho.
@@ -29,7 +30,8 @@ const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 
 // "2026-10-01" -> data local. Sem o horário, `new Date('2026-10-01')` é lido
 // como UTC e, no Brasil, mostraria o dia anterior.
-const formatDate = value => new Date(`${value}T00:00:00`).toLocaleDateString();
+const formatDate = value =>
+  new Date(`${value}T00:00:00`).toLocaleDateString('pt-BR');
 
 /**
  * Uma entrada por filtro ativo, na ordem em que aparecem no modal:
@@ -47,7 +49,11 @@ export const describeActive = (
     }
   };
 
-  add('teamId', t('CLIENT_AREA.BOARD.FILTERS.TEAM'), nameOf(teams, filters.teamId));
+  add(
+    'teamId',
+    t('CLIENT_AREA.BOARD.FILTERS.TEAM'),
+    nameOf(teams, filters.teamId)
+  );
   add(
     'ticketColumnId',
     t('CLIENT_AREA.BOARD.FILTERS.COLUMN'),

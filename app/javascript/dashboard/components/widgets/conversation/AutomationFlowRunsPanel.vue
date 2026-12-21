@@ -65,7 +65,7 @@ const formatResultValue = value => {
 
 const formatTime = seconds => {
   if (!seconds) return '';
-  return new Date(seconds * 1000).toLocaleString();
+  return new Date(seconds * 1000).toLocaleString('pt-BR');
 };
 
 onMounted(load);
@@ -107,12 +107,18 @@ watch(
           @click="toggleRun(run.id)"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <WootLabel :label="run.status" :color="statusColor(run.status)" compact />
+            <WootLabel
+              :label="run.status"
+              :color="statusColor(run.status)"
+              compact
+            />
             <span class="text-xs truncate text-n-slate-11">
               {{ run.automation_rule_name }}
             </span>
           </div>
-          <span class="flex-shrink-0 text-xs text-n-slate-10">{{ formatTime(run.created_at) }}</span>
+          <span class="flex-shrink-0 text-xs text-n-slate-10">{{
+            formatTime(run.created_at)
+          }}</span>
         </button>
 
         <p v-if="run.current_step_id" class="text-xs text-n-slate-11">
@@ -124,7 +130,10 @@ watch(
           {{ run.last_error }}
         </p>
 
-        <div v-if="expandedRunId === run.id" class="flex flex-col gap-1 pt-2 mt-1 border-t border-n-weak">
+        <div
+          v-if="expandedRunId === run.id"
+          class="flex flex-col gap-1 pt-2 mt-1 border-t border-n-weak"
+        >
           <div
             v-for="event in run.events"
             :key="event.id"
@@ -142,9 +151,13 @@ watch(
                 compact
               />
               <div class="min-w-0">
-                <span class="font-mono text-n-slate-11">{{ event.step_id }}</span>
+                <span class="font-mono text-n-slate-11">{{
+                  event.step_id
+                }}</span>
                 <span class="text-n-slate-10"> ({{ event.step_type }})</span>
-                <p v-if="event.error" class="break-words text-n-ruby-11">{{ event.error }}</p>
+                <p v-if="event.error" class="break-words text-n-ruby-11">
+                  {{ event.error }}
+                </p>
               </div>
             </button>
 
@@ -154,7 +167,9 @@ watch(
             >
               <template v-for="(value, key) in event.result" :key="key">
                 <dt class="font-mono text-n-slate-10">{{ key }}</dt>
-                <dd class="break-words text-n-slate-12">{{ formatResultValue(value) }}</dd>
+                <dd class="break-words text-n-slate-12">
+                  {{ formatResultValue(value) }}
+                </dd>
               </template>
             </dl>
           </div>

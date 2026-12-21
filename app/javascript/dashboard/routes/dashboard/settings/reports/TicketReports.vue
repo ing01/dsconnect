@@ -66,7 +66,7 @@ const clear = () => {
 };
 
 const formatDate = value =>
-  value ? new Date(value).toLocaleDateString() : '—';
+  value ? new Date(value).toLocaleDateString('pt-BR') : '—';
 
 onMounted(() => {
   store.dispatch('agents/get');

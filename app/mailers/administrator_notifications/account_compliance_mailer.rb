@@ -35,7 +35,7 @@ class AdministratorNotifications::AccountComplianceMailer < AdministratorNotific
   def format_time(time_string)
     return 'not specified' if time_string.blank?
 
-    Time.zone.parse(time_string).strftime('%B %d, %Y %H:%M:%S %Z')
+    Time.zone.parse(time_string).strftime('%d/%m/%Y %H:%M:%S %Z')
   end
 
   def subject_for(account)

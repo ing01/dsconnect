@@ -187,7 +187,7 @@ const responseAuthor = response =>
   '';
 
 const formatDate = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '—';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '—';
 
 watch(existingForm, value => {
   if (value) syncForm(value);

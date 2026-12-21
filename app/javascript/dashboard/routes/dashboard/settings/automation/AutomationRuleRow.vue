@@ -19,9 +19,9 @@ const props = defineProps({
 
 const emit = defineEmits(['toggle', 'edit', 'delete', 'clone']);
 
-const readableDate = date => messageStamp(new Date(date), 'LLL d, yyyy');
+const readableDate = date => messageStamp(new Date(date), 'dd/MM/yyyy');
 const readableDateWithTime = date =>
-  messageStamp(new Date(date), 'LLL d, yyyy hh:mm a');
+  messageStamp(new Date(date), 'dd/MM/yyyy HH:mm');
 
 const automationActive = computed({
   get: () => props.automation.active,

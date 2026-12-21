@@ -141,7 +141,7 @@ const showExtendPause = ref(false);
 
 const snoozedDisplayText = computed(() => {
   if (isPausedByInactivity.value) {
-    return `${t('CONVERSATION.EXTEND_PAUSE.PAUSED_UNTIL')} ${new Date(pauseDeadline.value).toLocaleString()}`;
+    return `${t('CONVERSATION.EXTEND_PAUSE.PAUSED_UNTIL')} ${new Date(pauseDeadline.value).toLocaleString('pt-BR')}`;
   }
   const { snoozed_until: snoozedUntil } = currentChat.value;
   if (snoozedUntil) {

@@ -43,7 +43,7 @@ const progressLabel = computed(
 const formatDate = dateStr => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleDateString();
+  return d.toLocaleDateString('pt-BR');
 };
 
 const stageBorderClass = computed(() => {

@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
+import { formatIsoDateBR } from 'shared/helpers/dateBR';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -170,7 +171,8 @@ const removeEntry = async entry => {
     });
   } catch (error) {
     useAlert(
-      parseAPIErrorResponse(error) || t('TICKET.DETAIL.TIME_ENTRIES.DELETE_ERROR')
+      parseAPIErrorResponse(error) ||
+        t('TICKET.DETAIL.TIME_ENTRIES.DELETE_ERROR')
     );
   }
 };
@@ -316,7 +318,7 @@ watch(() => props.ticketId, load);
               {{ categoryLabel(entry.category) }}
             </span>
             <span class="text-xs text-n-slate-10">
-              {{ entry.worked_on }}
+              {{ formatIsoDateBR(entry.worked_on) }}
               <template v-if="entry.user_name">
                 · {{ entry.user_name }}</template
               >
@@ -368,8 +370,8 @@ watch(() => props.ticketId, load);
       <select
         v-model="category"
         data-testid="entry-category"
-        @change="categoryTouched = true"
         class="h-9 px-2.5 rounded-lg border border-n-weak bg-n-solid-1 text-xs text-n-slate-12 focus:border-n-brand focus:outline-none"
+        @change="categoryTouched = true"
       >
         <option v-for="cat in CATEGORIES" :key="cat" :value="cat">
           {{ categoryLabel(cat) }}

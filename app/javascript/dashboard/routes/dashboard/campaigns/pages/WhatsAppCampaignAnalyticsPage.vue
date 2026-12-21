@@ -361,7 +361,7 @@ onBeforeUnmount(stopPolling);
         <span class="whitespace-nowrap">
           {{
             t('CAMPAIGN.WHATSAPP.ANALYTICS.SENT_ON', {
-              date: messageStamp(campaign.scheduled_at, 'LLL d, h:mm a'),
+              date: messageStamp(campaign.scheduled_at, 'dd/MM/yyyy HH:mm'),
             })
           }}
         </span>

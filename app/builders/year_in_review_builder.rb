@@ -45,7 +45,7 @@ class YearInReviewBuilder
     return nil if count.zero?
 
     {
-      date: busiest_date.strftime('%b %d'),
+      date: busiest_date.strftime('%d/%m'),
       count: count
     }
   end
