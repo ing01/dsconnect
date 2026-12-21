@@ -129,6 +129,7 @@
     },
     "IMAGE": {
       "CLOSE": "Fechar",
+      "DOWNLOAD": "Baixar",
       "ZOOM_IN": "Aumentar zoom",
       "ZOOM_OUT": "Diminuir zoom",
       "ROTATE_LEFT": "Girar para a esquerda",
