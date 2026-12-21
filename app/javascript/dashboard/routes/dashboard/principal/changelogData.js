@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'photo-viewer-2026-12-22',
+    date: '22 de dezembro de 2026',
+    isoDate: '2026-12-22',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Visualizador de fotos mais fácil de fechar',
+    description:
+      'O visualizador de fotos e vídeos agora ocupa a tela com fundo escuro, e dá para fechar clicando em qualquer lugar fora da foto ou no X, que fica sempre visível no canto de cima (Esc também fecha). Os botões de zoom, girar e baixar ficam numa barra flutuante, e as setas e o contador ficam sobre a imagem.',
+  },
+  {
     id: 'br-date-format-2026-12-21',
     date: '21 de dezembro de 2026',
     isoDate: '2026-12-21',
