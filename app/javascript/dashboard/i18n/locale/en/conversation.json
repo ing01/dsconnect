@@ -694,6 +694,14 @@
     "TRY_THESE_PROMPTS": "Try these prompts"
   },
   "GALLERY_VIEW": {
-    "ERROR_DOWNLOADING": "Unable to download attachment. Please try again"
+    "ERROR_DOWNLOADING": "Unable to download attachment. Please try again",
+    "CLOSE": "Close (Esc)",
+    "DOWNLOAD": "Download",
+    "ZOOM_IN": "Zoom in",
+    "ZOOM_OUT": "Zoom out",
+    "ROTATE_LEFT": "Rotate left",
+    "ROTATE_RIGHT": "Rotate right",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next"
   }
 }

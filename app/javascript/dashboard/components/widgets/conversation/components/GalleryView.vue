@@ -9,7 +9,6 @@ import { useImageZoom } from 'dashboard/composables/useImageZoom';
 import { messageTimestamp } from 'shared/helpers/timeHelper';
 import { downloadAttachment } from 'dashboard/helper/attachmentDownload';
 
-import NextButton from 'dashboard/components-next/button/Button.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
 
@@ -114,6 +113,21 @@ const fileNameFromDataUrl = computed(() => {
 
 const onClose = () => emit('close');
 
+const TOOL_BUTTON_CLASS =
+  'flex items-center justify-center rounded-full size-9 text-white hover:bg-white/20 transition-colors disabled:opacity-50';
+
+// Clicar no fundo (e so nele) fecha. Quem comeca o clique na foto e solta fora - o arrasto da foto
+// ampliada - nao pode fechar: por isso o fundo so conta se o botao desceu nele tambem.
+let pressedOnBackdrop = false;
+const onStageMouseDown = event => {
+  pressedOnBackdrop = event.target === event.currentTarget;
+};
+const onStageClick = event => {
+  const clickedBackdrop = event.target === event.currentTarget;
+  if (clickedBackdrop && pressedOnBackdrop) onClose();
+  pressedOnBackdrop = false;
+};
+
 const setImageAndVideoSrc = attachment => {
   const { file_type: type } = attachment;
   if (!Object.values(ALLOWED_FILE_TYPES).includes(type)) return;
@@ -144,6 +158,32 @@ const onClickDownload = async () => {
   }
 };
 
+const goTo = index =>
+  onClickChangeAttachment(props.allAttachments[index], index);
+
+const imageTools = computed(() => [
+  {
+    icon: 'i-lucide-zoom-in',
+    label: t('GALLERY_VIEW.ZOOM_IN'),
+    action: () => onZoom(0.1),
+  },
+  {
+    icon: 'i-lucide-zoom-out',
+    label: t('GALLERY_VIEW.ZOOM_OUT'),
+    action: () => onZoom(-0.1),
+  },
+  {
+    icon: 'i-lucide-rotate-ccw',
+    label: t('GALLERY_VIEW.ROTATE_LEFT'),
+    action: () => onRotate('counter-clockwise'),
+  },
+  {
+    icon: 'i-lucide-rotate-cw',
+    label: t('GALLERY_VIEW.ROTATE_RIGHT'),
+    action: () => onRotate('clockwise'),
+  },
+]);
+
 const keyboardEvents = {
   Escape: { action: onClose },
   ArrowLeft: {
@@ -173,196 +213,191 @@ onMounted(() => {
 
 <template>
   <TeleportWithDirection to="body">
-    <woot-modal
-      v-model:show="show"
-      full-width
-      :show-close-button="false"
-      :on-close="onClose"
+    <!-- Visualizador de fotos e videos: tela inteira, fundo escuro. Clicar em qualquer lugar vazio
+         (fora da foto e dos botoes) fecha; a barra de cima fica sempre a vista, sobre a foto. -->
+    <div
+      v-if="show"
+      class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/85 backdrop-blur-sm select-none"
+      role="dialog"
+      aria-modal="true"
+      @mousedown="onStageMouseDown"
+      @click="onStageClick"
     >
-      <div
-        class="bg-n-background flex flex-col h-[inherit] w-[inherit] overflow-hidden select-none"
-        @click="onClose"
+      <header
+        class="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-3 pb-10 pointer-events-none bg-gradient-to-b from-black/70 to-transparent"
       >
-        <header
-          class="z-10 flex items-center justify-between w-full h-16 px-6 py-2 bg-n-background border-b border-n-weak"
+        <div
+          v-if="senderDetails.name"
+          class="flex items-center min-w-0 gap-2 px-2 py-1.5 rounded-full pointer-events-auto bg-black/40 backdrop-blur"
+        >
+          <Avatar
+            v-if="senderDetails.avatar"
+            :name="senderDetails.name"
+            :src="senderDetails.avatar"
+            :size="32"
+            rounded-full
+            class="flex-shrink-0"
+          />
+          <div class="flex flex-col min-w-0 pe-2 leading-tight">
+            <span class="text-sm font-medium text-white truncate">
+              {{ senderDetails.name }}
+            </span>
+            <span class="text-xs text-white/70 truncate">
+              {{ readableTime }}
+            </span>
+          </div>
+        </div>
+        <div v-else />
+
+        <div
+          class="flex items-center gap-1 p-1 rounded-full pointer-events-auto bg-black/40 backdrop-blur shrink-0"
+        >
+          <template v-if="isImage">
+            <button
+              v-for="tool in imageTools"
+              :key="tool.icon"
+              type="button"
+              :class="TOOL_BUTTON_CLASS"
+              :title="tool.label"
+              :aria-label="tool.label"
+              @click.stop="tool.action"
+            >
+              <span class="size-5" :class="tool.icon" />
+            </button>
+            <span class="w-px h-5 mx-1 bg-white/20" />
+          </template>
+          <button
+            type="button"
+            :class="TOOL_BUTTON_CLASS"
+            :title="t('GALLERY_VIEW.DOWNLOAD')"
+            :aria-label="t('GALLERY_VIEW.DOWNLOAD')"
+            :disabled="isDownloading"
+            @click.stop="onClickDownload"
+          >
+            <span
+              class="size-5"
+              :class="
+                isDownloading
+                  ? 'i-lucide-loader-circle animate-spin'
+                  : 'i-lucide-download'
+              "
+            />
+          </button>
+          <button
+            type="button"
+            class="flex items-center justify-center rounded-full size-9 bg-white/15 text-white hover:bg-white/30 transition-colors"
+            :title="t('GALLERY_VIEW.CLOSE')"
+            :aria-label="t('GALLERY_VIEW.CLOSE')"
+            @click.stop="onClose"
+          >
+            <span class="i-lucide-x size-5" />
+          </button>
+        </div>
+      </header>
+
+      <button
+        v-if="hasMoreThanOneAttachment"
+        type="button"
+        class="absolute z-20 flex items-center justify-center -translate-y-1/2 rounded-full ltr:left-4 rtl:right-4 top-1/2 size-11 bg-black/40 text-white backdrop-blur hover:bg-black/60 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+        :title="t('GALLERY_VIEW.PREVIOUS')"
+        :aria-label="t('GALLERY_VIEW.PREVIOUS')"
+        :disabled="activeImageIndex === 0"
+        @click.stop="goTo(activeImageIndex - 1)"
+      >
+        <span
+          class="size-6 ltr:i-lucide-chevron-left rtl:i-lucide-chevron-right"
+        />
+      </button>
+
+      <!-- A area da foto deixa o clique passar: so a foto, o video e o audio o seguram. -->
+      <div
+        class="flex items-center justify-center w-full h-full px-20 pt-20 pb-16 overflow-hidden pointer-events-none"
+      >
+        <div
+          v-if="isImage"
+          :style="imageWrapperStyle"
+          class="flex items-center justify-center origin-center"
+          :class="{
+            // Girada 90/270 graus, a caixa troca de largura e altura para a foto continuar inteira.
+            'w-[calc(100dvh-9rem)] h-[calc(100dvw-10rem)]':
+              activeImageRotation % 180 !== 0,
+            'size-full': activeImageRotation % 180 === 0,
+          }"
+        >
+          <img
+            ref="imageRef"
+            :key="activeAttachment.message_id"
+            :src="activeAttachment.data_url"
+            :style="imageStyle"
+            class="object-contain max-w-full max-h-full duration-100 ease-in-out transform rounded-lg shadow-2xl pointer-events-auto select-none"
+            draggable="false"
+            @click.stop
+            @dblclick.stop="onDoubleClickZoomImage"
+            @wheel.prevent.stop="onWheelImageZoom"
+            @dragstart.prevent
+            @pointerdown="onPanStart"
+            @mousemove="onMouseMove"
+            @mouseleave="onMouseLeave"
+          />
+        </div>
+
+        <video
+          v-if="isVideo"
+          :key="activeAttachment.message_id"
+          :src="activeAttachment.data_url"
+          controls
+          playsInline
+          :autoplay="autoPlay"
+          class="object-contain max-w-full max-h-full rounded-lg shadow-2xl pointer-events-auto"
+          @click.stop
+        />
+
+        <audio
+          v-if="isAudio"
+          :key="activeAttachment.message_id"
+          controls
+          :autoplay="autoPlay"
+          class="w-full max-w-md pointer-events-auto"
           @click.stop
         >
-          <div
-            v-if="senderDetails"
-            class="flex items-center min-w-[15rem] shrink-0"
-          >
-            <Avatar
-              v-if="senderDetails.avatar"
-              :name="senderDetails.name"
-              :src="senderDetails.avatar"
-              :size="40"
-              rounded-full
-              class="flex-shrink-0"
-            />
-            <div class="flex flex-col ms-2 overflow-hidden">
-              <h3 class="text-base leading-5 m-0 font-medium">
-                <span
-                  class="overflow-hidden text-n-slate-12 whitespace-nowrap text-ellipsis"
-                >
-                  {{ senderDetails.name }}
-                </span>
-              </h3>
-              <span
-                class="text-xs text-n-slate-11 whitespace-nowrap text-ellipsis"
-              >
-                {{ readableTime }}
-              </span>
-            </div>
-          </div>
-
-          <div
-            class="flex-1 mx-2 px-2 truncate text-sm font-medium text-center text-n-slate-12"
-          >
-            <span v-dompurify-html="fileNameFromDataUrl" class="truncate" />
-          </div>
-
-          <div class="flex items-center gap-2 ms-2 shrink-0">
-            <NextButton
-              v-if="isImage"
-              icon="i-lucide-zoom-in"
-              slate
-              ghost
-              @click="onZoom(0.1)"
-            />
-            <NextButton
-              v-if="isImage"
-              icon="i-lucide-zoom-out"
-              slate
-              ghost
-              @click="onZoom(-0.1)"
-            />
-            <NextButton
-              v-if="isImage"
-              icon="i-lucide-rotate-ccw"
-              slate
-              ghost
-              @click="onRotate('counter-clockwise')"
-            />
-            <NextButton
-              v-if="isImage"
-              icon="i-lucide-rotate-cw"
-              slate
-              ghost
-              @click="onRotate('clockwise')"
-            />
-            <NextButton
-              icon="i-lucide-download"
-              slate
-              ghost
-              :is-loading="isDownloading"
-              :disabled="isDownloading"
-              @click="onClickDownload"
-            />
-            <NextButton icon="i-lucide-x" slate ghost @click="onClose" />
-          </div>
-        </header>
-
-        <main class="flex items-stretch flex-1 h-full overflow-hidden">
-          <div class="flex items-center justify-center w-16 shrink-0">
-            <NextButton
-              v-if="hasMoreThanOneAttachment"
-              icon="ltr:i-lucide-chevron-left rtl:i-lucide-chevron-right"
-              class="z-10"
-              blue
-              faded
-              lg
-              :disabled="activeImageIndex === 0"
-              @click.stop="
-                onClickChangeAttachment(
-                  allAttachments[activeImageIndex - 1],
-                  activeImageIndex - 1
-                )
-              "
-            />
-          </div>
-
-          <div class="flex-1 flex items-center justify-center overflow-hidden">
-            <div
-              v-if="isImage"
-              :style="imageWrapperStyle"
-              class="flex items-center justify-center origin-center"
-              :class="{
-                // Adjust dimensions when rotated 90/270 degrees to maintain visibility
-                // and prevent image from overflowing container in different aspect ratios
-                'w-[calc(100dvh-8rem)] h-[calc(100dvw-7rem)]':
-                  activeImageRotation % 180 !== 0,
-                'size-full': activeImageRotation % 180 === 0,
-              }"
-            >
-              <img
-                ref="imageRef"
-                :key="activeAttachment.message_id"
-                :src="activeAttachment.data_url"
-                :style="imageStyle"
-                class="max-h-full max-w-full object-contain duration-100 ease-in-out transform select-none"
-                draggable="false"
-                @click.stop
-                @dblclick.stop="onDoubleClickZoomImage"
-                @wheel.prevent.stop="onWheelImageZoom"
-                @dragstart.prevent
-                @pointerdown="onPanStart"
-                @mousemove="onMouseMove"
-                @mouseleave="onMouseLeave"
-              />
-            </div>
-
-            <video
-              v-if="isVideo"
-              :key="activeAttachment.message_id"
-              :src="activeAttachment.data_url"
-              controls
-              playsInline
-              :autoplay="autoPlay"
-              class="max-h-full max-w-full object-contain"
-              @click.stop
-            />
-
-            <audio
-              v-if="isAudio"
-              :key="activeAttachment.message_id"
-              controls
-              :autoplay="autoPlay"
-              class="w-full max-w-md"
-              @click.stop
-            >
-              <source :src="`${activeAttachment.data_url}?t=${Date.now()}`" />
-            </audio>
-          </div>
-
-          <div class="flex items-center justify-center w-16 shrink-0">
-            <NextButton
-              v-if="hasMoreThanOneAttachment"
-              icon="ltr:i-lucide-chevron-right rtl:i-lucide-chevron-left"
-              class="z-10"
-              blue
-              faded
-              lg
-              :disabled="activeImageIndex === allAttachments.length - 1"
-              @click.stop="
-                onClickChangeAttachment(
-                  allAttachments[activeImageIndex + 1],
-                  activeImageIndex + 1
-                )
-              "
-            />
-          </div>
-        </main>
-
-        <footer
-          class="z-10 flex items-center justify-center h-12 border-t border-n-weak"
-        >
-          <div
-            class="rounded-md flex items-center justify-center px-3 py-1 bg-n-slate-3 text-n-slate-12 text-sm font-medium"
-          >
-            {{ `${activeImageIndex + 1} / ${allAttachments.length}` }}
-          </div>
-        </footer>
+          <source :src="`${activeAttachment.data_url}?t=${Date.now()}`" />
+        </audio>
       </div>
-    </woot-modal>
+
+      <button
+        v-if="hasMoreThanOneAttachment"
+        type="button"
+        class="absolute z-20 flex items-center justify-center -translate-y-1/2 rounded-full ltr:right-4 rtl:left-4 top-1/2 size-11 bg-black/40 text-white backdrop-blur hover:bg-black/60 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+        :title="t('GALLERY_VIEW.NEXT')"
+        :aria-label="t('GALLERY_VIEW.NEXT')"
+        :disabled="activeImageIndex === allAttachments.length - 1"
+        @click.stop="goTo(activeImageIndex + 1)"
+      >
+        <span
+          class="size-6 ltr:i-lucide-chevron-right rtl:i-lucide-chevron-left"
+        />
+      </button>
+
+      <footer
+        class="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center px-4 pb-4 pointer-events-none"
+      >
+        <div
+          class="flex items-center max-w-full gap-2 px-3 py-1.5 text-sm text-white rounded-full pointer-events-auto bg-black/50 backdrop-blur"
+        >
+          <span v-if="fileNameFromDataUrl" class="truncate max-w-[40vw]">
+            {{ fileNameFromDataUrl }}
+          </span>
+          <span
+            v-if="fileNameFromDataUrl && hasMoreThanOneAttachment"
+            class="text-white/40"
+          >
+            ·
+          </span>
+          <span v-if="hasMoreThanOneAttachment" class="font-medium shrink-0">
+            {{ `${activeImageIndex + 1} / ${allAttachments.length}` }}
+          </span>
+        </div>
+      </footer>
+    </div>
   </TeleportWithDirection>
 </template>

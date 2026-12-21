@@ -694,6 +694,14 @@
     "TRY_THESE_PROMPTS": "Experimente estes comandos"
   },
   "GALLERY_VIEW": {
-    "ERROR_DOWNLOADING": "Não foi possível baixar o anexo. Por favor, tente novamente"
+    "ERROR_DOWNLOADING": "Não foi possível baixar o anexo. Por favor, tente novamente",
+    "CLOSE": "Fechar (Esc)",
+    "DOWNLOAD": "Baixar",
+    "ZOOM_IN": "Aumentar",
+    "ZOOM_OUT": "Diminuir",
+    "ROTATE_LEFT": "Girar para a esquerda",
+    "ROTATE_RIGHT": "Girar para a direita",
+    "PREVIOUS": "Anterior",
+    "NEXT": "Próxima"
   }
 }
