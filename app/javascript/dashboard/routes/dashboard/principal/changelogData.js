@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'internal-chat-photo-viewer-2026-12-22',
+    date: '22 de dezembro de 2026',
+    isoDate: '2026-12-22',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Fotos do chat interno mais fáceis de fechar',
+    description:
+      'No chat interno, a foto aberta agora também fecha clicando em qualquer lugar fora dela, e o X fica sempre visível no canto de cima junto com zoom, girar e baixar (Esc também fecha).',
+  },
+  {
     id: 'photo-viewer-2026-12-22',
     date: '22 de dezembro de 2026',
     isoDate: '2026-12-22',
