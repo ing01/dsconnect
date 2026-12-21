@@ -49,7 +49,7 @@ const origin = computed(() => {
 
 const createdAt = computed(() =>
   props.ticket.created_at
-    ? new Date(props.ticket.created_at * 1000).toLocaleString()
+    ? new Date(props.ticket.created_at * 1000).toLocaleString('pt-BR')
     : '—'
 );
 

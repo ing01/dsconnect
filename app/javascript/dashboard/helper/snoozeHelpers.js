@@ -61,8 +61,8 @@ export const snoozedReopenTime = snoozedUntil => {
   if (!snoozedUntil) return null;
   const date = new Date(snoozedUntil);
   if (isToday(date)) return format(date, 'h.mmaaa');
-  if (!isSameYear(date, new Date())) return format(date, 'd MMM yyyy, h.mmaaa');
-  return format(date, 'd MMM, h.mmaaa');
+  if (!isSameYear(date, new Date())) return format(date, 'dd/MM/yyyy HH:mm');
+  return format(date, 'dd/MM, HH:mm');
 };
 
 export const snoozedReopenTimeToTimestamp = snoozedUntil =>
@@ -83,8 +83,8 @@ const formatSnoozeDate = (snoozeDate, currentDate, locale = 'en') => {
     return new Intl.DateTimeFormat(locale, opts).format(snoozeDate);
   } catch {
     return sameYear
-      ? format(snoozeDate, 'EEE, d MMM, h:mm a')
-      : format(snoozeDate, 'EEE, d MMM yyyy, h:mm a');
+      ? format(snoozeDate, 'dd/MM, HH:mm')
+      : format(snoozeDate, 'dd/MM/yyyy HH:mm');
   }
 };
 

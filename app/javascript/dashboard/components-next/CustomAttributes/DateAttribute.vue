@@ -36,7 +36,7 @@ const v$ = useVuelidate(rules, { editedValue });
 
 const formattedDate = computed(() => {
   return props.attribute.value
-    ? new Date(props.attribute.value).toLocaleDateString()
+    ? new Date(props.attribute.value).toLocaleDateString('pt-BR')
     : t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT');
 });
 

@@ -48,7 +48,7 @@ export default {
     displayValue() {
       if (this.isAttributeTypeDate) {
         return this.value
-          ? new Date(this.value || new Date()).toLocaleDateString()
+          ? new Date(this.value || new Date()).toLocaleDateString('pt-BR')
           : '---';
       }
       if (this.isAttributeTypeCheckbox) {

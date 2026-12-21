@@ -34,7 +34,7 @@ const dialogRef = ref(null);
 const temItens = computed(() => items.value.length > 0);
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 const carregar = async () => {
   try {

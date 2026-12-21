@@ -77,7 +77,7 @@ const tableHeaders = computed(() => [
 ]);
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 // Só manda o que foi preenchido: parâmetro vazio no servidor é filtro ignorado,
 // mas enviar uma dúzia deles em branco deixa a URL ilegível no log.

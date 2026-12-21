@@ -249,7 +249,7 @@ const SORT_FIELD_BY_COLUMN = {
 // exigir prazo), entao fica travessao quando ausente, igual as outras
 // colunas sem valor.
 const formatDueDate = dueDate =>
-  dueDate ? new Date(dueDate).toLocaleDateString() : '—';
+  dueDate ? new Date(dueDate).toLocaleDateString('pt-BR') : '—';
 
 const sortBy = ref('');
 const sortOrder = ref('asc');
@@ -630,7 +630,7 @@ onMounted(() => {
                     {{
                       new Date(
                         linha.ticket.created_at * 1000
-                      ).toLocaleDateString()
+                      ).toLocaleDateString('pt-BR')
                     }}
                   </template>
                   <template v-else-if="column.key === 'title'">

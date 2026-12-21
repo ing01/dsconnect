@@ -17,7 +17,9 @@ const store = useStore();
 
 const showForm = ref(false);
 
-const ticket = computed(() => store.getters['tickets/getTicket'](props.ticketId));
+const ticket = computed(() =>
+  store.getters['tickets/getTicket'](props.ticketId)
+);
 const events = computed(
   () => store.getters['calendarEvents/getEventsByTicket'](props.ticketId) || []
 );
@@ -26,8 +28,8 @@ const load = () =>
   store.dispatch('calendarEvents/getByTicket', { ticketId: props.ticketId });
 
 const formatRange = event => {
-  const start = new Date(event.start_at).toLocaleString();
-  const end = new Date(event.end_at).toLocaleTimeString();
+  const start = new Date(event.start_at).toLocaleString('pt-BR');
+  const end = new Date(event.end_at).toLocaleTimeString('pt-BR');
   return `${start} — ${end}`;
 };
 
@@ -45,7 +47,10 @@ const submitEvent = async payload => {
     closeForm();
     load();
   } catch (error) {
-    useAlert(parseAPIErrorResponse(error) || t('TICKET.DETAIL.APPOINTMENTS.CREATE_ERROR'));
+    useAlert(
+      parseAPIErrorResponse(error) ||
+        t('TICKET.DETAIL.APPOINTMENTS.CREATE_ERROR')
+    );
   }
 };
 

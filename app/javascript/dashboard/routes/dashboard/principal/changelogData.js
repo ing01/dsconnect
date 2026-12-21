@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'br-date-format-2026-12-21',
+    date: '21 de dezembro de 2026',
+    isoDate: '2026-12-21',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Datas no padrão brasileiro em todo o sistema',
+    description:
+      'As datas passaram a aparecer como dia/mês/ano (por exemplo, 07/12/2026) e as horas no formato de 24 horas. Antes algumas telas, como o período do Sprint e os lançamentos de horas, mostravam 2026-12-07, e outras mostravam o mês em inglês. A mudança vale também para e-mails e para a Central de Ajuda.',
+  },
+  {
     id: 'mesa-avatars-with-tickets-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',

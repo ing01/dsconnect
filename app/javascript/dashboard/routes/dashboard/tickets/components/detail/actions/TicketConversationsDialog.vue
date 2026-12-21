@@ -48,7 +48,7 @@ const channelLabel = conversation =>
   CHANNEL_LABELS[conversation.channel] || conversation.channel || '—';
 
 const formatDate = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '—';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '—';
 
 // The dashboard router and the conversations API both resolve on `display_id`,
 // not the primary key - navigating with `id` opens someone else's conversation.

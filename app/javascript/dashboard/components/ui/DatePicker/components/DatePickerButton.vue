@@ -40,11 +40,11 @@ const formatDateRange = computed(() => {
 
   // Always show years when crossing year boundaries
   if (crossesYears) {
-    return `${format(startDate, 'MMM d, yyyy')} - ${format(endDate, 'MMM d, yyyy')}`;
+    return `${format(startDate, 'dd/MM/yyyy')} - ${format(endDate, 'dd/MM/yyyy')}`;
   }
 
   // For same year, always show the year for clarity
-  return `${format(startDate, 'MMM d')} - ${format(endDate, 'MMM d, yyyy')}`;
+  return `${format(startDate, 'dd/MM')} - ${format(endDate, 'dd/MM/yyyy')}`;
 });
 
 const activeDateRange = computed(

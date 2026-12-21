@@ -39,7 +39,7 @@ const markedForDeletionReason = computed(() => {
 
 const formattedDeletionDate = computed(() => {
   if (!markedForDeletionDate.value) return '';
-  return markedForDeletionDate.value.toLocaleString();
+  return markedForDeletionDate.value.toLocaleString('pt-BR');
 });
 
 const markedForDeletionMessage = computed(() => {

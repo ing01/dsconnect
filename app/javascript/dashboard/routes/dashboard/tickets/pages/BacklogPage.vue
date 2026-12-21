@@ -20,6 +20,7 @@ import { useBacklog } from '../composables/useBacklog';
 import { openInWorkspaceTab } from '../helpers/openInWorkspaceTab';
 import { useBoardDensity } from '../composables/useBoardDensity';
 import { useKeepAliveScroll } from '../composables/useKeepAliveScroll';
+import { formatIsoDateBR } from 'shared/helpers/dateBR';
 import {
   backlogViewSettings,
   emptyBacklogView,
@@ -287,7 +288,8 @@ const sortedSprints = computed(() =>
   [...sprints.value].sort((a, b) => a.starts_on.localeCompare(b.starts_on))
 );
 
-const sprintSubtitle = sprint => `${sprint.starts_on} - ${sprint.ends_on}`;
+const sprintSubtitle = sprint =>
+  `${formatIsoDateBR(sprint.starts_on)} - ${formatIsoDateBR(sprint.ends_on)}`;
 
 const openTicket = (ticket, event) => {
   const path = frontendURL(

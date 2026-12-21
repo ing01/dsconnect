@@ -63,7 +63,7 @@ const isValid = computed(
 const extensions = computed(() => props.ticket.sla_extensions || []);
 
 const formatDate = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '-';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '-';
 
 // O input datetime-local fala no fuso de quem esta olhando, sem sufixo. A ida e
 // a volta ficam aqui para o resto do arquivo so lidar com o que ve na tela.

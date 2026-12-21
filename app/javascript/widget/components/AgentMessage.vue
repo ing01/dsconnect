@@ -57,7 +57,7 @@ export default {
     },
     readableTime() {
       const { created_at: createdAt = '' } = this.message;
-      return messageStamp(createdAt, 'LLL d yyyy, h:mm a');
+      return messageStamp(createdAt, 'dd/MM/yyyy HH:mm');
     },
     messageType() {
       const { message_type: type = 1 } = this.message;

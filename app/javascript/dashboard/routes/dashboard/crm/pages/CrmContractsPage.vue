@@ -704,7 +704,7 @@ onMounted(fetchAll);
                       t('CRM.CONTRACTS.LIST.VERSION_FROM', {
                         date: new Date(
                           revision.created_at * 1000
-                        ).toLocaleDateString(),
+                        ).toLocaleDateString('pt-BR'),
                       })
                     }}
                   </a>

@@ -35,7 +35,7 @@ const isSubmitting = ref(false);
 const justAnswered = ref(false);
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 const enviarCsat = async () => {
   if (!rating.value || isSubmitting.value) return;

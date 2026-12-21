@@ -43,7 +43,7 @@ RSpec.describe YearInReviewBuilder, type: :model do
       end
 
       it 'returns busiest day data' do
-        expect(builder.build[:busiest_day]).to eq({ date: busiest_date.strftime('%b %d'), count: 2 })
+        expect(builder.build[:busiest_day]).to eq({ date: busiest_date.strftime('%d/%m'), count: 2 })
       end
 
       it 'returns support personality data' do

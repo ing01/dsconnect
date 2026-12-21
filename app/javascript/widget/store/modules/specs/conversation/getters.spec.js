@@ -97,7 +97,7 @@ describe('#getters', () => {
       })
     ).toEqual([
       {
-        date: 'Nov 18, 2019',
+        date: '18/11/2019',
         messages: [
           {
             id: 1,
@@ -123,7 +123,7 @@ describe('#getters', () => {
         ],
       },
       {
-        date: 'Dec 14, 2019',
+        date: '14/12/2019',
         messages: [
           {
             id: 4,
@@ -198,7 +198,7 @@ describe('#getters', () => {
       })
     ).toEqual([
       {
-        date: 'Nov 18, 2019',
+        date: '18/11/2019',
         messages: [
           {
             id: 1,
@@ -224,7 +224,7 @@ describe('#getters', () => {
         ],
       },
       {
-        date: 'Dec 14, 2019',
+        date: '14/12/2019',
         messages: [
           {
             id: 4,

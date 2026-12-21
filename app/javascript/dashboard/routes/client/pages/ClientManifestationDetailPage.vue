@@ -44,7 +44,7 @@ const anexos = computed(() => manifestacao.value?.attachments || []);
 const encerrada = computed(() => isFinished(manifestacao.value?.status));
 
 const dataHora = segundos =>
-  segundos ? new Date(segundos * 1000).toLocaleString() : '';
+  segundos ? new Date(segundos * 1000).toLocaleString('pt-BR') : '';
 
 const carregar = async () => {
   try {

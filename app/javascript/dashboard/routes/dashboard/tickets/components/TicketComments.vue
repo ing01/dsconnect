@@ -87,7 +87,7 @@ const removeComment = async commentId => {
 };
 
 const formattedTime = comment =>
-  new Date(comment.created_at * 1000).toLocaleString();
+  new Date(comment.created_at * 1000).toLocaleString('pt-BR');
 
 onMounted(() => store.dispatch('tickets/fetchComments', props.ticketId));
 </script>

@@ -107,7 +107,7 @@ const attendantLabel = conversation => {
 };
 
 const formatDateTime = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '';
 
 // Navigates by `display_id`: the dashboard route and the conversations API both
 // resolve on it, so using the primary key opens the wrong conversation.

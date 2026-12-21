@@ -13,7 +13,7 @@ const props = defineProps({
 const { t } = useI18n();
 
 const formatDate = dateString => {
-  return format(new Date(dateString), 'MMM d, yyyy');
+  return format(new Date(dateString), 'dd/MM/yyyy');
 };
 
 const formatCurrency = (amount, currency) => {

@@ -53,7 +53,7 @@ const openTicket = ticketId => {
 };
 
 const formatDate = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleDateString() : '';
+  timestamp ? new Date(timestamp * 1000).toLocaleDateString('pt-BR') : '';
 
 watch(
   () => props.ticket.company_id,

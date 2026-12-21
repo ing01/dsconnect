@@ -114,7 +114,7 @@ onMounted(fetchKey);
             {{
               lastUsedAt
                 ? t('TICKET.SETTINGS.API_KEY.LAST_USED_AT', {
-                    date: new Date(lastUsedAt).toLocaleString(),
+                    date: new Date(lastUsedAt).toLocaleString('pt-BR'),
                   })
                 : t('TICKET.SETTINGS.API_KEY.LAST_USED_NEVER')
             }}

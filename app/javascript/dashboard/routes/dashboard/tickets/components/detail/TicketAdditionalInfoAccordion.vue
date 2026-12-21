@@ -10,7 +10,7 @@ defineProps({
 const { t } = useI18n();
 
 const formatDateTime = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '—';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '—';
 </script>
 
 <template>

@@ -12,10 +12,10 @@ import {
 /**
  * Formats a Unix timestamp into a human-readable time format.
  * @param {number} time - Unix timestamp.
- * @param {string} [dateFormat='h:mm a'] - Desired format of the time.
+ * @param {string} [dateFormat='HH:mm'] - Desired format of the time.
  * @returns {string} Formatted time string.
  */
-export const messageStamp = (time, dateFormat = 'h:mm a') => {
+export const messageStamp = (time, dateFormat = 'HH:mm') => {
   const unixTime = fromUnixTime(time);
   return format(unixTime, dateFormat);
 };
@@ -23,15 +23,15 @@ export const messageStamp = (time, dateFormat = 'h:mm a') => {
 /**
  * Provides a formatted timestamp, adjusting the format based on the current year.
  * @param {number} time - Unix timestamp.
- * @param {string} [dateFormat='MMM d, yyyy'] - Desired date format.
+ * @param {string} [dateFormat='dd/MM/yyyy'] - Desired date format.
  * @returns {string} Formatted date string.
  */
-export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
+export const messageTimestamp = (time, dateFormat = 'dd/MM/yyyy') => {
   const messageTime = fromUnixTime(time);
   const now = new Date();
   const messageDate = format(messageTime, dateFormat);
   if (!isSameYear(messageTime, now)) {
-    return format(messageTime, 'LLL d y, h:mm a');
+    return format(messageTime, 'dd/MM/yyyy HH:mm');
   }
   return messageDate;
 };
@@ -46,10 +46,10 @@ export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
  */
 export const relativeDayTimestamp = (time, yesterdayLabel) => {
   const date = fromUnixTime(time);
-  if (isToday(date)) return format(date, 'h:mm a');
+  if (isToday(date)) return format(date, 'HH:mm');
   if (isYesterday(date)) return yesterdayLabel;
-  if (isThisYear(date)) return format(date, 'MMM d');
-  return format(date, 'MMM d, yyyy');
+  if (isThisYear(date)) return format(date, 'dd/MM');
+  return format(date, 'dd/MM/yyyy');
 };
 
 /**
@@ -68,7 +68,7 @@ export const dynamicTime = time => {
  * @param {string} [dateFormat='MMM d, yyyy'] - Desired date format.
  * @returns {string} Formatted date string.
  */
-export const dateFormat = (time, df = 'MMM d, yyyy') => {
+export const dateFormat = (time, df = 'dd/MM/yyyy') => {
   const unixTime = fromUnixTime(time);
   return format(unixTime, df);
 };

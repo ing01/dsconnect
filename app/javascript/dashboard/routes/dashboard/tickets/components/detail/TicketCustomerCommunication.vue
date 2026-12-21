@@ -103,7 +103,7 @@ const STATUS_COLORS = {
 };
 
 const formatDate = timestamp =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : '—';
+  timestamp ? new Date(timestamp * 1000).toLocaleString('pt-BR') : '—';
 
 // O corpo vem em HTML: <br> e fim de paragrafo/item viram quebra de linha, o
 // resto das tags sai, e as entidades basicas voltam a ser caractere.

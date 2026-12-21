@@ -7,7 +7,7 @@ import {
 
 describe('#DateHelper', () => {
   it('should format unix date correctly without dateFormat', () => {
-    expect(formatUnixDate(1576340626)).toEqual('Dec 14, 2019');
+    expect(formatUnixDate(1576340626)).toEqual('14/12/2019');
   });
 
   it('should format unix date correctly without dateFormat', () => {
@@ -17,11 +17,11 @@ describe('#DateHelper', () => {
   it('should format date', () => {
     expect(
       formatDate({
-        date: 'Dec 14, 2019',
+        date: '14/12/2019',
         todayText: 'Today',
         yesterdayText: 'Yesterday',
       })
-    ).toEqual('Dec 14, 2019');
+    ).toEqual('14/12/2019');
   });
   it('should format date as today ', () => {
     expect(

@@ -79,7 +79,7 @@ const subscriptionRenewsOn = computed(() => {
   if (!customAttributes.value.subscription_ends_on) return '';
   const endDate = new Date(customAttributes.value.subscription_ends_on);
   // return date as 12 Jan, 2034
-  return format(endDate, 'dd MMM, yyyy');
+  return format(endDate, 'dd/MM/yyyy');
 });
 
 /**

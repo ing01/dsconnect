@@ -137,7 +137,7 @@ const refreshTemplates = async () => {
                 <p class="text-sm">{{ template.category || 'utility' }}</p>
               </div>
               <div class="text-xs text-n-slate-11">
-                {{ new Date(template.created_at).toLocaleDateString() }}
+                {{ new Date(template.created_at).toLocaleDateString('pt-BR') }}
               </div>
             </div>
           </div>
