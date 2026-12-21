@@ -1,4 +1,18 @@
 {
+  "WHATSAPP_MESSAGE": {
+    "EDIT": "Editar",
+    "EDIT_TITLE": "Editar mensagem",
+    "EDIT_DESCRIPTION": "O cliente passa a ver o novo texto no WhatsApp. Aqui continuam aparecendo o antigo e o novo.",
+    "SAVE": "Salvar",
+    "DELETE_CONFIRMATION": "A mensagem será apagada no WhatsApp do cliente e continuará visível aqui para a equipe.",
+    "EDIT_DESCRIPTION_PORTAL": "O cliente passa a ver o novo texto no Portal. Aqui continuam aparecendo o antigo e o novo.",
+    "DELETE_CONFIRMATION_PORTAL": "A mensagem será apagada para o cliente no Portal e continuará visível aqui para a equipe.",
+    "DELETED_FOR_CLIENT": "Apagada para o cliente",
+    "EDITED": "Editada",
+    "BEFORE": "Antes:",
+    "DELETED": "Apagada no WhatsApp"
+  },
+  "WHATSAPP_DISCONNECTED_BANNER": "WhatsApp desconectado: {names}. As mensagens não estão chegando nem saindo. Peça a um administrador para reconectar o número pelo QR code.",
   "GENERAL": {
     "SHOWING_RESULTS": "Mostrando {firstIndex}—{lastIndex} de {totalCount} itens",
     "PHONE_INPUT": {

@@ -10,6 +10,8 @@
 #              quem tivesse acesso a caixa de entrada controlaria todos os
 #              numeros do servidor.
 class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseService
+  include Whatsapp::Providers::UazapiMessageActions
+
   # Eventos que a DSConnect precisa receber. `wasSentByApi` fica de fora: a
   # mensagem que a propria DSConnect mandou ja tem o source_id gravado pela
   # resposta do envio, e o eco so' duplicaria.
@@ -50,6 +52,15 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
 
   def api_headers
     { 'Content-Type' => 'application/json', 'token' => whatsapp_channel.provider_config['token'].to_s }
+  end
+
+  # O numero esta conectado agora? (GET /instance/status). Falha de rede conta como "nao".
+  def connected?
+    response = HTTParty.get("#{base_url}/instance/status", headers: api_headers, timeout: 10)
+    response.success? && response.parsed_response.to_h.dig('instance', 'status') == 'connected'
+  rescue StandardError => e
+    Rails.logger.warn("[UAZAPI] consultar status falhou: #{e.message}")
+    false
   end
 
   # A midia recebida nao tem URL fixa: POST /message/download devolve um
@@ -110,8 +121,8 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
 
     delay = typing_ms_for(body_text)
     deliver_with_number_fallback(phone_number, message) do |number|
-      HTTParty.post("#{base_url}/send/text", headers: api_headers,
-                                             body: { number: number, text: body_text, delay: delay }.to_json)
+      body = { number: number, text: body_text, delay: delay }.merge(reply_fields(message))
+      HTTParty.post("#{base_url}/send/text", headers: api_headers, body: body.to_json)
     end
   end
 
@@ -178,6 +189,7 @@ class Whatsapp::Providers::WhatsappUazapiService < Whatsapp::Providers::BaseServ
     body[:text] = caption_text if caption_text.present?
     body[:docName] = attachment.file.filename.to_s if type == 'document'
     body[:delay] = typing_ms_for(caption_text.to_s) if caption
+    body.merge!(reply_fields(message)) if caption
 
     deliver_with_number_fallback(phone_number, message) do |number|
       HTTParty.post("#{base_url}/send/media", headers: api_headers, body: body.merge(number: number).to_json)

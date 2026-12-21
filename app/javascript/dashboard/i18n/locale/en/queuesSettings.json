@@ -73,7 +73,11 @@
       "UPDATE": "Update",
       "CANCEL": "Cancel",
       "EDIT": "Edit queue",
-      "DELETE": "Delete queue"
+      "DELETE": "Delete queue",
+      "ATTENDANCE": {
+        "LABEL": "Time to be attended (minutes)",
+        "HELP": "Time for an agent to take it, counted in the team's working hours. Urgent ones stay on top; the rest are ordered by deadline. Applies to conversations entering the queue after saving."
+      }
     },
     "ADD": {
       "TITLE": "Add a new queue",

@@ -52,9 +52,10 @@ class ActionCableListener < BaseListener
   def message_updated(event)
     message, account = extract_message_and_account(event)
     conversation = message.conversation
-    tokens = user_tokens(account, conversation.inbox.members) + contact_tokens(conversation.contact_inbox, message)
+    data = message.push_event_data.merge(previous_changes: event.data[:previous_changes])
 
-    broadcast(account, tokens, MESSAGE_UPDATED, message.push_event_data.merge(previous_changes: event.data[:previous_changes]))
+    broadcast(account, user_tokens(account, conversation.inbox.members), MESSAGE_UPDATED, data)
+    broadcast(account, contact_tokens(conversation.contact_inbox, message), MESSAGE_UPDATED, ClientChatMessageView.push_data(message, data))
   end
 
   def first_reply_created(event)

@@ -88,6 +88,13 @@ class MessageApi extends ApiClient {
     });
   }
 
+  editContent(conversationID, messageId, content) {
+    return axios.post(
+      `${this.url}/${conversationID}/messages/${messageId}/edit_content`,
+      { content }
+    );
+  }
+
   delete(conversationID, messageId) {
     return axios.delete(`${this.url}/${conversationID}/messages/${messageId}`);
   }

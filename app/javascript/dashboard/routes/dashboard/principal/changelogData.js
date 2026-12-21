@@ -18,6 +18,116 @@ export const CHANGELOG_ENTRIES = [
       'As datas passaram a aparecer como dia/mês/ano (por exemplo, 07/12/2026) e as horas no formato de 24 horas. Antes algumas telas, como o período do Sprint e os lançamentos de horas, mostravam 2026-12-07, e outras mostravam o mês em inglês. A mudança vale também para e-mails e para a Central de Ajuda.',
   },
   {
+    id: 'ticket-summary-background-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'fix',
+    title: 'Resumir conversa no ticket',
+    description:
+      'O resumo com IA deixa de falhar com erro interno quando a IA demora: ele é gerado em segundo plano e aparece assim que fica pronto.',
+  },
+  {
+    id: 'portal-chat-survey-history-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'fix',
+    title: 'Portal: avaliação em conversas anteriores',
+    description:
+      'O cliente consegue avaliar o atendimento também em "Conversas anteriores", caso tenha iniciado um novo chat sem responder.',
+  },
+  {
+    id: 'app-chat-survey-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'mobile',
+    type: 'fix',
+    title: 'Avaliação do atendimento no app do cliente',
+    description:
+      'O chat do app passa a mostrar as estrelas para avaliar o atendimento, na próxima versão do aplicativo.',
+  },
+  {
+    id: 'queue-attendance-deadline-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'Fila de atendimento por prazo',
+    description:
+      'A fila passa a seguir o prazo de atendimento: Urgente 15 min, Alta 30 min, Média 1h e Baixa 2h. Urgentes ficam no topo e os demais seguem o que vence primeiro. Cada conversa mostra quanto falta ou há quanto tempo está atrasada.',
+  },
+  {
+    id: 'ticket-activity-origin-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Histórico do ticket mostra por onde veio a alteração',
+    description:
+      'Cada alteração nova registra se veio da tela, de um token de acesso ou da API de integração, e destaca quando foi feita por um programa. Administradores veem também o IP.',
+  },
+  {
+    id: 'whatsapp-contact-photo-backfill-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Fotos dos contatos antigos do WhatsApp',
+    description:
+      'Contatos que já existiam também podem receber a foto de perfil do WhatsApp, sem esperar uma nova mensagem. Depende da privacidade de cada cliente.',
+  },
+  {
+    id: 'portal-chat-edit-delete-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'Chat do Portal: editar e apagar mensagens',
+    description:
+      'No chat do Portal do Cliente agora dá para editar um texto enviado há menos de 15 minutos e apagar uma mensagem. O cliente vê o novo texto ou "Mensagem apagada"; a equipe continua vendo o original.',
+  },
+  {
+    id: 'client-app-attachments-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'mobile',
+    type: 'fix',
+    title: 'App do cliente: anexos das respostas aparecem',
+    description:
+      'No aplicativo, os anexos enviados pela equipe agora aparecem na resposta do chamado e no histórico de conversas. Vale a partir da próxima versão do app.',
+  },
+  {
+    id: 'whatsapp-contact-photo-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Foto do cliente vinda do WhatsApp',
+    description:
+      'A foto de perfil do WhatsApp agora aparece no contato e na lista de conversas, a partir da próxima mensagem do cliente. Foto enviada pela equipe não é trocada.',
+  },
+  {
+    id: 'whatsapp-phone-edit-delete-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'WhatsApp: mensagens do celular, editar e apagar',
+    description:
+      'Mensagens enviadas pelo celular do número agora aparecem na conversa. "Excluir" apaga no WhatsApp do cliente e a mensagem continua visível para a equipe. Dá para editar um texto enviado há menos de 15 minutos, vendo o antigo e o novo.',
+  },
+  {
+    id: 'ticket-cancel-reason-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'improvement',
+    title: 'Motivo do cancelamento na tela do ticket',
+    description:
+      'O ticket cancelado agora mostra o "Motivo do cancelamento", como já acontece com a Resolução. Cancelar pela Transferência também passou a exigir o motivo.',
+  },
+  {
     id: 'mesa-avatars-with-tickets-2026-12-18',
     date: '18 de dezembro de 2026',
     isoDate: '2026-12-18',
@@ -26,6 +136,16 @@ export const CHANGELOG_ENTRIES = [
     title: 'Fotos na Mesa só de quem tem ticket nela',
     description:
       'No quadro de tickets, a fileira de fotos agora mostra só os agentes que têm ticket na Mesa selecionada. Quem não tem ticket ali não aparece, e a lista se ajusta ao trocar de Mesa.',
+  },
+  {
+    id: 'whatsapp-reply-disconnect-2026-12-18',
+    date: '18 de dezembro de 2026',
+    isoDate: '2026-12-18',
+    platform: 'web',
+    type: 'feature',
+    title: 'WhatsApp: citação nas respostas e aviso de desconexão',
+    description:
+      'Ao usar "Responder" numa mensagem, o cliente agora vê a citação, e a citação feita por ele aparece na conversa. Se o número do WhatsApp desconectar, um aviso aparece no topo da tela e os administradores recebem um e-mail.',
   },
   {
     id: 'report-tabs-2026-12-17',

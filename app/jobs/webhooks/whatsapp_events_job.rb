@@ -128,7 +128,9 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   def contact_sender_id_from_uazapi(message)
     return if message.blank?
 
-    raw = message[:sender_pn].presence || message[:chatid].presence || message[:sender]
+    # Mandada pelo celular (`fromMe`): o contato e' a conversa, nao o remetente.
+    sender = message[:fromMe] == true ? nil : message[:sender_pn].presence
+    raw = sender || message[:chatid].presence || message[:sender]
     raw.to_s.split('@').first.to_s.gsub(/\D/, '').presence
   end
 

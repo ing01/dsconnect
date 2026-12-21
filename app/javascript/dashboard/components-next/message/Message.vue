@@ -126,7 +126,7 @@ const props = defineProps({
     validator: value => Object.values(CONTENT_TYPES).includes(value),
   },
   conversationId: { type: Number, required: true },
-  createdAt: { type: Number, required: true }, // eslint-disable-line vue/no-unused-properties
+  createdAt: { type: Number, required: true },
   currentUserId: { type: Number, required: true }, // eslint-disable-line vue/no-unused-properties
   groupWithNext: { type: Boolean, default: false },
   inboxId: { type: Number, default: null }, // eslint-disable-line vue/no-unused-properties
@@ -400,13 +400,30 @@ const contextMenuEnabledOptions = computed(() => {
   const isFailedOrProcessing =
     props.status === MESSAGE_STATUS.FAILED ||
     props.status === MESSAGE_STATUS.PROGRESS;
+  const isDeletedOnWhatsapp = !!props.contentAttributes?.deletedOnWhatsapp;
+  // UAZAPI e chat do Portal: o que enviamos ao cliente pode ser apagado ou
+  // editado para ele, sem sumir para a equipe.
+  const inPortal = !!inbox.value.additional_attributes?.client_portal;
+  const canRevise =
+    (inbox.value.provider === 'uazapi' || inPortal) &&
+    isOutgoing &&
+    !props.private &&
+    !isFailedOrProcessing &&
+    !isMessageDeleted.value &&
+    !isDeletedOnWhatsapp;
+  // O WhatsApp aceita editar texto por 15 minutos (o servidor confere de novo).
+  const withinEditWindow = Date.now() / 1000 - props.createdAt < 15 * 60;
 
   return {
     copy: hasText,
     delete:
       (hasText || hasAttachments) &&
       !isFailedOrProcessing &&
-      !isMessageDeleted.value,
+      !isMessageDeleted.value &&
+      !isDeletedOnWhatsapp,
+    deleteOnWhatsapp: canRevise && !inPortal,
+    deleteForClient: canRevise && inPortal,
+    edit: canRevise && hasText && !hasAttachments && withinEditWindow,
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate: !isFailedOrProcessing && !isMessageDeleted.value && hasText,

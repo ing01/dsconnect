@@ -2,6 +2,7 @@
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import QueueAttendanceFields from './QueueAttendanceFields.vue';
 import QueueInactivityFields from './QueueInactivityFields.vue';
 import {
   pauseFromConfig,
@@ -11,6 +12,7 @@ import {
 export default {
   components: {
     NextButton,
+    QueueAttendanceFields,
     QueueInactivityFields,
   },
   props: {
@@ -29,6 +31,7 @@ export default {
       priorityBoost: this.selectedQueue.priority_boost,
       defaultSlaPolicyId: this.selectedQueue.default_sla_policy_id,
       active: this.selectedQueue.active,
+      attendanceTargets: { ...this.selectedQueue.attendance_targets },
       inactivity: {
         nudgeAfter: this.selectedQueue.inactivity_nudge_after ?? null,
         nudgeMessage: this.selectedQueue.inactivity_nudge_message ?? '',
@@ -76,6 +79,7 @@ export default {
           priority_boost: this.priorityBoost,
           default_sla_policy_id: this.defaultSlaPolicyId,
           active: this.active,
+          attendance_targets: this.attendanceTargets,
           inactivity_nudge_after: this.inactivity.nudgeAfter,
           inactivity_nudge_message:
             this.inactivity.nudgeAfter === null
@@ -185,6 +189,8 @@ export default {
           </select>
         </label>
       </div>
+
+      <QueueAttendanceFields v-model="attendanceTargets" />
 
       <QueueInactivityFields v-model="inactivity" />
 

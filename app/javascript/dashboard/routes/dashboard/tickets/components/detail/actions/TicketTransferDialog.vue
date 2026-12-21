@@ -23,6 +23,7 @@ const ticketColumnId = ref(null);
 const status = ref('open');
 const priority = ref('medium');
 const assigneeId = ref(null);
+const cancelReason = ref('');
 
 const teams = useMapGetter('teams/getTeams');
 
@@ -99,10 +100,20 @@ watch(columns, list => {
   if (!ticketColumnId.value && list.length) ticketColumnId.value = list[0].id;
 });
 
-const isValid = computed(() => !!teamId.value && !!ticketColumnId.value);
+// Cancelar pela transferencia exige o motivo, como no dialogo de cancelamento.
+const isCancelling = computed(
+  () => status.value === 'cancelled' && props.ticket.status !== 'cancelled'
+);
+const isValid = computed(
+  () =>
+    !!teamId.value &&
+    !!ticketColumnId.value &&
+    (!isCancelling.value || !!cancelReason.value.trim())
+);
 
 const open = () => {
   reset();
+  cancelReason.value = '';
   loadMesaContext(props.ticket.team_id);
   dialogRef.value?.open();
 };
@@ -117,6 +128,7 @@ const handleConfirm = () => {
     status: status.value,
     priority: priority.value,
     assignee_id: assigneeId.value == null ? null : Number(assigneeId.value),
+    ...(isCancelling.value ? { cancel_reason: cancelReason.value.trim() } : {}),
   });
 };
 
@@ -167,6 +179,20 @@ defineExpose({ open, close });
           v-model="status"
           :options="statusOptions"
           :aria-label="t('TICKET.ACTIONS.TRANSFER_DIALOG.STATUS')"
+        />
+      </label>
+
+      <label v-if="isCancelling" class="flex flex-col gap-1 min-w-0">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('TICKET.ACTIONS.CANCEL_DIALOG.REASON') }}
+          <span class="text-n-ruby-11">*</span>
+        </span>
+        <textarea
+          v-model="cancelReason"
+          rows="3"
+          class="w-full !mb-0"
+          data-testid="transfer-cancel-reason"
+          :placeholder="t('TICKET.ACTIONS.CANCEL_DIALOG.REASON_PLACEHOLDER')"
         />
       </label>
 

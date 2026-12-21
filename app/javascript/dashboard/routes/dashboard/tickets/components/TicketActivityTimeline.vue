@@ -96,6 +96,39 @@ const tipoEfetivo = activity => {
   return tipo;
 };
 
+// Por onde a alteracao chegou. Atividades antigas e de automacao nao tem.
+const origem = activity => activity.request_origin;
+
+const autor = activity => {
+  if (activity.user?.name) return activity.user.name;
+  if (origem(activity)?.via === 'integration_key') {
+    return t('TICKET.ACTIVITY.ORIGIN.INTEGRATION_ACTOR');
+  }
+  return t('TICKET.ACTIVITY.SYSTEM_ACTOR');
+};
+
+const programa = activity =>
+  t(`TICKET.ACTIVITY.ORIGIN.CLIENTS.${chave(origem(activity).client)}`);
+
+// Destaca o que nao veio de uma pessoa na tela ou no aplicativo.
+const porPrograma = activity => {
+  const dados = origem(activity);
+  if (!dados) return false;
+  return (
+    dados.via === 'integration_key' ||
+    !['browser', 'app'].includes(dados.client)
+  );
+};
+
+const origemCompleta = activity =>
+  [
+    t(`TICKET.ACTIVITY.ORIGIN.VIA.${chave(origem(activity).via)}`),
+    programa(activity),
+    origem(activity).ip,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 const titulo = activity => {
   const tipo = tipoEfetivo(activity);
   if (te(`TICKET.ACTIVITY.TITLES.${tipo}`)) {
@@ -106,7 +139,7 @@ const titulo = activity => {
   // o autor - melhor uma frase em prosa do que o nome da chave.
   if (te(`TICKET.ACTIVITY.TYPES.${tipo}`)) {
     return t(`TICKET.ACTIVITY.TYPES.${tipo}`, {
-      actor: activity.user?.name || t('TICKET.ACTIVITY.SYSTEM'),
+      actor: autor(activity),
     });
   }
 
@@ -178,9 +211,6 @@ const alternar = id => {
   abertas.value = proximo;
 };
 
-const autor = activity =>
-  activity.user?.name || t('TICKET.ACTIVITY.SYSTEM_ACTOR');
-
 // Nome e e-mail saem de uma frase so: os sinais < > sao pontuacao do texto, e
 // soltos no template viram string nao traduzida.
 const autorCompleto = activity =>
@@ -238,6 +268,17 @@ onMounted(() => store.dispatch('tickets/fetchActivities', props.ticketId));
               <p class="m-0 text-sm font-medium text-n-slate-12">
                 {{ titulo(activity) }}
               </p>
+
+              <span
+                v-if="porPrograma(activity)"
+                class="self-start px-1.5 py-0.5 text-xs rounded bg-n-amber-3 text-n-amber-11"
+              >
+                {{
+                  t('TICKET.ACTIVITY.ORIGIN.BY_PROGRAM', {
+                    program: programa(activity),
+                  })
+                }}
+              </span>
 
               <p v-if="campo(activity)" class="m-0 text-sm text-n-slate-11">
                 {{
@@ -325,6 +366,13 @@ onMounted(() => store.dispatch('tickets/fetchActivities', props.ticketId));
                     {{ t('TICKET.ACTIVITY.CHANGED_BY') }}
                   </span>
                   {{ autorCompleto(activity) }}
+                </p>
+
+                <p v-if="origem(activity)" class="m-0 text-sm text-n-slate-11">
+                  <span class="font-medium text-n-slate-12">
+                    {{ t('TICKET.ACTIVITY.ORIGIN.LABEL') }}
+                  </span>
+                  {{ origemCompleta(activity) }}
                 </p>
               </div>
             </div>

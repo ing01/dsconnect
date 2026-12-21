@@ -1,4 +1,5 @@
 <script>
+import NextDialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useAlert } from 'dashboard/composables';
 import { mapGetters } from 'vuex';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
@@ -23,6 +24,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 export default {
   components: {
+    NextDialog,
     AddCannedModal,
     MenuItem,
     ContextMenu,
@@ -65,6 +67,7 @@ export default {
     return {
       isCannedResponseModalOpen: false,
       showDeleteModal: false,
+      editedContent: '',
     };
   },
   computed: {
@@ -168,6 +171,25 @@ export default {
       this.$emit('replyTo', this.message);
       this.handleClose();
     },
+    openEditModal() {
+      this.handleClose();
+      this.editedContent = this.message.content || '';
+      this.$refs.editDialog?.open();
+    },
+    async confirmEdit() {
+      const content = this.editedContent.trim();
+      if (!content) return;
+      try {
+        await this.$store.dispatch('editMessage', {
+          conversationId: this.conversationId,
+          messageId: this.messageId,
+          content,
+        });
+        this.$refs.editDialog?.close();
+      } catch (error) {
+        useAlert(parseAPIErrorResponse(error));
+      }
+    },
     openDeleteModal() {
       this.handleClose();
       this.showDeleteModal = true;
@@ -209,6 +231,22 @@ export default {
       />
     </woot-modal>
     <!-- Confirm Deletion -->
+    <NextDialog
+      v-if="enabledOptions['edit']"
+      ref="editDialog"
+      width="md"
+      :title="$t('WHATSAPP_MESSAGE.EDIT_TITLE')"
+      :description="
+        enabledOptions['deleteForClient']
+          ? $t('WHATSAPP_MESSAGE.EDIT_DESCRIPTION_PORTAL')
+          : $t('WHATSAPP_MESSAGE.EDIT_DESCRIPTION')
+      "
+      :confirm-button-label="$t('WHATSAPP_MESSAGE.SAVE')"
+      :disable-confirm-button="!editedContent.trim()"
+      @confirm="confirmEdit"
+    >
+      <textarea v-model="editedContent" rows="5" class="w-full !mb-0" />
+    </NextDialog>
     <woot-delete-modal
       v-if="showDeleteModal && enabledOptions['delete']"
       v-model:show="showDeleteModal"
@@ -216,7 +254,13 @@ export default {
       :on-close="closeDeleteModal"
       :on-confirm="confirmDeletion"
       :title="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.TITLE')"
-      :message="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.MESSAGE')"
+      :message="
+        enabledOptions['deleteOnWhatsapp']
+          ? $t('WHATSAPP_MESSAGE.DELETE_CONFIRMATION')
+          : enabledOptions['deleteForClient']
+            ? $t('WHATSAPP_MESSAGE.DELETE_CONFIRMATION_PORTAL')
+            : $t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.MESSAGE')
+      "
       :confirm-text="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.DELETE')"
       :reject-text="$t('CONVERSATION.CONTEXT_MENU.DELETE_CONFIRMATION.CANCEL')"
     />
@@ -300,6 +344,15 @@ export default {
           }"
           variant="icon"
           @click.stop="openReportDialog"
+        />
+        <MenuItem
+          v-if="enabledOptions['edit']"
+          :option="{
+            icon: 'edit',
+            label: $t('WHATSAPP_MESSAGE.EDIT'),
+          }"
+          variant="icon"
+          @click.stop="openEditModal"
         />
         <hr v-if="enabledOptions['delete']" />
         <MenuItem

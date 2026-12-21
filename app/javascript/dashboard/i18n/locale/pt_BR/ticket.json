@@ -252,6 +252,25 @@
       "ALL_LEVELS": "Todos os níveis"
     },
     "ACTIVITY": {
+      "ORIGIN": {
+        "LABEL": "Acesso:",
+        "INTEGRATION_ACTOR": "API de integração",
+        "BY_PROGRAM": "Feito por programa: {program}",
+        "VIA": {
+          "SESSION": "Login na tela",
+          "ACCESS_TOKEN": "Token de acesso",
+          "INTEGRATION_KEY": "Chave de integração"
+        },
+        "CLIENTS": {
+          "BROWSER": "Navegador",
+          "APP": "Aplicativo",
+          "POWERSHELL": "PowerShell",
+          "CURL": "curl",
+          "PYTHON": "Python",
+          "NODE": "Node.js",
+          "OTHER": "Outro programa"
+        }
+      },
       "EMPTY": "Nenhuma atividade registrada ainda",
       "SYSTEM": "Sistema",
       "TYPES": {
@@ -413,6 +432,8 @@
       "IN_ATTENDANCE": "Este cliente já tem um chat em andamento com {agent} (conversa #{id}). Só é possível abrir outra conversa quando esse atendimento for encerrado.",
       "IN_ATTENDANCE_OPEN": "Abrir a conversa #{id}",
       "RESOLUTION": "Resolução",
+      "CANCEL_REASON": "Motivo do cancelamento",
+      "CANCEL_REASON_EMPTY": "Motivo não informado.",
       "RESOLVE": "Resolver",
       "CLOSE": "Finalizar",
       "REOPEN": "Reabrir",

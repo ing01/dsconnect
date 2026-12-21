@@ -73,7 +73,11 @@
       "UPDATE": "Atualizar",
       "CANCEL": "Cancelar",
       "EDIT": "Editar fila",
-      "DELETE": "Excluir fila"
+      "DELETE": "Excluir fila",
+      "ATTENDANCE": {
+        "LABEL": "Prazo para atendimento (minutos)",
+        "HELP": "Tempo para um agente assumir, contado no horário de atendimento do time. Urgentes ficam sempre no topo; os demais, por vencimento. Vale para quem entrar na fila depois de salvar."
+      }
     },
     "ADD": {
       "TITLE": "Adicionar nova fila",

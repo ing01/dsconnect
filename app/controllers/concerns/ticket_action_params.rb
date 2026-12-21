@@ -23,7 +23,15 @@ module TicketActionParams
 
   def transfer_params
     params.require(:ticket).permit(:team_id, :ticket_column_id, :ticket_category_id, :status, :priority, :resolution,
-                                   :module_version, *ASSIGNEE_PARAMS).to_h.symbolize_keys
+                                   :module_version, :cancel_reason, *ASSIGNEE_PARAMS).to_h.symbolize_keys
+  end
+
+  def cancelling_by_transfer?
+    transfer_params[:status].to_s == 'cancelled' && !@ticket.cancelled?
+  end
+
+  def render_cancel_reason_required
+    render json: { error: I18n.t('tickets.cancel.reason_required') }, status: :unprocessable_entity
   end
 
   # Which parts of the parent to copy server-side. The form is authoritative for

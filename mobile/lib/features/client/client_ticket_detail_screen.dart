@@ -13,6 +13,7 @@ import '../../core/widgets/pill_label.dart';
 import 'models/client_ticket_detail.dart';
 import 'models/ticket_communication.dart';
 import 'providers/client_providers.dart';
+import 'widgets/attachment_view.dart';
 
 class ClientTicketDetailScreen extends ConsumerWidget {
   const ClientTicketDetailScreen({required this.ticketId, super.key});
@@ -250,6 +251,8 @@ class _CommunicationBubble extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(communication.body, style: TextStyle(color: colorScheme.onSurfaceVariant)),
+            if (communication.attachments.isNotEmpty) const SizedBox(height: 8),
+            for (final attachment in communication.attachments) AttachmentView(attachment: attachment),
           ],
         ),
       ),

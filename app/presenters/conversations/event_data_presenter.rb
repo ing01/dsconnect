@@ -19,6 +19,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       queue_id: queue_id,
       waiting_since: waiting_since.to_i,
       requeued_at: requeued_at.to_i,
+      queue_due_at: queue_due_at.to_i,
       **push_timestamps
     }
   end

@@ -88,7 +88,14 @@ class TicketActivity < ApplicationRecord
   MAX_VALUE_LENGTH = 10_000
   validates :previous_value, :new_value, length: { maximum: MAX_VALUE_LENGTH }, allow_nil: true
 
+  before_create :record_request_origin
   after_create_commit :ping_client, if: -> { CLIENT_MOVE_TYPES.include?(activity_type) }
+
+  # O `meta` sem a origem do acesso: IP e programa so' saem para Administrador
+  # (ver _ticket_activity.json.jbuilder).
+  def public_meta
+    meta.to_h.except('request')
+  end
 
   def push_event_data
     labels = Tickets::ActivityLabeler.new([self]).labels_for(self)
@@ -101,13 +108,19 @@ class TicketActivity < ApplicationRecord
       previous_label: labels[:previous_label],
       new_label: labels[:new_label],
       details: labels[:details],
-      meta: meta,
+      meta: public_meta,
       user: user ? { id: user.id, name: user.name, email: user.email } : nil,
       created_at: created_at.to_i
     }
   end
 
   private
+
+  def record_request_origin
+    return if Current.request_origin.blank?
+
+    self.meta = meta.to_h.merge('request' => Current.request_origin)
+  end
 
   def ping_client
     ClientNotificationsChannel.ping(ticket.requester_contact)

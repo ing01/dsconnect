@@ -1,6 +1,9 @@
 module SortHandler
   extend ActiveSupport::Concern
 
+  QUEUE_POSITION_SQL = 'COALESCE(conversations.priority, -1) = 3 DESC, conversations.queue_due_at ASC NULLS LAST, ' \
+                       'conversations.created_at ASC, conversations.id ASC'.freeze
+
   class_methods do
     def sort_on_last_activity_at(sort_direction = :desc)
       order(last_activity_at: sort_direction)
@@ -22,13 +25,12 @@ module SortHandler
       order(generate_sql_query("(waiting_since IS NULL), waiting_since #{sort_direction.to_s.upcase}, created_at ASC"))
     end
 
-    # Aba "Na fila": maior prioridade primeiro (urgente, alta, media, baixa,
-    # sem prioridade) e, dentro da mesma prioridade, quem chamou primeiro
-    # (`created_at` da conversa). Nao considera devolucao, o tempo da primeira
-    # resposta nem a ultima mensagem do contato. Mesmo criterio de
-    # `Queues#claim_next` e do `sortOnQueuePosition` do frontend.
+    # Ordem da fila: urgentes primeiro e, no restante, o prazo que vence antes
+    # (ver QueueAttendanceDeadline) - um Baixo perto de vencer passa na frente de
+    # um Alto recem-chegado. Vale para a aba "Na fila", `Queues#claim_next` e o
+    # `sortOnQueuePosition` do frontend.
     def sort_on_queue_position(_sort_direction = :asc)
-      order(generate_sql_query('priority DESC NULLS LAST, created_at ASC, id ASC'))
+      order(generate_sql_query(SortHandler::QUEUE_POSITION_SQL))
     end
 
     def last_messaged_conversations

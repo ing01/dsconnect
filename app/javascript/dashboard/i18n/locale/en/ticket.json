@@ -247,6 +247,25 @@
       "ALL_LEVELS": "All levels"
     },
     "ACTIVITY": {
+      "ORIGIN": {
+        "LABEL": "Access:",
+        "INTEGRATION_ACTOR": "Integration API",
+        "BY_PROGRAM": "Made by a program: {program}",
+        "VIA": {
+          "SESSION": "Signed in on screen",
+          "ACCESS_TOKEN": "Access token",
+          "INTEGRATION_KEY": "Integration key"
+        },
+        "CLIENTS": {
+          "BROWSER": "Browser",
+          "APP": "Mobile app",
+          "POWERSHELL": "PowerShell",
+          "CURL": "curl",
+          "PYTHON": "Python",
+          "NODE": "Node.js",
+          "OTHER": "Other program"
+        }
+      },
       "EMPTY": "No activity recorded yet",
       "SYSTEM": "System",
       "TYPES": {
@@ -386,6 +405,8 @@
       "IN_ATTENDANCE": "This customer already has a chat in progress with {agent} (conversation #{id}). Another conversation can only be opened once that one is closed.",
       "IN_ATTENDANCE_OPEN": "Open conversation #{id}",
       "RESOLUTION": "Resolution",
+      "CANCEL_REASON": "Cancellation reason",
+      "CANCEL_REASON_EMPTY": "No reason given.",
       "RESOLVE": "Resolve",
       "CLOSE": "Close",
       "REOPEN": "Reopen",

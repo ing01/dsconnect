@@ -7,6 +7,7 @@ import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
 import LowBackupCodesBanner from './components/app/LowBackupCodesBanner.vue';
 import MoodCheckInBanner from './components/app/MoodCheckInBanner.vue';
+import WhatsappDisconnectedBanner from './components/app/WhatsappDisconnectedBanner.vue';
 import vueActionCable from './helper/actionCable';
 import { isClientArea } from 'dashboard/helper/clientSession';
 import { useRouter } from 'vue-router';
@@ -46,6 +47,7 @@ export default {
     PendingEmailVerificationBanner,
     LowBackupCodesBanner,
     MoodCheckInBanner,
+    WhatsappDisconnectedBanner,
   },
   setup() {
     const router = useRouter();
@@ -199,6 +201,7 @@ export default {
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
       <LowBackupCodesBanner v-if="hideOnOnboardingView" />
       <MoodCheckInBanner v-if="hideOnOnboardingView" />
+      <WhatsappDisconnectedBanner v-if="hideOnOnboardingView" />
     </template>
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">

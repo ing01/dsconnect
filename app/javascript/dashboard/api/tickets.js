@@ -2,6 +2,9 @@
 
 import ApiClient from './ApiClient';
 
+const SUMMARY_POLL_MS = 2000;
+const SUMMARY_MAX_ATTEMPTS = 45;
+
 class TicketsAPI extends ApiClient {
   constructor() {
     super('tickets', { accountScoped: true });
@@ -68,12 +71,22 @@ class TicketsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/close_children`);
   }
 
-  summarizeConversation(id, signal) {
-    return axios.post(
-      `${this.url}/${id}/summarize_conversation`,
-      {},
-      { signal }
-    );
+  // A IA gera em segundo plano: enquanto vier `pending`, pergunta de novo.
+  async summarizeConversation(id, signal) {
+    const url = `${this.url}/${id}/summarize_conversation`;
+    let response = await axios.post(url, {}, { signal });
+
+    for (let attempt = 0; response.data?.pending; attempt += 1) {
+      if (attempt >= SUMMARY_MAX_ATTEMPTS) throw new Error('summary_timeout');
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise(resolve => {
+        setTimeout(resolve, SUMMARY_POLL_MS);
+      });
+      // eslint-disable-next-line no-await-in-loop
+      response = await axios.post(url, { waiting: true }, { signal });
+    }
+
+    return response;
   }
 
   // "Quem esta vendo": `startViewing` tambem renova a presenca.

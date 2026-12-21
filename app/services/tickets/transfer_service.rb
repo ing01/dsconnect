@@ -44,9 +44,13 @@ class Tickets::TransferService
     case target.to_s
     when 'resolved' then ticket.resolve!(user)
     when 'closed' then ticket.close!(user, resolution: attributes[:resolution], module_version: attributes[:module_version])
-    when 'cancelled' then ticket.cancel!(user)
+    when 'cancelled' then cancel_ticket
     else ticket.reopen!(user)
     end
+  end
+
+  def cancel_ticket
+    ticket.cancel!(user, reason: attributes[:cancel_reason].to_s.strip)
   end
 
   def apply_attributes

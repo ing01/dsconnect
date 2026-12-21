@@ -72,6 +72,11 @@ class Captain::TicketSummaryService < Captain::BaseTaskService
     'ticket_summary'
   end
 
+  # Sem novas tentativas e com prazo curto: um provedor lento nao pode prender o Sidekiq.
+  def llm_options
+    { request_timeout: 60, max_retries: 0 }
+  end
+
   def use_account_openai_hook?
     true
   end

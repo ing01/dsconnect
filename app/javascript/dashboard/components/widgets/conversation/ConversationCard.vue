@@ -11,6 +11,7 @@ import UnreadBadge from 'dashboard/components-next/Conversation/ConversationCard
 import SLACardLabel from './components/SLACardLabel.vue';
 import RequeuedCardLabel from './components/RequeuedCardLabel.vue';
 import QueueCardLabel from './components/QueueCardLabel.vue';
+import QueueDeadlineLabel from './components/QueueDeadlineLabel.vue';
 import VoiceCallStatus from './VoiceCallStatus.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 
@@ -50,6 +51,10 @@ const lastMessageInChat = computed(() => getLastMessage(props.chat));
 // acima pro preview, em vez da `chat.timestamp`/`last_activity_at`, que
 // tambem muda por causa de evento/etiqueta/status, nao so' mensagem).
 // Pedido da Ingrid, 2026-11-13: deixar claro o tempo que o cliente espera.
+const queueDueAt = computed(
+  () => props.chat.queueDueAt ?? props.chat.queue_due_at ?? 0
+);
+
 const waitingSinceTimestamp = computed(
   () => props.chat.waitingSince ?? props.chat.waiting_since
 );
@@ -268,6 +273,7 @@ watch(
           <UnreadBadge v-if="hasUnread" :count="unreadCount" />
         </div>
       </div>
+      <QueueDeadlineLabel :due-at="queueDueAt" class="self-start mx-2 mt-0.5" />
       <CardLabels
         v-if="showLabelsSection"
         :conversation-labels="chat.labels"

@@ -72,6 +72,7 @@ json.priority conversation.priority
 json.queue_id conversation.queue_id
 json.waiting_since conversation.waiting_since.to_i.to_i
 json.requeued_at conversation.requeued_at.to_i
+json.queue_due_at conversation.queue_due_at.to_i
 sla_applicable = conversation.account.feature_enabled?('sla') && (!conversation.respond_to?(:sla_applicable?) || conversation.sla_applicable?)
 json.sla_policy_id sla_applicable ? conversation.sla_policy_id : nil
 # A Mesa do ticket vinculado - e nao `conversation.team` (recurso nativo do
