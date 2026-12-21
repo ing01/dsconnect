@@ -9,6 +9,15 @@
 // card, então os dois precisam ficar em sincronia.
 export const PRINCIPAL_ENTRIES = [
   {
+    id: 'client-br-dates-2026-12-21',
+    date: '21 de dezembro de 2026',
+    isoDate: '2026-12-21',
+    type: 'improvement',
+    title: 'Datas no padrão brasileiro',
+    description:
+      'As datas e horas do Portal agora aparecem como dia/mês/ano (por exemplo, 07/12/2026) e as horas no formato de 24 horas, em todas as telas: tickets, manifestações, notificações e chat.',
+  },
+  {
     id: 'client-my-tickets-2026-12-08',
     date: '8 de dezembro de 2026',
     isoDate: '2026-12-08',
