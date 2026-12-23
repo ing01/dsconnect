@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'client-access-visibility-saved-2026-12-23',
+    date: '23 de dezembro de 2026',
+    isoDate: '2026-12-23',
+    platform: 'web',
+    type: 'fix',
+    title: 'Visibilidade do acesso do cliente agora aparece salva',
+    description:
+      'Na aba Contatos da empresa, a opção "O que ele enxerga" do acesso à Área do Cliente era salva, mas ao reabrir sempre aparecia a primeira opção. A lista agora é atualizada depois de salvar e mostra a permissão real.',
+  },
+  {
     id: 'internal-chat-photo-viewer-2026-12-22',
     date: '22 de dezembro de 2026',
     isoDate: '2026-12-22',
