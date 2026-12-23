@@ -94,8 +94,7 @@ const openContact = contactId => {
 
 const aoSalvarAcesso = () => {
   contactForAccess.value = null;
-  // A lista e relida para o selo refletir o que acabou de mudar.
-  emit('search', searchQuery.value.trim());
+  // A lista e relida (pelo pai) para o selo e a visibilidade refletirem o que mudou.
   emit('refreshContacts');
 };
 

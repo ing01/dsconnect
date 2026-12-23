@@ -163,6 +163,11 @@ const loadCompanyContactsPage = async page => {
   await companiesStore.getCompanyContacts(companyId.value, page);
 };
 
+// Depois de salvar o acesso a Area do Cliente a lista precisa ser relida; sem isso o
+// contato continua com os dados antigos e a visibilidade parece nao ter sido salva.
+const refreshCompanyContacts = () =>
+  loadCompanyContactsPage(Number(companyContactsMeta.value.page || 1));
+
 const openDeleteCompanyDialog = () => {
   confirmDeleteDialogRef.value?.dialogRef.open();
 };
@@ -412,6 +417,7 @@ onBeforeUnmount(() => {
         @confirm-contact-selection="handleConfirmContactSelection"
         @create-contact="openCreateContactDialog"
         @search="handleContactSearch"
+        @refresh-contacts="refreshCompanyContacts"
         @select-contact="contact => (selectedCandidate = contact)"
         @remove-contact="handleRemoveContact"
         @update:current-page="loadCompanyContactsPage"
