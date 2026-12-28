@@ -5,6 +5,7 @@ import { format, parseISO } from 'date-fns';
 import { formatMesaName } from 'dashboard/helper/mesaName';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { removedOriginLabel } from 'dashboard/helper/ticketOrigin';
+import { canFlagPhoneCall } from '../../helpers/phoneCall';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TicketSelect from '../TicketSelect.vue';
@@ -226,6 +227,14 @@ const onCompileModules = values =>
 const onCompileDll = checked =>
   emit('updateProperty', { compile_dll: !!checked });
 
+// Atendimento por telefone: so' na Mesa de Suporte (ou em ticket ja marcado, para a
+// marca nao ficar presa se a Mesa mudar).
+const showPhoneCall = computed(() =>
+  canFlagPhoneCall(props.ticket.team_name, props.ticket.phone_call)
+);
+const onPhoneCall = checked =>
+  emit('updateProperty', { phone_call: !!checked });
+
 // "Atribuir a mim" so aparece onde faz sentido: a pessoa pode editar o ticket, ainda
 // nao e a responsavel daquele nivel e esta habilitada nele (a mesma regra que o
 // servidor valida - no Nivel 2 em diante, so quem foi habilitado naquele nivel).
@@ -334,6 +343,28 @@ const onCustomListAttribute = (key, text) =>
         :aria-label="t('TICKET.FORM.PRIORITY.LABEL')"
         @update:model-value="onPriority"
       />
+    </TicketPropertyRow>
+
+    <!-- Ticket para atender o cliente por ligacao (Mesa de Suporte). -->
+    <TicketPropertyRow
+      v-if="showPhoneCall"
+      :label="t('TICKET.PHONE_CALL.LABEL')"
+    >
+      <label class="flex items-center gap-2 text-sm text-n-slate-12">
+        <input
+          type="checkbox"
+          :checked="!!ticket.phone_call"
+          :disabled="!canUpdate"
+          data-testid="phone-call-checkbox"
+          :aria-label="t('TICKET.PHONE_CALL.LABEL')"
+          @change="onPhoneCall($event.target.checked)"
+        />
+        {{
+          ticket.phone_call
+            ? t('TICKET.PHONE_CALL.YES')
+            : t('TICKET.PHONE_CALL.NO')
+        }}
+      </label>
     </TicketPropertyRow>
 
     <TicketPropertyRow :label="t('TICKET.DETAIL.PROPERTIES.STATUS')">

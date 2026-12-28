@@ -74,7 +74,9 @@ class TicketActivity < ApplicationRecord
     observation_changed: 45,
     # A conversa vinculada foi apagada: o vinculo some junto, e este registro e' o
     # que sobra para saber de qual chat o ticket veio.
-    conversation_deleted: 46
+    conversation_deleted: 46,
+    # O ticket foi marcado (ou desmarcado) como atendimento por telefone.
+    phone_call_changed: 47
   }
 
   # Mudancas de Mesa que o cliente ve como notificacao (ver

@@ -48,6 +48,7 @@ const {
   membersForLevel,
   requiresAttachment,
   isDevMesa,
+  isSupportMesa,
   isValid,
   toPayload,
   resetForNext,
@@ -299,6 +300,26 @@ defineExpose({ resetForNext });
         />
       </label>
     </div>
+
+    <!-- Ticket para atender o cliente por ligacao: so' na Mesa de Suporte. -->
+    <label
+      v-if="isSupportMesa"
+      class="flex items-start gap-2 text-sm text-n-slate-12"
+      data-testid="phone-call-field"
+    >
+      <input
+        v-model="form.phoneCall"
+        type="checkbox"
+        class="mt-0.5"
+        data-testid="phone-call-checkbox"
+      />
+      <span class="flex flex-col">
+        <span class="font-medium">{{ t('TICKET.PHONE_CALL.LABEL') }}</span>
+        <span class="text-xs text-n-slate-11">
+          {{ t('TICKET.PHONE_CALL.HINT') }}
+        </span>
+      </span>
+    </label>
 
     <!-- So' aparece quando a Mesa escolhida tem o Modulo de Desenvolvimento
          ligado - em qualquer outra Mesa este bloco nao existe, nenhum campo

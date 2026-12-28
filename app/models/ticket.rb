@@ -194,6 +194,7 @@ class Ticket < ApplicationRecord
     'scheduled_at' => :scheduled_at_changed,
     'description' => :description_changed,
     'observation' => :observation_changed,
+    'phone_call' => :phone_call_changed,
     'resolution' => :resolution_changed,
     'ticket_complexity_id' => :complexity_changed,
     'assignee_2_id' => :assignee_level_changed,
@@ -480,7 +481,8 @@ class Ticket < ApplicationRecord
       company_id: company_id, contact_id: contact_id,
       team_id: team_id, ticket_column_id: ticket_column_id,
       ticket_category_id: ticket_category_id, ticket_category_name: ticket_category&.name,
-      priority: priority, assignee_id: assignee_id, parent_id: parent_id
+      priority: priority, assignee_id: assignee_id, parent_id: parent_id,
+      phone_call: (true if phone_call)
     }.compact
   end
 

@@ -78,6 +78,8 @@ module TicketActionParams
                                    # Chave (DM-123) de um card que ja existe no Jira, informada na aba
                                    # Desenvolvimento no lugar de abrir um ticket na Mesa de Desenvolvimento.
                                    :jira_key,
+                                   # Ticket para atendimento por telefone (Suporte): so' um selo e um filtro.
+                                   :phone_call,
                                    *ASSIGNEE_PARAMS, follower_ids: [], compile_modules: [], custom_attributes: {})
   end
 end

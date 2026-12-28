@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { isSupportTeamName } from '../helpers/phoneCall';
 
 // The state behind the single creation form, shared by all three entry points
 // (Kanban, Conversation, child ticket). The form component stays a layout.
@@ -29,6 +30,8 @@ export function useTicketCreation(context) {
     // A Complexidade. Opcional ao abrir - a exigencia e no fechamento -, e
     // filtrada pela Mesa.
     ticketComplexityId: null,
+    // Atendimento por telefone: so' existe na Mesa de Suporte (`isSupportMesa`).
+    phoneCall: false,
     // Modulo de Desenvolvimento - so' aparecem/valem quando `isDevMesa` e'
     // verdadeiro; em qualquer outra Mesa ficam `null`/vazios e nunca chegam
     // ao payload por conta propria (`toPayload` abaixo decide).
@@ -99,6 +102,11 @@ export function useTicketCreation(context) {
     () =>
       store.getters['teams/getTeam'](form.value.teamId)
         ?.development_module_enabled === true
+  );
+
+  // A Mesa de Suporte e' a unica que mostra "Atendimento por telefone".
+  const isSupportMesa = computed(() =>
+    isSupportTeamName(store.getters['teams/getTeam'](form.value.teamId)?.name)
   );
 
   // Quem pode ser responsavel de um nivel. Mesma regra do
@@ -305,6 +313,11 @@ export function useTicketCreation(context) {
     ...assigneePayload(),
     follower_ids: form.value.followerIds,
     parent_id: form.value.parentId || null,
+    // Trocar de Mesa depois de marcar nao pode levar a marca junto: so' vai se a
+    // Mesa escolhida for a de Suporte.
+    ...(isSupportMesa.value && form.value.phoneCall
+      ? { phone_call: true }
+      : {}),
     // So' uma Mesa com o Modulo de Desenvolvimento ligado manda esses dois -
     // nas demais eles nem aparecem no payload, exatamente como hoje.
     ...(isDevMesa.value
@@ -327,6 +340,7 @@ export function useTicketCreation(context) {
       ticketCategoryId: null,
       followerIds: [],
       parentId: null,
+      phoneCall: false,
       developmentType: null,
       devFeature: '',
       devRetrabalho: false,
@@ -356,6 +370,7 @@ export function useTicketCreation(context) {
     membersForLevel,
     requiresAttachment,
     isDevMesa,
+    isSupportMesa,
     isValid,
     toPayload,
     resetForNext,

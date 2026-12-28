@@ -424,6 +424,7 @@ export default {
       v-if="
         !compact ||
         ticket.blocked ||
+        ticket.phone_call ||
         hasChildCompleted ||
         showWithoutParent ||
         (ticket.status && ticket.status !== 'open')
@@ -452,6 +453,17 @@ export default {
         color="amber"
         compact
       />
+      <!-- Ticket para atender por ligacao (Suporte): o selo aparece ate no card
+           compacto, porque e' o que a equipe procura no quadro. -->
+      <span
+        v-if="ticket.phone_call"
+        class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium border rounded-md border-n-blue-6 bg-n-blue-3 text-n-blue-11"
+        :title="$t('TICKET.PHONE_CALL.BADGE_TITLE')"
+        data-testid="phone-call-badge"
+      >
+        <Icon icon="i-lucide-phone" class="size-3" />
+        {{ $t('TICKET.PHONE_CALL.BADGE') }}
+      </span>
       <WootLabel
         v-if="showWithoutParent"
         :label="$t('TICKET.BACKLOG.NO_PARENT')"

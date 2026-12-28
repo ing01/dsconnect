@@ -75,7 +75,8 @@ RSpec.describe TicketActivity do
         checklist_item_reopened: 43,
         resolution_changed: 44,
         observation_changed: 45,
-        conversation_deleted: 46
+        conversation_deleted: 46,
+        phone_call_changed: 47
       )
     }
   end

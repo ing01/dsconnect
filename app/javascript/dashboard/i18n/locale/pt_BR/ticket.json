@@ -7,6 +7,16 @@
       "PLACEHOLDER": "Ex.: DS Vendas: 2026.12.3",
       "CONFIRM": "Finalizar ticket"
     },
+    "PHONE_CALL": {
+      "LABEL": "Atendimento por telefone",
+      "HINT": "Marque quando este ticket é para atender o cliente por ligação.",
+      "BADGE": "Ligação",
+      "BADGE_TITLE": "Atendimento por telefone",
+      "FILTER": "Só atendimentos por telefone",
+      "FILTER_BOARD": "Ligações",
+      "YES": "Sim",
+      "NO": "Não"
+    },
     "BULK": {
       "TITLE": "Ações em lote",
       "SELECT_PAGE": "Selecionar todos os tickets desta página",
@@ -287,6 +297,7 @@
         "CONVERSATION_LINKED": "{actor} vinculou uma conversa",
         "CONVERSATION_UNLINKED": "{actor} desvinculou uma conversa",
         "CONVERSATION_DELETED": "{actor} apagou a conversa vinculada",
+        "PHONE_CALL_CHANGED": "{actor} alterou o atendimento por telefone",
         "TRANSFERRED": "{actor} transferiu o ticket",
         "PARENT_CHANGED": "{actor} alterou o ticket pai",
         "CHILD_CREATED": "{actor} criou um ticket filho",
@@ -320,6 +331,7 @@
         "CONVERSATION_LINKED": "Conversa vinculada",
         "CONVERSATION_UNLINKED": "Conversa desvinculada",
         "CONVERSATION_DELETED": "Conversa apagada",
+        "PHONE_CALL_CHANGED": "Ticket alterado",
         "CREATED": "Ticket criado",
         "CUSTOMER_COMMUNICATION_SENT": "Comunicação enviada",
         "DUPLICATED": "Ticket duplicado",
@@ -375,6 +387,7 @@
         "SCHEDULED_AT_CHANGED": "Data de agendamento",
         "DESCRIPTION_CHANGED": "Descrição",
         "OBSERVATION_CHANGED": "Observação",
+        "PHONE_CALL_CHANGED": "Atendimento por telefone",
         "RESOLUTION_CHANGED": "Resolução",
         "COMPLEXITY_CHANGED": "Complexidade",
         "ASSIGNEE_LEVEL_CHANGED": "Responsável (nível)",

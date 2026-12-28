@@ -70,3 +70,34 @@ describe('ticketMatchesFilters - Sem responsavel', () => {
     expect(ticketMatchesFilters(none, { assigneeIds: [] })).toBe(true);
   });
 });
+
+describe('ticketMatchesFilters - atendimento por telefone', () => {
+  const ligacao = { id: 1, phone_call: true };
+  const normal = { id: 2, phone_call: false };
+  const antigo = { id: 3 };
+
+  it('mostra todos por padrao', () => {
+    expect(ticketMatchesFilters(ligacao, {})).toBe(true);
+    expect(ticketMatchesFilters(normal, {})).toBe(true);
+    expect(ticketMatchesFilters(normal, { phoneCallOnly: false })).toBe(true);
+  });
+
+  it('com o filtro ligado, so mostra os de ligacao', () => {
+    const filters = { phoneCallOnly: true };
+
+    expect(ticketMatchesFilters(ligacao, filters)).toBe(true);
+    expect(ticketMatchesFilters(normal, filters)).toBe(false);
+    expect(ticketMatchesFilters(antigo, filters)).toBe(false);
+  });
+
+  it('soma com os outros filtros: ligacao E o agente escolhido', () => {
+    const filters = { phoneCallOnly: true, assigneeIds: [9] };
+
+    expect(ticketMatchesFilters({ ...ligacao, assignee_id: 9 }, filters)).toBe(
+      true
+    );
+    expect(ticketMatchesFilters({ ...ligacao, assignee_id: 4 }, filters)).toBe(
+      false
+    );
+  });
+});

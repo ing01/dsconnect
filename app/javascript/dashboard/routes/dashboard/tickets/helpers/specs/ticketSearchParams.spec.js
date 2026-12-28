@@ -24,4 +24,13 @@ describe('toSearchParams', () => {
     expect(params.company_sub_niche_id).toBeUndefined();
     expect(params.company_classification_level).toBeUndefined();
   });
+
+  it('leva o filtro de atendimento por telefone para a API', () => {
+    expect(toSearchParams({ phoneCall: true }).phone_call).toBe(true);
+  });
+
+  it('sem marcar o filtro de ligacao, nao manda o parametro', () => {
+    expect(toSearchParams({ phoneCall: false }).phone_call).toBeUndefined();
+    expect(toSearchParams({}).phone_call).toBeUndefined();
+  });
 });

@@ -16,6 +16,7 @@ import TicketMesaSelector from '../components/TicketMesaSelector.vue';
 import TicketSortMenu from '../components/TicketSortMenu.vue';
 import { readSortPreference, writeSortPreference } from '../helpers/ticketSort';
 import { openInWorkspaceTab } from '../helpers/openInWorkspaceTab';
+import { isSupportTeamName } from '../helpers/phoneCall';
 import {
   agentFilterSettings,
   agentsWithTickets,
@@ -76,6 +77,8 @@ export default {
       selectedTeamId: null,
       selectedAgentIds: [],
       quickSearch: '',
+      // "Ligacoes": mostra no quadro so' os tickets de atendimento por telefone.
+      phoneCallOnly: false,
       sort: null,
       // Any Estagio can be hidden from the board (TicketColumn#hidden,
       // Configuracoes > Estagios) - "Finalizado" is not a special case
@@ -94,6 +97,11 @@ export default {
     }),
     selectedBoard() {
       return this.selectedTeamId ? this.board(this.selectedTeamId) : null;
+    },
+    // O botao "Ligacoes" so' existe na Mesa de Suporte.
+    isSupportBoard() {
+      const team = this.teams.find(item => item.id === this.selectedTeamId);
+      return isSupportTeamName(team?.name);
     },
     // A pessoa logada primeiro, e os demais por nome.
     mesaAgents() {
@@ -139,6 +147,9 @@ export default {
         teamId
       );
       this.quickSearch = '';
+      // O filtro de ligacoes nao acompanha a troca de Mesa: numa Mesa sem o botao
+      // ele ficaria ligado e escondido, sem como desfazer.
+      this.phoneCallOnly = false;
       // Sorting is remembered per Mesa, so it is reloaded rather than cleared.
       this.sort = readSortPreference(this.currentAccountId, teamId);
       this.loadMesa(teamId);
@@ -423,6 +434,21 @@ export default {
           @click="toggleDensity"
         />
 
+        <!-- Atendimentos por telefone (Suporte): liga e desliga o recorte do quadro. -->
+        <NextButton
+          v-if="isSupportBoard"
+          icon="i-lucide-phone"
+          :faded="!phoneCallOnly"
+          :solid="phoneCallOnly"
+          blue
+          size="sm"
+          class="flex-shrink-0"
+          data-testid="phone-call-filter"
+          :aria-pressed="phoneCallOnly"
+          :label="$t('TICKET.PHONE_CALL.FILTER_BOARD')"
+          @click="phoneCallOnly = !phoneCallOnly"
+        />
+
         <NextButton
           icon="i-lucide-octagon-pause"
           faded
@@ -472,7 +498,11 @@ export default {
       :account-id="currentAccountId"
       :team-id="selectedTeamId"
       :agents="mesaAgents"
-      :filters="{ assigneeIds: selectedAgentIds, query: quickSearch }"
+      :filters="{
+        assigneeIds: selectedAgentIds,
+        query: quickSearch,
+        phoneCallOnly,
+      }"
       :sort="sort"
       :compact="isCompact"
       class="flex-1 min-h-0 min-w-0"

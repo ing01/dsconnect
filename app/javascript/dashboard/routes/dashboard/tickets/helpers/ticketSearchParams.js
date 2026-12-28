@@ -40,4 +40,6 @@ export const toSearchParams = (filters = {}) => ({
   uncategorized: filters.uncategorized || undefined,
   due_after: filters.dueAfter || undefined,
   due_before: filters.dueBefore || undefined,
+  // So' os tickets de atendimento por telefone (Suporte).
+  phone_call: filters.phoneCall || undefined,
 });

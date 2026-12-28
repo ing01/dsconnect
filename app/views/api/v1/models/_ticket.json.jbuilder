@@ -77,6 +77,9 @@ json.blocked_by do
   end
 end
 json.jira_key resource.jira_key
+# Ticket para atendimento por telefone (Suporte). No partial enxuto porque o cartao
+# do Kanban e a listagem mostram o selo sem uma segunda consulta.
+json.phone_call resource.phone_call
 json.parent_id resource.parent_id
 # Selo "filho concluido" no cartao do Kanban: um ticket filho de desenvolvimento
 # foi concluido e o analista do pai ainda nao deu o visto.

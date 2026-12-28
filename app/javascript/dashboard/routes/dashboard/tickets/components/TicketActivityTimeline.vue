@@ -26,6 +26,7 @@ const ACTIVITY_ICONS = {
   conversation_linked: 'i-lucide-link',
   conversation_unlinked: 'i-lucide-unlink',
   conversation_deleted: 'i-lucide-message-square-x',
+  phone_call_changed: 'i-lucide-phone',
   blocked: 'i-lucide-octagon-pause',
   unblocked: 'i-lucide-play',
   automation_note: 'i-lucide-zap',

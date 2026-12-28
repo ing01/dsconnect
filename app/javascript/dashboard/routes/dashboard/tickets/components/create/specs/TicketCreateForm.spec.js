@@ -343,6 +343,59 @@ describe('TicketCreateForm', () => {
       });
     });
 
+    describe('atendimento por telefone', () => {
+      const campo = wrapper =>
+        wrapper.find('[data-testid="phone-call-checkbox"]');
+
+      it('so aparece na Mesa de Suporte', async () => {
+        TEAMS_BY_ID[1] = { name: 'Suporte' };
+        TEAMS_BY_ID[2] = { name: 'Comercial' };
+
+        expect(campo(await mountForm({ teamId: 1 })).exists()).toBe(true);
+        expect(campo(await mountForm({ teamId: 2 })).exists()).toBe(false);
+      });
+
+      it('manda phone_call quando marcado na Mesa de Suporte', async () => {
+        TEAMS_BY_ID[1] = { name: 'Suporte' };
+        const wrapper = await mountForm({ teamId: 1 });
+        await fill(wrapper);
+        await campo(wrapper).setValue(true);
+
+        await wrapper.find('form').trigger('submit');
+
+        expect(wrapper.emitted('submit')[0][0].ticket.phone_call).toBe(true);
+      });
+
+      it('nao manda o campo quando nao foi marcado', async () => {
+        TEAMS_BY_ID[1] = { name: 'Suporte' };
+        const wrapper = await mountForm({ teamId: 1 });
+        await fill(wrapper);
+
+        await wrapper.find('form').trigger('submit');
+
+        expect(wrapper.emitted('submit')[0][0].ticket).not.toHaveProperty(
+          'phone_call'
+        );
+      });
+
+      it('a marca nao viaja se a Mesa deixou de ser a de Suporte', async () => {
+        TEAMS_BY_ID[1] = { name: 'Suporte' };
+        TEAMS_BY_ID[2] = { name: 'Comercial' };
+        const wrapper = await mountForm({ teamId: 1 });
+        await fill(wrapper);
+        await campo(wrapper).setValue(true);
+        await choose(wrapper, CAMPO.mesa, '2');
+        await flushPromises();
+        await choose(wrapper, CAMPO.categoria, '200');
+
+        await wrapper.find('form').trigger('submit');
+
+        expect(wrapper.emitted('submit')[0][0].ticket).not.toHaveProperty(
+          'phone_call'
+        );
+      });
+    });
+
     it('sends no assignee when none was chosen', async () => {
       const wrapper = await mountForm({ teamId: 1 });
       await fill(wrapper);

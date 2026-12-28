@@ -122,7 +122,7 @@ module TicketBroadcastable
       ticket_complexity_id: ticket_complexity_id,
       # Vai junto para o contador da Triagem no menu lateral saber que a fila
       # mudou sem ter de perguntar ao servidor a cada evento de ticket.
-      pending_triage: pending_triage
+      pending_triage: pending_triage, phone_call: phone_call # o selo de ligacao muda ao vivo
     }
   end
 

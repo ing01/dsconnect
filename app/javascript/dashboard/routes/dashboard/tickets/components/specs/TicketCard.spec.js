@@ -213,6 +213,33 @@ describe('TicketCard menu', () => {
   });
 });
 
+describe('TicketCard - atendimento por telefone', () => {
+  const badge = wrapper => wrapper.find('[data-testid="phone-call-badge"]');
+
+  it('mostra o selo de ligacao quando o ticket e de atendimento por telefone', () => {
+    const wrapper = mountCard({ ticket: ticket({ phone_call: true }) });
+
+    expect(badge(wrapper).exists()).toBe(true);
+    expect(badge(wrapper).text()).toContain('TICKET.PHONE_CALL.BADGE');
+  });
+
+  it('nao mostra o selo em ticket comum', () => {
+    expect(badge(mountCard()).exists()).toBe(false);
+    expect(
+      badge(mountCard({ ticket: ticket({ phone_call: false }) })).exists()
+    ).toBe(false);
+  });
+
+  it('o selo tambem aparece no cartao compacto', () => {
+    const wrapper = mountCard({
+      ticket: ticket({ phone_call: true }),
+      compact: true,
+    });
+
+    expect(badge(wrapper).exists()).toBe(true);
+  });
+});
+
 describe('TicketCard compacto', () => {
   const comSprint = () =>
     ticket({ sprint_name: 'Sprint 7', due_date: '2099-01-02T10:00:00Z' });

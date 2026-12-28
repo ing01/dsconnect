@@ -36,6 +36,7 @@ class TicketFinder
     result = filter_by_contact(result)
     result = filter_by_impediment(result)
     result = filter_by_triage(result)
+    result = filter_by_phone_call(result)
     filter_by_date_and_text(result)
   end
 
@@ -74,6 +75,14 @@ end
     return relation if params[:pending_triage].nil? || params[:pending_triage] == ''
 
     ActiveModel::Type::Boolean.new.cast(params[:pending_triage]) ? relation.pending_triage : relation.triaged
+  end
+
+  # Os tickets de atendimento por telefone. Ausente o parametro, a listagem nao muda;
+  # `false` pede so' os que NAO sao de ligacao (nao e' o mesmo que ausente).
+  def filter_by_phone_call(relation)
+    return relation if params[:phone_call].nil? || params[:phone_call] == ''
+
+    relation.where(phone_call: ActiveModel::Type::Boolean.new.cast(params[:phone_call]))
   end
 
   def filter_by_impediment(relation)

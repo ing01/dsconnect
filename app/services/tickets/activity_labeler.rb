@@ -25,7 +25,8 @@ class Tickets::ActivityLabeler
     'merged_into' => :ticket_number, 'child_created' => :ticket_number,
     'duplicated' => :ticket_number,
     'due_date_changed' => :datetime, 'scheduled_at_changed' => :datetime,
-    'sla_hours_added' => :datetime
+    'sla_hours_added' => :datetime,
+    'phone_call_changed' => :boolean
   }.freeze
 
   # Chave de `meta.changes` (Transferencia) e de `meta` (Criacao) -> tipo do valor.
@@ -113,6 +114,7 @@ class Tickets::ActivityLabeler
     when :priority then PRIORITY_LABELS[value.to_s] || value.to_s
     when :status then STATUS_LABELS[value.to_s] || value.to_s
     when :datetime then format_time(value)
+    when :boolean then ActiveModel::Type::Boolean.new.cast(value) ? 'Sim' : 'Não'
     when :ticket_number then "##{value}"
     when :ticket_id then ticket_label(value)
     else
@@ -173,6 +175,7 @@ class Tickets::ActivityLabeler
 
       rows << { label: FIELD_NAMES[field], previous: nil, new: format_value(kind, value) }
     end
+    rows << { label: 'Atendimento por telefone', previous: nil, new: 'Sim' } if meta['phone_call']
     rows
   end
 

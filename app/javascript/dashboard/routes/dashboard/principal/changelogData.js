@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-phone-call-flag-2026-12-28',
+    date: '28 de dezembro de 2026',
+    isoDate: '2026-12-28',
+    platform: 'web',
+    type: 'feature',
+    title: 'Ticket de atendimento por telefone no Suporte',
+    description:
+      'Na Mesa de Suporte, o ticket agora pode ser marcado como "Atendimento por telefone", ao criar ou depois, nas propriedades do ticket. O quadro mostra o selo "Ligação" no cartão, o botão "Ligações" mostra só esses tickets, e a Busca detalhada ganhou o filtro "Só atendimentos por telefone". A marcação aparece no Histórico do ticket.',
+  },
+  {
     id: 'ticket-deleted-conversation-origin-2026-12-28',
     date: '28 de dezembro de 2026',
     isoDate: '2026-12-28',

@@ -77,6 +77,8 @@ const emptySelection = () => ({
   // Lacunas e prazo (usados para achar o que falta no painel em lote).
   unassigned: false,
   uncategorized: false,
+  // Atendimento por telefone (Suporte).
+  phoneCall: false,
   dueAfter: '',
   dueBefore: '',
 });
@@ -715,6 +717,14 @@ onMounted(() => {
         <label class="flex items-center gap-2 text-sm text-n-slate-11">
           <input v-model="draft.uncategorized" type="checkbox" />
           {{ t('TICKET.BULK.FILTERS.UNCATEGORIZED') }}
+        </label>
+        <label class="flex items-center gap-2 text-sm text-n-slate-11">
+          <input
+            v-model="draft.phoneCall"
+            type="checkbox"
+            data-testid="filter-phone-call"
+          />
+          {{ t('TICKET.PHONE_CALL.FILTER') }}
         </label>
       </div>
 

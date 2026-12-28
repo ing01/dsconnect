@@ -49,6 +49,10 @@ export function ticketMatchesFilters(ticket, filters = {}) {
   if (filters.categoryId && ticket.ticket_category_id !== filters.categoryId) {
     return false;
   }
+  // "So' ligacoes" no quadro: esconde os tickets que nao sao de atendimento por telefone.
+  if (filters.phoneCallOnly && !ticket.phone_call) {
+    return false;
+  }
   if (filters.query) {
     const query = filters.query.trim().toLowerCase();
     if (query) {

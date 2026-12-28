@@ -7,6 +7,16 @@
       "PLACEHOLDER": "E.g.: DS Vendas: 2026.12.3",
       "CONFIRM": "Finish ticket"
     },
+    "PHONE_CALL": {
+      "LABEL": "Phone call service",
+      "HINT": "Check this when the ticket is to serve the customer by phone.",
+      "BADGE": "Call",
+      "BADGE_TITLE": "Phone call service",
+      "FILTER": "Phone call tickets only",
+      "FILTER_BOARD": "Calls",
+      "YES": "Yes",
+      "NO": "No"
+    },
     "BULK": {
       "TITLE": "Bulk actions",
       "SELECT_PAGE": "Select all tickets on this page",
@@ -282,6 +292,7 @@
         "CONVERSATION_LINKED": "{actor} linked a conversation",
         "CONVERSATION_UNLINKED": "{actor} unlinked a conversation",
         "CONVERSATION_DELETED": "{actor} deleted the linked conversation",
+        "PHONE_CALL_CHANGED": "{actor} changed the phone call flag",
         "TRANSFERRED": "{actor} transferred the ticket",
         "PARENT_CHANGED": "{actor} changed the parent ticket",
         "CHILD_CREATED": "{actor} created a child ticket",
@@ -315,6 +326,7 @@
         "CONVERSATION_LINKED": "Conversation linked",
         "CONVERSATION_UNLINKED": "Conversation unlinked",
         "CONVERSATION_DELETED": "Conversation deleted",
+        "PHONE_CALL_CHANGED": "Ticket updated",
         "CREATED": "Ticket created",
         "CUSTOMER_COMMUNICATION_SENT": "Message sent",
         "DUPLICATED": "Ticket duplicated",
@@ -344,6 +356,7 @@
         "COLUMN_CHANGED": "Stage",
         "COMPANY_CHANGED": "Company",
         "CONTACT_CHANGED": "Requester",
+        "PHONE_CALL_CHANGED": "Phone call",
         "FOLLOWER_ADDED": "Followers",
         "FOLLOWER_REMOVED": "Followers",
         "PARENT_CHANGED": "Parent ticket",
