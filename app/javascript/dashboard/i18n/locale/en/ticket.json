@@ -13,9 +13,7 @@
       "BADGE": "Call",
       "BADGE_TITLE": "Phone call service",
       "FILTER": "Phone call tickets only",
-      "FILTER_BOARD": "Calls",
-      "YES": "Yes",
-      "NO": "No"
+      "FILTER_BOARD": "Calls"
     },
     "BULK": {
       "TITLE": "Bulk actions",

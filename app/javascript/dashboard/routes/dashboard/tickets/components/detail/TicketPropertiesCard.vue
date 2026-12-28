@@ -350,21 +350,14 @@ const onCustomListAttribute = (key, text) =>
       v-if="showPhoneCall"
       :label="t('TICKET.PHONE_CALL.LABEL')"
     >
-      <label class="flex items-center gap-2 text-sm text-n-slate-12">
-        <input
-          type="checkbox"
-          :checked="!!ticket.phone_call"
-          :disabled="!canUpdate"
-          data-testid="phone-call-checkbox"
-          :aria-label="t('TICKET.PHONE_CALL.LABEL')"
-          @change="onPhoneCall($event.target.checked)"
-        />
-        {{
-          ticket.phone_call
-            ? t('TICKET.PHONE_CALL.YES')
-            : t('TICKET.PHONE_CALL.NO')
-        }}
-      </label>
+      <input
+        type="checkbox"
+        :checked="!!ticket.phone_call"
+        :disabled="!canUpdate"
+        data-testid="phone-call-checkbox"
+        :aria-label="t('TICKET.PHONE_CALL.LABEL')"
+        @change="onPhoneCall($event.target.checked)"
+      />
     </TicketPropertyRow>
 
     <TicketPropertyRow :label="t('TICKET.DETAIL.PROPERTIES.STATUS')">

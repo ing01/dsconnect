@@ -13,9 +13,7 @@
       "BADGE": "Ligação",
       "BADGE_TITLE": "Atendimento por telefone",
       "FILTER": "Só atendimentos por telefone",
-      "FILTER_BOARD": "Ligações",
-      "YES": "Sim",
-      "NO": "Não"
+      "FILTER_BOARD": "Ligações"
     },
     "BULK": {
       "TITLE": "Ações em lote",
