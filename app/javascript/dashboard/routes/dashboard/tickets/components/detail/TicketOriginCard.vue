@@ -6,6 +6,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
+import { removedOriginLabel } from 'dashboard/helper/ticketOrigin';
 import TicketPropertyRow from './TicketPropertyRow.vue';
 
 const props = defineProps({
@@ -39,7 +40,12 @@ const conversation = computed(() => (props.ticket.conversations || [])[0]);
 // is simply manual rather than a channel. The inbox name is preferred when set,
 // since that is what agents actually call it.
 const origin = computed(() => {
-  if (!conversation.value) return t('TICKET.DETAIL.ORIGIN.MANUAL');
+  if (!conversation.value) {
+    return (
+      removedOriginLabel(props.ticket.origin_conversation, t) ||
+      t('TICKET.DETAIL.ORIGIN.MANUAL')
+    );
+  }
 
   const channel = conversation.value.channel;
   return (

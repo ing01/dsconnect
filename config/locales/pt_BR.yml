@@ -398,6 +398,7 @@ pt_BR:
       feature_not_enabled: SAML não está habilitado para esta conta
       sso_not_enabled: O SSO via SAML não está habilitado para esta instalação
     conversations:
+      linked_to_ticket: 'Esta conversa está ligada a um ticket e não pode ser excluída. Cancele a conversa em vez de excluir.'
       unread_counts:
         feature_not_enabled: O recurso de contagem de conversas não lidas não está habilitado para esta conta
     data_import:

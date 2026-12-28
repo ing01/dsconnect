@@ -381,6 +381,24 @@ class Ticket < ApplicationRecord
     )
   end
 
+  # O chat de onde o ticket veio quando ele ja nao esta vinculado a nenhum: a
+  # conversa foi apagada ou desvinculada. Sai do primeiro registro de vinculo, que
+  # guarda o numero e a caixa de entrada - assim vale tambem para os tickets antigos.
+  # `nil` enquanto houver conversa vinculada, ou se o ticket nunca teve uma.
+  def origin_conversation_info
+    return if ticket_conversations.any?
+
+    linked = ticket_activities.where(activity_type: :conversation_linked).order(:id).first
+    return if linked.blank?
+
+    unlinked = ticket_activities.exists?(activity_type: :conversation_unlinked, new_value: linked.new_value)
+    {
+      display_id: linked.new_value.to_s.delete('#').to_i,
+      inbox_name: linked.meta.to_h.dig('details', 'Caixa de entrada'),
+      removed: unlinked ? 'unlinked' : 'deleted'
+    }
+  end
+
   private
 
   # Roda em TODO caminho que cria um ticket (criacao normal, ticket filho,

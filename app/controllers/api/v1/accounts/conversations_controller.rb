@@ -191,11 +191,19 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def destroy
     authorize @conversation, :destroy?
+    # Apagar leva o historico junto e solta o chat do ticket: uma conversa ligada
+    # a um ticket so' pode ser cancelada.
+    return render_linked_to_ticket if @conversation.ticket_conversations.exists?
+
     ::Conversations::DeleteService.new(conversation: @conversation, user: Current.user, ip: request.ip).perform
     head :ok
   end
 
   private
+
+  def render_linked_to_ticket
+    render json: { error: I18n.t('errors.conversations.linked_to_ticket') }, status: :unprocessable_entity
+  end
 
   def ensure_conversation_actable
     return if request.get? || request.head?

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { format, parseISO } from 'date-fns';
 import { formatMesaName } from 'dashboard/helper/mesaName';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
+import { removedOriginLabel } from 'dashboard/helper/ticketOrigin';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TicketSelect from '../TicketSelect.vue';
@@ -154,7 +155,12 @@ const followers = computed(() => props.ticket.followers || []);
 // is manual rather than a channel.
 const origin = computed(() => {
   const conversation = (props.ticket.conversations || [])[0];
-  if (!conversation) return t('TICKET.DETAIL.ORIGIN.MANUAL');
+  if (!conversation) {
+    return (
+      removedOriginLabel(props.ticket.origin_conversation, t) ||
+      t('TICKET.DETAIL.ORIGIN.MANUAL')
+    );
+  }
   return (
     conversation.inbox_name ||
     CHANNEL_LABELS[conversation.channel] ||

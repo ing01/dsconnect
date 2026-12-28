@@ -151,7 +151,7 @@ class Tickets::ActivityLabeler
     when 'assignee_level_changed' then level_details(activity)
     when 'attachment_added', 'attachment_removed', 'time_entry_added', 'time_entry_removed',
          'checklist_item_completed', 'checklist_item_reopened', 'conversation_linked',
-         'conversation_unlinked'
+         'conversation_unlinked', 'conversation_deleted'
       meta_details(activity)
     else []
     end

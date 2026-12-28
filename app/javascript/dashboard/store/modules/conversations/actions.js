@@ -412,7 +412,11 @@ const actions = {
       commit(types.DELETE_CONVERSATION, conversationId);
       dispatch('conversationStats/get', {}, { root: true });
     } catch (error) {
-      throw new Error(error);
+      // O servidor recusa apagar uma conversa ligada a um ticket e diz o motivo;
+      // `serverMessage` leva esse texto ate a tela.
+      const failure = new Error(error);
+      failure.serverMessage = error?.response?.data?.error;
+      throw failure;
     }
   },
 

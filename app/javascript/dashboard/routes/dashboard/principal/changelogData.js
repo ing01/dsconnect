@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-deleted-conversation-origin-2026-12-28',
+    date: '28 de dezembro de 2026',
+    isoDate: '2026-12-28',
+    platform: 'web',
+    type: 'fix',
+    title: 'Ticket mostra de qual chat veio, mesmo se a conversa for apagada',
+    description:
+      'Quando a conversa de um ticket era apagada, o ticket passava a mostrar "Manual" como origem e ninguém sabia de qual chat ele veio. Agora a Origem mostra a caixa e o número da conversa (ex.: "WhatsApp Suporte · conversa #1980 (apagada)"), inclusive nos tickets antigos, e o Histórico registra quem apagou a conversa. Além disso, uma conversa ligada a um ticket não pode mais ser excluída: só cancelada.',
+  },
+  {
     id: 'client-access-visibility-saved-2026-12-23',
     date: '23 de dezembro de 2026',
     isoDate: '2026-12-23',

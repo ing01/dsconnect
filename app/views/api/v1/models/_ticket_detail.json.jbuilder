@@ -46,6 +46,10 @@ json.conversations resource.conversations.sort_by(&:id) do |conversation|
   json.last_message last_message&.content&.to_s&.truncate(120)
 end
 
+# O chat de origem de um ticket que ja nao tem conversa vinculada (apagada ou
+# desvinculada). Sem isso a tela dizia "Manual" para quem nasceu de um chat.
+json.origin_conversation resource.origin_conversation_info
+
 created_by = resource.created_by_user
 if created_by
   json.created_by do

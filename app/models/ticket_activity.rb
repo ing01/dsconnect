@@ -71,7 +71,10 @@ class TicketActivity < ApplicationRecord
     # A Resolucao do ticket (o que foi feito para resolver), registrada ao fechar.
     resolution_changed: 44,
     # A Observacao livre do ticket (qualquer Mesa).
-    observation_changed: 45
+    observation_changed: 45,
+    # A conversa vinculada foi apagada: o vinculo some junto, e este registro e' o
+    # que sobra para saber de qual chat o ticket veio.
+    conversation_deleted: 46
   }
 
   # Mudancas de Mesa que o cliente ve como notificacao (ver

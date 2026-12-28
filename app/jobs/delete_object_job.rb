@@ -4,6 +4,9 @@ class DeleteObjectJob < ApplicationJob
   BATCH_SIZE = 5_000
 
   def perform(object, user = nil, ip = nil)
+    # Quem apagou fica disponivel para os registros gravados durante a exclusao
+    # (ex.: o rastro no ticket de uma conversa apagada).
+    Current.user = user if user.is_a?(User)
     # Excluir uma caixa nunca apaga as conversas: elas vao para a caixa de arquivo.
     ::Inboxes::ArchiveConversationsService.new(object).perform if object.is_a?(Inbox)
     # Pre-purge heavy associations for large objects to avoid

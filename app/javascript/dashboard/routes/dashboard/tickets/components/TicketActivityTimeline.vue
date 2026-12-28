@@ -25,6 +25,7 @@ const ACTIVITY_ICONS = {
   closed: 'i-lucide-check-check',
   conversation_linked: 'i-lucide-link',
   conversation_unlinked: 'i-lucide-unlink',
+  conversation_deleted: 'i-lucide-message-square-x',
   blocked: 'i-lucide-octagon-pause',
   unblocked: 'i-lucide-play',
   automation_note: 'i-lucide-zap',

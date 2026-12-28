@@ -165,6 +165,7 @@ class Conversation < ApplicationRecord
   before_create :determine_conversation_status
   before_create :ensure_waiting_since
   include QueueAttendanceDeadline
+  include ConversationTicketDeletionTrail
 
   after_update_commit :execute_after_update_commit_callbacks
   after_create_commit :notify_conversation_creation

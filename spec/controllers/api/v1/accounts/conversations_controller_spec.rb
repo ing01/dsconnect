@@ -1808,6 +1808,21 @@ RSpec.describe 'Conversations API', type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it 'refuses to delete a conversation linked to a ticket' do
+        column = create(:ticket_column, team: create(:team, account: account))
+        ticket = create(:ticket, account: account, team: column.team, ticket_column: column)
+        create(:ticket_conversation, ticket: ticket, conversation: conversation)
+
+        expect do
+          delete "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}",
+                 headers: administrator.create_new_auth_token,
+                 as: :json
+        end.not_to have_enqueued_job(DeleteObjectJob)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to include('ligada a um ticket').or include('linked to a ticket')
+      end
+
       it 'can delete conversations from inboxes without direct access' do
         other_inbox = create(:inbox, account: account)
         other_conversation = create(:conversation, account: account, inbox: other_inbox)
