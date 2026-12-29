@@ -46,11 +46,20 @@ export const isOnFoldersView = ({ route: { name: routeName } }) => {
   return FOLDER_ROUTES.includes(routeName);
 };
 
+// Quantas conversas o servidor devolve por pagina na lista normal
+// (ConversationFinder, CONVERSATION_RESULTS_PER_PAGE, padrao 25).
+export const CONVERSATIONS_PER_PAGE = 25;
+
+// `pageSize`: quando informado, uma pagina MENOR que ele ja e' a ultima. Sem isso
+// o fim da lista so' era descoberto pedindo mais uma pagina, que voltava vazia: com
+// 17 conversas a tela rodava o spinner ate essa chamada extra responder, e ela
+// refaz as contagens e a ordenacao como a primeira.
 export const buildConversationList = (
   context,
   requestPayload,
   responseData,
-  filterType
+  filterType,
+  { pageSize } = {}
 ) => {
   const { payload: conversationList, meta: metaData } = responseData;
   context.commit(types.SET_ALL_CONVERSATION, conversationList);
@@ -65,6 +74,8 @@ export const buildConversationList = (
     dispatch: context.dispatch,
     filter: filterType,
     page: requestPayload.page,
-    markEndReached: !conversationList.length,
+    markEndReached:
+      !conversationList.length ||
+      (!!pageSize && conversationList.length < pageSize),
   });
 };

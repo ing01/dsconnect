@@ -479,6 +479,61 @@ describe('#actions', () => {
     });
   });
 
+  describe('#fetchAllConversations', () => {
+    const pageOf = size => ({
+      data: {
+        data: {
+          payload: Array.from({ length: size }, (_, index) => ({
+            id: index + 1,
+            meta: { sender: { id: index + 1 } },
+          })),
+          meta: {},
+        },
+      },
+    });
+    const state = { conversationFilters: { assigneeType: 'all', page: 1 } };
+    const endReachedCalls = localDispatch =>
+      localDispatch.mock.calls.filter(
+        ([name]) => name === 'conversationPage/setEndReached'
+      );
+
+    beforeEach(() => {
+      commit.mockClear();
+      dispatch.mockClear();
+    });
+
+    it('marca o fim da lista quando a pagina vem menor que o tamanho da pagina', async () => {
+      axios.get.mockResolvedValue(pageOf(17));
+      await actions.fetchAllConversations({ commit, state, dispatch });
+
+      expect(endReachedCalls(dispatch)).toHaveLength(1);
+    });
+
+    it('nao marca o fim quando a pagina vem cheia: pode haver mais', async () => {
+      axios.get.mockResolvedValue(pageOf(25));
+      await actions.fetchAllConversations({ commit, state, dispatch });
+
+      expect(endReachedCalls(dispatch)).toHaveLength(0);
+    });
+
+    it('continua marcando o fim quando a pagina vem vazia', async () => {
+      axios.get.mockResolvedValue(pageOf(0));
+      await actions.fetchAllConversations({ commit, state, dispatch });
+
+      expect(endReachedCalls(dispatch)).toHaveLength(1);
+    });
+
+    it('tira o spinner da lista quando a requisicao falha', async () => {
+      axios.get.mockRejectedValue(new Error('Request failed'));
+      await actions.fetchAllConversations({ commit, state, dispatch });
+
+      expect(commit.mock.calls).toEqual([
+        ['SET_LIST_LOADING_STATUS'],
+        ['CLEAR_LIST_LOADING_STATUS'],
+      ]);
+    });
+  });
+
   describe('#fetchFilteredConversations', () => {
     it('fetches filtered conversations with a mock commit', async () => {
       axios.post.mockResolvedValue({

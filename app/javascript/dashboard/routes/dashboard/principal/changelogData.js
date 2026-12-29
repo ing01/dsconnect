@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'conversation-list-end-loading-2026-12-29',
+    date: '29 de dezembro de 2026',
+    isoDate: '2026-12-29',
+    platform: 'web',
+    type: 'fix',
+    title: 'Lista de conversas não fica mais rodando o carregando no fim',
+    description:
+      'Na tela de Conversas, quando a lista tinha menos de 25 conversas, o ícone de carregando ficava girando por muito tempo no fim da lista, esperando uma busca extra que nunca traria nada. Agora a lista reconhece sozinha que acabou e o carregando some assim que as conversas aparecem. Se a busca falhasse, o ícone também ficava preso, e isso foi corrigido.',
+  },
+  {
     id: 'ticket-phone-call-flag-2026-12-28',
     date: '28 de dezembro de 2026',
     isoDate: '2026-12-28',

@@ -5,6 +5,7 @@ import { MESSAGE_STATUS, MESSAGE_TYPE } from 'shared/constants/messages';
 import { createPendingMessage } from 'dashboard/helper/commons';
 import {
   buildConversationList,
+  CONVERSATIONS_PER_PAGE,
   isOnMentionsView,
   isOnParticipatingView,
   isOnUnattendedView,
@@ -54,10 +55,12 @@ const actions = {
         { commit, dispatch },
         params,
         data,
-        params.assigneeType
+        params.assigneeType,
+        { pageSize: CONVERSATIONS_PER_PAGE }
       );
     } catch (error) {
-      // Handle error
+      // Sem isto o spinner do fim da lista ficava preso depois de uma falha.
+      commit(types.CLEAR_LIST_LOADING_STATUS);
     }
   },
 
