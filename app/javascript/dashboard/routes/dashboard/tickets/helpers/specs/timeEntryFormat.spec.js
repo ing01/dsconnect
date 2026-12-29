@@ -1,4 +1,6 @@
 import {
+  categoriesFor,
+  defaultCategoryFor,
   categoryForTeamName,
   formatClock,
   formatDuration,
@@ -113,5 +115,40 @@ describe('categoryForTeamName (a Mesa define a categoria do apontamento)', () =>
     expect(categoryForTeamName('Suporte')).toBeNull();
     expect(categoryForTeamName('')).toBeNull();
     expect(categoryForTeamName(undefined)).toBeNull();
+  });
+});
+
+describe('categoriesFor (categorias do apontamento do ticket)', () => {
+  it('nao oferece Ligacao no ticket comum', () => {
+    expect(categoriesFor()).toEqual([
+      'implantacao',
+      'desenvolvimento',
+      'dev_geral',
+    ]);
+  });
+
+  it('oferece Ligacao no ticket de atendimento por telefone', () => {
+    expect(categoriesFor({ phoneCall: true })).toContain('ligacao');
+  });
+
+  it('mantem Ligacao quando ja ha tempo de ligacao lancado', () => {
+    const entries = [{ category: 'ligacao' }];
+    expect(categoriesFor({ entries })).toContain('ligacao');
+  });
+});
+
+describe('defaultCategoryFor (categoria ja escolhida)', () => {
+  it('escolhe Ligacao no ticket de atendimento por telefone', () => {
+    expect(defaultCategoryFor('Suporte', true, 'dev_geral')).toBe('ligacao');
+  });
+
+  it('usa a categoria da Mesa nos demais', () => {
+    expect(defaultCategoryFor('Implantação', false, 'dev_geral')).toBe(
+      'implantacao'
+    );
+  });
+
+  it('cai no padrao quando a Mesa nao define categoria', () => {
+    expect(defaultCategoryFor('Suporte', false, 'dev_geral')).toBe('dev_geral');
   });
 });

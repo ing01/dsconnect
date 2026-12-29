@@ -724,7 +724,8 @@
         "CATEGORY": {
           "IMPLANTACAO": "Implantação",
           "DESENVOLVIMENTO": "Desenvolvimento",
-          "DEV_GERAL": "Dev geral"
+          "DEV_GERAL": "Dev geral",
+          "LIGACAO": "Ligação"
         },
         "LEVEL": "Nível {level}"
       },

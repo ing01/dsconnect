@@ -34,6 +34,7 @@ class TicketTimer < ApplicationRecord
   belongs_to :user
 
   validates :category, inclusion: { in: TicketTimeEntry::CATEGORIES }
+  validate :call_category_needs_phone_call_ticket, if: -> { category_changed? && category == TicketTimeEntry::CALL_CATEGORY }
   validates :note, length: { maximum: ApplicationRecord::MAX_TEXT_COLUMN_LENGTH }
   validates :accumulated_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :user_id, uniqueness: { scope: :ticket_id }
@@ -95,6 +96,13 @@ class TicketTimer < ApplicationRecord
   # Para o relogio, lanca as horas (TicketTimeEntry) e apaga o cronometro. O dia do
   # apontamento e' o em que o cronometro foi iniciado. `hours` e' o tempo que a pessoa
   # corrigiu antes de lancar; sem ele, vale o tempo exato do relogio.
+  def call_category_needs_phone_call_ticket
+    return if TicketTimeEntry.call_category_allowed?(ticket)
+
+    errors.add(:base, I18n.t('errors.ticket_time_entry.call_needs_phone_call'))
+  end
+  private :call_category_needs_phone_call_ticket
+
   def finish!(hours: nil)
     self.class.transaction do
       entry = ticket.ticket_time_entries.create!(

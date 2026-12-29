@@ -94,3 +94,32 @@ export const categoryForTeamName = teamName => {
   if (name.includes('implanta')) return 'implantacao';
   return null;
 };
+
+export const BASE_CATEGORIES = ['implantacao', 'desenvolvimento', 'dev_geral'];
+export const CALL_CATEGORY = 'ligacao';
+
+/**
+ * As categorias que o apontamento deste ticket oferece. "Ligacao" so' existe no ticket
+ * marcado como atendimento por telefone (o servidor recusa nos demais) - e continua na
+ * lista de quem ja tem tempo de ligacao lancado, para a edicao nao ficar sem opcao.
+ * @param {{ phoneCall?: boolean, entries?: Array<{category: string}> }} options
+ * @returns {string[]}
+ */
+export const categoriesFor = ({ phoneCall = false, entries = [] } = {}) => {
+  const hasCall =
+    phoneCall || entries.some(entry => entry.category === CALL_CATEGORY);
+  return hasCall ? [...BASE_CATEGORIES, CALL_CATEGORY] : [...BASE_CATEGORIES];
+};
+
+/**
+ * A categoria que ja vem escolhida: a de ligacao no ticket de atendimento por telefone;
+ * nos demais, a da Mesa do ticket.
+ * @param {string} teamName nome da Mesa
+ * @param {boolean} phoneCall se o ticket e' de atendimento por telefone
+ * @param {string} fallback categoria quando a Mesa nao define uma
+ * @returns {string}
+ */
+export const defaultCategoryFor = (teamName, phoneCall, fallback) => {
+  if (phoneCall) return CALL_CATEGORY;
+  return categoryForTeamName(teamName) || fallback;
+};

@@ -59,12 +59,17 @@ class V2::Reports::Implementation::BaseBuilder
   end
 
   def hours_for(project)
-    project.tickets.sum { |ticket| ticket.ticket_time_entries.sum(&:hours) }
+    project.tickets.sum { |ticket| project_entries(ticket).sum(&:hours) }
   end
 
   def hours_by_category_for(project)
-    entries = project.tickets.flat_map(&:ticket_time_entries)
+    entries = project.tickets.flat_map { |ticket| project_entries(ticket) }
     entries.group_by(&:category).transform_values { |group| group.sum(&:hours) }
+  end
+
+  # O tempo de ligacao (Suporte) nao e' hora de projeto: fica fora dos totais dele.
+  def project_entries(ticket)
+    ticket.ticket_time_entries.reject { |entry| entry.category == TicketTimeEntry::CALL_CATEGORY }
   end
 
   def pos_tickets_count_for(project)

@@ -8,6 +8,17 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'ticket-phone-call-time-2026-12-29',
+    date: '29 de dezembro de 2026',
+    isoDate: '2026-12-29',
+    platform: 'web',
+    type: 'feature',
+    title:
+      'Apontamento de tempo da ligação nos tickets de atendimento por telefone',
+    description:
+      'Nos tickets do Suporte marcados como atendimento por telefone, em qualquer estágio, agora dá para medir o tempo da ligação com o cronômetro ou lançar o tempo manualmente, na categoria nova "Ligação". Esse tempo não entra nas horas dos projetos (Implantação e Desenvolvimento). Em Relatórios > Tempo dos tickets, a Ligação aparece separada, em "Por categoria", e dá para filtrar só por ela.',
+  },
+  {
     id: 'conversation-list-end-loading-2026-12-29',
     date: '29 de dezembro de 2026',
     isoDate: '2026-12-29',

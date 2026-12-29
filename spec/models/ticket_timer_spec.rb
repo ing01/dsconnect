@@ -140,4 +140,24 @@ RSpec.describe TicketTimer do
       expect(ticket.ticket_time_entries.sum(:hours)).to eq(0)
     end
   end
+
+  # O cronometro da ligacao: so' no ticket marcado como atendimento por telefone, e o tempo
+  # finalizado vira apontamento da categoria ligacao.
+  describe 'categoria ligacao' do
+    let(:call_ticket) { create(:ticket, ticket_column: column, phone_call: true) }
+
+    it 'inicia e finaliza no ticket de atendimento por telefone' do
+      timer = described_class.start!(ticket: call_ticket, user: agent, category: 'ligacao')
+
+      entry = timer.finish!(hours: 0.25)
+
+      expect(entry.category).to eq('ligacao')
+      expect(entry.hours).to eq(0.25)
+    end
+
+    it 'nao inicia no ticket comum' do
+      expect { described_class.start!(ticket: ticket, user: agent, category: 'ligacao') }
+        .to raise_error(ActiveRecord::RecordInvalid, /Ligação|Phone call/)
+    end
+  end
 end

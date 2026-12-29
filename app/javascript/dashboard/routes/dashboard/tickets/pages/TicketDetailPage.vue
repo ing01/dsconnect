@@ -432,6 +432,7 @@ const submitContact = contactId =>
         :ticket-id="ticket.id"
         :level-assignees="levelAssignees"
         :team-name="ticket.team_name"
+        :phone-call="!!ticket.phone_call"
       />
       <TicketProposalsTab
         v-else-if="activeTab === 'valuation'"

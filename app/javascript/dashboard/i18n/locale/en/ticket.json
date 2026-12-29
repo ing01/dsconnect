@@ -676,7 +676,8 @@
         "CATEGORY": {
           "IMPLANTACAO": "Implantação",
           "DESENVOLVIMENTO": "Desenvolvimento",
-          "DEV_GERAL": "Dev geral"
+          "DEV_GERAL": "Dev geral",
+          "LIGACAO": "Phone call"
         },
         "LEVEL": "Level {level}"
       },

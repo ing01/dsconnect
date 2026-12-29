@@ -6,7 +6,11 @@ import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import { formatClock, joinHours } from '../../helpers/timeEntryFormat';
+import {
+  categoriesFor,
+  formatClock,
+  joinHours,
+} from '../../helpers/timeEntryFormat';
 
 // O cronometro de apontamento: iniciar, pausar, continuar e finalizar (o tempo vira
 // um apontamento da lista). O tempo e' contado no servidor; aqui so se desenha o
@@ -15,6 +19,8 @@ const props = defineProps({
   ticketId: { type: [Number, String], required: true },
   // A categoria que combina com a Mesa do ticket (implantacao, desenvolvimento...).
   defaultCategory: { type: String, default: 'implantacao' },
+  // Ticket de atendimento por telefone: so' ele oferece a categoria "Ligacao".
+  phoneCall: { type: Boolean, default: false },
   // Numa coluna estreita (primeira aba) os campos empilham, um por linha; na aba
   // Apontamento, larga, ficam lado a lado.
   compact: { type: Boolean, default: false },
@@ -23,7 +29,9 @@ const props = defineProps({
 const { t } = useI18n();
 const store = useStore();
 
-const CATEGORIES = ['implantacao', 'desenvolvimento', 'dev_geral'];
+const CATEGORIES = computed(() =>
+  categoriesFor({ phoneCall: props.phoneCall })
+);
 const categoryLabel = value =>
   t(`TICKET.DETAIL.TIME_ENTRIES.CATEGORY.${value.toUpperCase()}`);
 

@@ -11,7 +11,7 @@ import TicketAttachmentsAccordion from './TicketAttachmentsAccordion.vue';
 import TicketPropertiesCard from './TicketPropertiesCard.vue';
 import TicketSlaAccordion from './TicketSlaAccordion.vue';
 import TicketTimerCard from './TicketTimerCard.vue';
-import { categoryForTeamName } from '../../helpers/timeEntryFormat';
+import { defaultCategoryFor } from '../../helpers/timeEntryFormat';
 
 defineProps({
   ticket: { type: Object, required: true },
@@ -81,12 +81,19 @@ defineEmits([
         />
         <!-- O cronometro do apontamento (play/pause) logo na primeira aba da Mesa de
              Desenvolvimento: e o mesmo da aba Apontamento, o tempo e do servidor. -->
+        <!-- O ticket de atendimento por telefone (Suporte) tambem tem o cronometro aqui:
+             o tempo da ligacao e' marcado sem sair da primeira aba. -->
         <TicketTimerCard
-          v-if="isDevMesa"
+          v-if="isDevMesa || ticket.phone_call"
           compact
           :ticket-id="ticket.id"
+          :phone-call="!!ticket.phone_call"
           :default-category="
-            categoryForTeamName(ticket.team_name) || 'desenvolvimento'
+            defaultCategoryFor(
+              ticket.team_name,
+              !!ticket.phone_call,
+              'desenvolvimento'
+            )
           "
         />
         <TicketCatalogCard

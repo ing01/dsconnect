@@ -35,4 +35,17 @@ RSpec.describe V2::Reports::Implementation::HoursSummaryBuilder do
     expect(result[:total_hours]).to eq(4.0)
     expect(result[:projects_count]).to eq(1)
   end
+
+  # O tempo de ligacao (Suporte) nao e' hora de projeto.
+  it 'does not count phone call time in the project hours' do
+    project = create(:project, account: account, team: team, start_date: Date.current)
+    ticket = create_project_ticket(project, phone_call: true)
+    create(:ticket_time_entry, ticket: ticket, account: account, user: agent, category: 'implantacao', hours: 3)
+    create(:ticket_time_entry, ticket: ticket, account: account, user: agent, category: 'ligacao', hours: 2)
+
+    result = described_class.new(account: account, params: {}).build
+
+    expect(result[:total_hours]).to eq(3.0)
+    expect(result[:by_category].keys).to match_array(%w[implantacao desenvolvimento dev_geral])
+  end
 end

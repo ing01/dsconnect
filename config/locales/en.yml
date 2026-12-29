@@ -320,6 +320,8 @@ en:
         other: This column has %{count} suggestions. Move them to another column before deleting.
     ticket_attachment:
       too_large: is larger than the %{size} MB limit
+    ticket_time_entry:
+      call_needs_phone_call: The Phone call category only applies to a ticket flagged as a phone call.
     ticket_column:
       has_tickets:
         one: This stage has 1 ticket. Move the ticket to another stage before deleting it.

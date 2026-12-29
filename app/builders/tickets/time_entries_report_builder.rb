@@ -13,7 +13,8 @@ class Tickets::TimeEntriesReportBuilder
       totals: totals,
       by_level: by_level,
       by_user: by_user,
-      by_company: by_company
+      by_company: by_company,
+      by_category: by_category
     }
   end
 
@@ -55,6 +56,16 @@ class Tickets::TimeEntriesReportBuilder
 
   def totals
     { hours: scope.sum(:hours).to_f, entries: scope.count }
+  end
+
+  # Quanto de cada categoria (implantacao, desenvolvimento, dev geral e ligacao), sempre as
+  # quatro, mesmo zeradas. E' o que deixa o tempo de ligacao visivel sem misturar com as demais.
+  def by_category
+    totals_by_category = scope.group(:category).sum(:hours)
+
+    TicketTimeEntry::CATEGORIES.map do |category|
+      { category: category, hours: totals_by_category[category].to_f }
+    end
   end
 
   # Os niveis sempre aparecem, mesmo zerados: um Nivel 2 sem apontamento e uma

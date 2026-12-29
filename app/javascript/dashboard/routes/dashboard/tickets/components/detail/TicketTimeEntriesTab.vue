@@ -9,7 +9,8 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import TicketTimerCard from './TicketTimerCard.vue';
 import {
-  categoryForTeamName,
+  categoriesFor,
+  defaultCategoryFor,
   formatDuration,
   hoursToClock,
   joinHours,
@@ -23,17 +24,17 @@ const props = defineProps({
   levelAssignees: { type: Object, default: () => ({}) },
   // Nome da Mesa do ticket: define a categoria que ja vem escolhida.
   teamName: { type: String, default: '' },
+  // Ticket de atendimento por telefone (Suporte): a categoria "Ligacao" vem escolhida.
+  phoneCall: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
 const store = useStore();
 
-const CATEGORIES = ['implantacao', 'desenvolvimento', 'dev_geral'];
-
 // A categoria ja vem a da Mesa do ticket (Implantacao -> implantacao, Desenvolvimento ->
 // desenvolvimento); se a pessoa escolher outra, a escolha dela vale.
-const defaultCategory = computed(
-  () => categoryForTeamName(props.teamName) || 'implantacao'
+const defaultCategory = computed(() =>
+  defaultCategoryFor(props.teamName, props.phoneCall, 'implantacao')
 );
 const category = ref(defaultCategory.value);
 const categoryTouched = ref(false);
@@ -48,6 +49,12 @@ const isSubmitting = ref(false);
 const entries = computed(
   () =>
     store.getters['ticketTimeEntries/getEntriesByTicket'](props.ticketId) || []
+);
+
+// "Ligacao" so' e' oferecida no ticket de atendimento por telefone, ou a quem ja tem
+// tempo de ligacao lancado (senao a edicao ficaria sem a opcao do proprio lancamento).
+const CATEGORIES = computed(() =>
+  categoriesFor({ phoneCall: props.phoneCall, entries: entries.value })
 );
 
 const totalHours = computed(() =>
@@ -221,6 +228,7 @@ watch(() => props.ticketId, load);
     <TicketTimerCard
       :ticket-id="ticketId"
       :default-category="defaultCategory"
+      :phone-call="phoneCall"
     />
 
     <p
@@ -320,8 +328,8 @@ watch(() => props.ticketId, load);
             <span class="text-xs text-n-slate-10">
               {{ formatIsoDateBR(entry.worked_on) }}
               <template v-if="entry.user_name">
-                · {{ entry.user_name }}</template
-              >
+                · {{ entry.user_name }}
+              </template>
               <template v-if="entry.level">
                 ·
                 {{

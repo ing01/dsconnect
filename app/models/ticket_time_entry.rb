@@ -1,11 +1,16 @@
 class TicketTimeEntry < ApplicationRecord
-  CATEGORIES = %w[implantacao desenvolvimento dev_geral].freeze
+  # `ligacao` e' o tempo de um atendimento por telefone (Suporte). So' vale em ticket marcado
+  # como ligacao e fica de fora das horas dos projetos (PROJECT_CATEGORIES).
+  CALL_CATEGORY = 'ligacao'.freeze
+  PROJECT_CATEGORIES = %w[implantacao desenvolvimento dev_geral].freeze
+  CATEGORIES = [*PROJECT_CATEGORIES, CALL_CATEGORY].freeze
 
   belongs_to :account
   belongs_to :ticket
   belongs_to :user
 
   validates :category, inclusion: { in: CATEGORIES }
+  validate :call_category_needs_phone_call_ticket, if: -> { category_changed? && category == CALL_CATEGORY }
   # Nulo e valido: Mesa sem niveis aponta como sempre apontou.
   validates :level, inclusion: { in: AssigneeLeveled::ALL_LEVELS }, allow_nil: true
   validates :hours, presence: true, numericality: { greater_than: 0 }
@@ -19,7 +24,20 @@ class TicketTimeEntry < ApplicationRecord
   scope :ordered, -> { order(worked_on: :desc, id: :desc) }
   scope :for_level, ->(level) { where(level: level) }
 
+  # Quem decide se a categoria de ligacao vale e' o ticket: so' o marcado como atendimento por
+  # telefone aceita apontar ligacao. Conferido so' ao criar ou trocar a categoria: se a marca sair
+  # depois, o que ja foi lancado continua valendo.
+  def self.call_category_allowed?(ticket)
+    ticket&.phone_call? || false
+  end
+
   private
+
+  def call_category_needs_phone_call_ticket
+    return if self.class.call_category_allowed?(ticket)
+
+    errors.add(:base, I18n.t('errors.ticket_time_entry.call_needs_phone_call'))
+  end
 
   def log_activity(type)
     ticket.log_activity!(

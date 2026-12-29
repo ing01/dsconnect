@@ -27,7 +27,7 @@ class V2::Reports::Implementation::MonthlyReportBuilder < V2::Reports::Implement
   def hours_logged_in(projects, month_range)
     projects.sum do |project|
       project.tickets.sum do |ticket|
-        ticket.ticket_time_entries.sum { |entry| month_range.cover?(entry.worked_on) ? entry.hours : 0 }
+        project_entries(ticket).sum { |entry| month_range.cover?(entry.worked_on) ? entry.hours : 0 }
       end
     end
   end

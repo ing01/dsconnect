@@ -20,3 +20,9 @@ json.by_company @report[:by_company] do |row|
   json.company_name row[:company_name]
   json.hours row[:hours]
 end
+
+# O tempo de cada categoria, inclusive o de ligacao, que fica separado das demais.
+json.by_category @report[:by_category] do |row|
+  json.category row[:category]
+  json.hours row[:hours]
+end

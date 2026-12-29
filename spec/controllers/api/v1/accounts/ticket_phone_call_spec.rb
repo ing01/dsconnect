@@ -134,4 +134,31 @@ RSpec.describe 'Ticket phone call flag', type: :request do
       expect(labels).to include(previous_label: 'Não', new_label: 'Sim')
     end
   end
+
+  # O apontamento de tempo da ligacao: a categoria so' vale no ticket marcado.
+  describe 'phone call time entries' do
+    let(:ticket) { create(:ticket, account: account, ticket_column: column, team: team) }
+
+    def apontar(category)
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/time_entries",
+           params: { ticket_time_entry: { category: category, hours: 0.5, worked_on: Time.zone.today.to_s } },
+           headers: auth, as: :json
+    end
+
+    it 'records the call time on a phone call ticket' do
+      ticket.update!(phone_call: true)
+
+      expect { apontar('ligacao') }.to change { ticket.ticket_time_entries.where(category: 'ligacao').count }.by(1)
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'refuses the call category on an ordinary ticket' do
+      expect { apontar('ligacao') }.not_to(change { ticket.ticket_time_entries.count })
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'still accepts the other categories on an ordinary ticket' do
+      expect { apontar('implantacao') }.to change { ticket.ticket_time_entries.count }.by(1)
+    end
+  end
 end

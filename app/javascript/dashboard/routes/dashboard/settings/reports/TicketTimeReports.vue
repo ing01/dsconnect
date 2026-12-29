@@ -21,6 +21,7 @@ const filters = ref({
   teamId: '',
   level: '',
   userId: '',
+  category: '',
   companyId: null,
 });
 const companyName = ref('');
@@ -38,6 +39,7 @@ const load = async () => {
       team_id: filters.value.teamId || undefined,
       level: filters.value.level || undefined,
       user_id: filters.value.userId || undefined,
+      category: filters.value.category || undefined,
       company_id: filters.value.companyId || undefined,
     });
     report.value = data;
@@ -83,6 +85,7 @@ const clear = () => {
     teamId: '',
     level: '',
     userId: '',
+    category: '',
     companyId: null,
   };
   companyName.value = '';
@@ -100,6 +103,16 @@ const usersByLevel = computed(() => {
     users: rows.filter(row => row.level === level),
   }));
 });
+
+// As categorias vem do servidor (a lista e dele): o relatorio so' traduz o nome.
+const CATEGORY_KEYS = [
+  'implantacao',
+  'desenvolvimento',
+  'dev_geral',
+  'ligacao',
+];
+const categoryLabel = category =>
+  t(`TICKET.DETAIL.TIME_ENTRIES.CATEGORY.${category.toUpperCase()}`);
 
 const levelLabel = level =>
   level
@@ -124,7 +137,7 @@ onMounted(() => {
       </p>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-5 min-w-0">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-6 min-w-0">
       <label class="flex flex-col gap-1 min-w-0">
         <span class="text-xs font-medium text-n-slate-11">
           {{ t('TICKET_TIME_REPORTS.FILTERS.FROM') }}
@@ -177,6 +190,22 @@ onMounted(() => {
           <option value="">{{ t('TICKET_TIME_REPORTS.FILTERS.ALL') }}</option>
           <option v-for="agent in agents" :key="agent.id" :value="agent.id">
             {{ agent.name }}
+          </option>
+        </select>
+      </label>
+      <!-- A categoria do apontamento; "Ligacao" isola o tempo de atendimento por telefone. -->
+      <label class="flex flex-col gap-1 min-w-0">
+        <span class="text-xs font-medium text-n-slate-11">
+          {{ t('TICKET_TIME_REPORTS.FILTERS.CATEGORY') }}
+        </span>
+        <select
+          v-model="filters.category"
+          data-testid="report-category"
+          class="w-full mb-0 text-sm"
+        >
+          <option value="">{{ t('TICKET_TIME_REPORTS.FILTERS.ALL') }}</option>
+          <option v-for="key in CATEGORY_KEYS" :key="key" :value="key">
+            {{ categoryLabel(key) }}
           </option>
         </select>
       </label>
@@ -237,6 +266,28 @@ onMounted(() => {
           </span>
         </div>
       </div>
+
+      <!-- Quanto de cada categoria: e' onde o tempo de ligacao aparece separado do
+           de implantacao e desenvolvimento. -->
+      <section class="flex flex-col gap-2" data-testid="report-by-category">
+        <h2 class="text-sm font-medium text-n-slate-12">
+          {{ t('TICKET_TIME_REPORTS.BY_CATEGORY') }}
+        </h2>
+        <ul class="grid grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-4">
+          <li
+            v-for="row in report.by_category || []"
+            :key="row.category"
+            class="flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg bg-n-alpha-1"
+          >
+            <span class="truncate text-n-slate-12">
+              {{ categoryLabel(row.category) }}
+            </span>
+            <span class="flex-shrink-0 text-n-slate-11">
+              {{ t('TICKET_TIME_REPORTS.HOURS', { hours: row.hours }) }}
+            </span>
+          </li>
+        </ul>
+      </section>
 
       <!-- Um bloco por nivel, com o total e quem contribuiu. O nivel sem
            apontamento aparece zerado de proposito: significa que nada foi

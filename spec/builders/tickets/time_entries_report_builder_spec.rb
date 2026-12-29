@@ -106,4 +106,29 @@ RSpec.describe Tickets::TimeEntriesReportBuilder do
       expect(resultado[:totals][:hours]).to eq(3.0)
     end
   end
+
+  # O tempo de ligacao aparece como categoria propria, separado das demais.
+  describe 'by_category' do
+    it 'lists the four categories, phone call apart from the others' do
+      team = mesa(2)
+      ticket = ticket_da(team)
+      ticket.update!(phone_call: true)
+      ticket.ticket_time_entries.create!(account: account, user: agente, hours: 2, category: 'desenvolvimento', worked_on: Time.zone.today)
+      ticket.ticket_time_entries.create!(account: account, user: agente, hours: 1.5, category: 'ligacao', worked_on: Time.zone.today)
+
+      rows = relatorio[:by_category].to_h { |row| [row[:category], row[:hours]] }
+
+      expect(rows).to eq('implantacao' => 0.0, 'desenvolvimento' => 2.0, 'dev_geral' => 0.0, 'ligacao' => 1.5)
+    end
+
+    it 'isolates the phone call time when the category filter asks for it' do
+      team = mesa(2)
+      ticket = ticket_da(team)
+      ticket.update!(phone_call: true)
+      ticket.ticket_time_entries.create!(account: account, user: agente, hours: 2, category: 'desenvolvimento', worked_on: Time.zone.today)
+      ticket.ticket_time_entries.create!(account: account, user: agente, hours: 1.5, category: 'ligacao', worked_on: Time.zone.today)
+
+      expect(relatorio(category: 'ligacao')[:totals][:hours]).to eq(1.5)
+    end
+  end
 end

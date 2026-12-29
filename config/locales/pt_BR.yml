@@ -338,6 +338,8 @@ pt_BR:
         other: Esta coluna possui %{count} sugestões. Mova as sugestões para outra coluna antes de excluir.
     ticket_attachment:
       too_large: é maior que o limite de %{size} MB
+    ticket_time_entry:
+      call_needs_phone_call: A categoria Ligação só vale em ticket marcado como atendimento por telefone.
     ticket_column:
       has_tickets:
         one: Este estágio possui 1 ticket. Mova o ticket para outro estágio antes de excluir.
