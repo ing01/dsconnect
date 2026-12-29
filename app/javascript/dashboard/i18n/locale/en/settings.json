@@ -1,8 +1,8 @@
 {
   "PASSWORD_RULES": {
     "TITLE": "The password needs:",
-    "EXAMPLE": "Accepted special characters, for example: ! @ # $ % & *",
-    "SUMMARY": "The password needs at least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character (e.g. !@#$%)."
+    "EXAMPLE": "Accepted special characters, for example: ! {'@'} # $ % & *",
+    "SUMMARY": "The password needs at least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character (e.g. !{'@'}#$%)."
   },
   "PROFILE_SETTINGS": {
     "LINK": "Profile Settings",
@@ -263,7 +263,7 @@
       },
       "PASSWORD": {
         "LABEL": "New password",
-        "ERROR": "The password needs at least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character (e.g. !@#$%).",
+        "ERROR": "The password needs at least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character (e.g. !{'@'}#$%).",
         "PLACEHOLDER": "Please enter a new password"
       },
       "PASSWORD_CONFIRMATION": {
@@ -351,7 +351,7 @@
       "NEW_INBOX": "Add Inbox"
     }
   },
-  "SIDEBAR": {
+  "SIDEBAR": {
     "COLLAPSE_MENU": "Collapse menu",
     "EXPAND_MENU": "Expand menu",
     "UNREAD_ALERT": {

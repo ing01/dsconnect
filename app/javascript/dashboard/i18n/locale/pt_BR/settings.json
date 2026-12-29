@@ -1,8 +1,8 @@
 {
   "PASSWORD_RULES": {
     "TITLE": "A senha precisa ter:",
-    "EXAMPLE": "Caracteres especiais aceitos, por exemplo: ! @ # $ % & *",
-    "SUMMARY": "A senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial (ex.: !@#$%)."
+    "EXAMPLE": "Caracteres especiais aceitos, por exemplo: ! {'@'} # $ % & *",
+    "SUMMARY": "A senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial (ex.: !{'@'}#$%)."
   },
   "PROFILE_SETTINGS": {
     "LINK": "Configurações do Perfil",
@@ -265,7 +265,7 @@
       },
       "PASSWORD": {
         "LABEL": "Nova senha",
-        "ERROR": "A senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial (ex.: !@#$%).",
+        "ERROR": "A senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial (ex.: !{'@'}#$%).",
         "PLACEHOLDER": "Por favor, digite uma nova senha"
       },
       "PASSWORD_CONFIRMATION": {
@@ -353,7 +353,7 @@
       "NEW_INBOX": "Adicionar Caixa de Entrada"
     }
   },
-  "SIDEBAR": {
+  "SIDEBAR": {
     "COLLAPSE_MENU": "Recolher menu",
     "EXPAND_MENU": "Expandir menu",
     "UNREAD_ALERT": {

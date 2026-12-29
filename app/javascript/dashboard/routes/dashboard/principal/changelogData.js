@@ -8,6 +8,16 @@
 // `date` is only the pt-BR label shown on the card, so both must be kept in sync.
 export const CHANGELOG_ENTRIES = [
   {
+    id: 'agent-password-modal-fix-2026-12-29',
+    date: '29 de dezembro de 2026',
+    isoDate: '2026-12-29',
+    platform: 'web',
+    type: 'fix',
+    title: 'Redefinir a senha de um agente não fecha mais a janela ao digitar',
+    description:
+      'Na tela de Agentes, ao clicar na chave para redefinir a senha de um agente, a janela sumia assim que você digitava a primeira letra ou número. O texto com a regra da senha (que traz o exemplo de caracteres especiais) quebrava a tela. Agora a janela fica aberta, e o mesmo conserto vale para os textos de senha do cadastro de agente, do perfil e o campo de usuário da Central de Ajuda.',
+  },
+  {
     id: 'ticket-phone-call-time-2026-12-29',
     date: '29 de dezembro de 2026',
     isoDate: '2026-12-29',
