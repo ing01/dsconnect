@@ -350,14 +350,20 @@ const onCustomListAttribute = (key, text) =>
       v-if="showPhoneCall"
       :label="t('TICKET.PHONE_CALL.LABEL')"
     >
-      <input
-        type="checkbox"
-        :checked="!!ticket.phone_call"
-        :disabled="!canUpdate"
-        data-testid="phone-call-checkbox"
-        :aria-label="t('TICKET.PHONE_CALL.LABEL')"
-        @change="onPhoneCall($event.target.checked)"
-      />
+      <!-- Contêiner proprio: o checkbox solto numa coluna flex estica na largura
+           toda e vai para a ponta direita. Altura de um campo (h-9) para ficar
+           alinhado aos demais e acompanhar o layout em qualquer tela. -->
+      <div class="flex items-center justify-start h-9 min-w-0">
+        <input
+          type="checkbox"
+          :checked="!!ticket.phone_call"
+          :disabled="!canUpdate"
+          data-testid="phone-call-checkbox"
+          class="flex-shrink-0 m-0 size-4 cursor-pointer disabled:cursor-not-allowed"
+          :aria-label="t('TICKET.PHONE_CALL.LABEL')"
+          @change="onPhoneCall($event.target.checked)"
+        />
+      </div>
     </TicketPropertyRow>
 
     <TicketPropertyRow :label="t('TICKET.DETAIL.PROPERTIES.STATUS')">
